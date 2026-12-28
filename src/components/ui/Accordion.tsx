@@ -32,30 +32,28 @@ export function Accordion({ items, allowMultiple = false, defaultOpenIndex }: Ac
   };
 
   return (
-    <div className="space-y-3">
+    <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] divide-y divide-[var(--border)] overflow-hidden">
       {items.map((item, idx) => {
         const isOpen = openIndices.includes(idx);
         const headerId = `${baseId}-header-${idx}`;
         const panelId = `${baseId}-panel-${idx}`;
 
         return (
-          <div
-            key={item.id || idx}
-            className="rounded-2xl border border-[#DCD5C6] dark:border-[#30443D] bg-white dark:bg-[#182A26] overflow-hidden transition-all duration-200 shadow-sm"
-          >
+          <div key={item.id || idx}>
             <h3>
               <button
+                type="button"
                 id={headerId}
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 onClick={() => toggle(idx)}
-                className="w-full p-5 text-left rtl:text-right flex items-center justify-between gap-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176B65] dark:focus-visible:ring-[#69C5B7]"
+                className="w-full px-5 py-4 text-start flex items-center justify-between gap-4 cursor-pointer hover:bg-[var(--surface-elevated)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--focus-ring)]"
               >
-                <span className="font-semibold text-sm sm:text-base text-[#202D29] dark:text-[#F0F3EC]">
+                <span className="font-semibold text-sm sm:text-base text-[var(--text-primary)]">
                   {item.title}
                 </span>
                 <ChevronDown
-                  className={`w-5 h-5 text-[#596760] dark:text-[#B1C0B8] shrink-0 transition-transform duration-200 ${
+                  className={`w-4 h-4 text-[var(--text-muted)] shrink-0 transition-transform duration-200 ${
                     isOpen ? 'rotate-180' : ''
                   }`}
                 />
@@ -74,7 +72,7 @@ export function Accordion({ items, allowMultiple = false, defaultOpenIndex }: Ac
                   transition={MOTION_TRANSITIONS.fast}
                   className="overflow-hidden"
                 >
-                  <div className="px-5 pb-5 pt-2 text-xs sm:text-sm text-[#596760] dark:text-[#B1C0B8] leading-relaxed border-t border-[#DCD5C6]/60 dark:border-[#30443D]/60">
+                  <div className="px-5 pb-5 pt-1 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
                     {item.content}
                   </div>
                 </motion.div>

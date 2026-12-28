@@ -1,76 +1,73 @@
-# Роҳнамои истифода дар веб-хидматҳо (FastAPI ва Django)
+# Роҳнамо: Бек-эндҳои веб (FastAPI ва Django)
 
-ParsiKit ба шарофати мутобиқати хуб бо Pydantic v2 яке аз беҳтарин интихобҳо барои санҷиш ва тозакунии додаҳо дар API-ҳои Python мебошад.
+Роҳнамои пайвастшавӣ ва истифодаи ParsiKit дар фреймворкҳои муосири веби Python:
 
 ---
 
-## 1. Истифода дар FastAPI бо Pydantic
+## 1. Истифода дар FastAPI
 
-Моделҳои ParsiKit мустақиман метавонанд ҳамчун намуди майдонҳо (field types) дар схемаҳои Pydantic истифода шаванд:
+Аз сабаби дастгирии моделҳои ParsiKit аз нақшаҳои Pydantic v2, метавонед онҳоро мустақиман дар схемаҳо ё параметрҳои масирҳо истифода намоед:
 
 ```python
-from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+from fastapi import FastAPI
 import parsikit
+from pydantic import BaseModel
 
-app = FastAPI(title="Системаи пардохтҳои онлайнӣ")
+app = FastAPI(title="API-и харид ва хизматрасонӣ")
 
-class UserRegisterSchema(BaseModel):
-    name: str
+class CheckoutRequest(BaseModel):
+    customer_name: str
     national_code: parsikit.NationalCode
     mobile: parsikit.MobileNumber
-    card: parsikit.BankCard
+    sheba: parsikit.Sheba
 
-@app.post("/register")
-def register_user(payload: UserRegisterSchema):
-    # Ҳамаи майдонҳо дар вақти воридшавӣ пурра тафтиш шудаанд
+@app.post("/api/checkout")
+def checkout(payload: CheckoutRequest):
+    # Дурустии додаҳо пешакӣ комилан санҷида шудааст
     return {
         "status": "success",
-        "clean_national_code": payload.national_code.clean,
-        "masked_card": payload.card.masked,
-        "bank_name": payload.card.bank["name"] if payload.card.bank else None,
-        "mobile_international": payload.mobile.to_international(),
-        "operator": payload.mobile.operator,
+        "customer": parsikit.standardize_persian(payload.customer_name),
+        "national_code_masked": payload.national_code.masked,
+        "mobile": payload.mobile.to_national(),
+        "bank": payload.sheba.bank["name"] if payload.sheba.bank else None,
     }
 ```
 
-Агар корбар маълумоти нодуруст ворид кунад, FastAPI ба таври худкор посухи хатогии HTTP 422 бармегардонад.
-
 ---
 
-## 2. Истифода дар Django (Django Forms & Models)
+## 2. Истифода дар Django (Моделҳо ва формаҳо)
 
-Дар шаклҳои (forms) Django метавонед санҷишро дар методҳои `clean_<field>` даъват намоед:
+Истифодаи функсияҳои санҷиши эътибор дар майдонҳои махсус ё методи `clean`:
 
 ```python
-from django import forms
 from django.core.exceptions import ValidationError
+from django.db import models
 import parsikit
 
-class UserProfileForm(forms.Form):
-    national_code = forms.CharField(max_length=10)
-    mobile = forms.CharField(max_length=15)
+class NationalCodeField(models.CharField):
+    description = "Рамзи миллии 10-рақама"
 
-    def clean_national_code(self):
-        code = self.cleaned_data["national_code"]
-        if not parsikit.is_valid_national_code(code):
-            raise ValidationError("Рақами муаррифӣ нодуруст аст.")
-        return parsikit.NationalCode(code).clean
+    def __init__(self, *args, **kwargs):
+        kwargs['max_length'] = 10
+        super().__init__(*args, **kwargs)
 
-    def clean_mobile(self):
-        phone = self.cleaned_data["mobile"]
-        if not parsikit.is_valid_mobile(phone):
-            raise ValidationError("Рақами мобилӣ нодуруст аст.")
-        return parsikit.normalize_mobile(phone, prefix="0")
+    def validate(self, value, model_instance):
+        super().validate(value, model_instance)
+        if not parsikit.is_valid_national_code(value):
+            raise ValidationError(
+                "Рамзи воридшуда нодуруст аст.",
+                code="invalid_national_code"
+            )
 ```
 
 ---
 
-## 3. Тозакунии матн пеш аз сабт дар пойгоҳи додаҳо
+## 3. Мидлвейри ҳамоҳангсозии ҷустуҷӯ дар пойгоҳи додаҳо
 
-Қабл аз сабти шарҳҳо, номҳо ё суроғаҳо дар пойгоҳи додаҳо, истифодаи `clean_text` ҷустуҷӯи дақиқро кафолат медиҳад:
+Барои мутобиқати дақиқи сатрҳои ҷустуҷӯ бо сабтҳои пойгоҳи додаҳо:
 
 ```python
-cleaned_title = parsikit.clean_text(user_input_title)
+def normalize_search_query(user_query: str) -> str:
+    clean = parsikit.standardize_persian(user_query, strip_diacritics_opt=True)
+    return clean
 ```
-Ин амал ҳарфҳои арабиро ба стандарти мувофиқ табдил дода, нимафосилаҳои дурустро ҷойгузин месозад.

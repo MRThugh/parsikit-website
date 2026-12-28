@@ -1,27 +1,26 @@
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   Copy,
   Check,
   ArrowRight,
   ArrowLeft,
+  Github,
   Terminal,
-  ShieldCheck,
-  Calendar,
-  Sparkles,
-  Coins,
-  Cpu,
 } from 'lucide-react';
-import { motion } from 'motion/react';
 import { useApp } from '../context/AppContext';
-import { fadeUpVariants } from '../lib/motion';
 import { REPO_METADATA } from '../data/repoMetadata';
 import { getTranslations } from '../i18n/translations';
 import { Button } from './ui/Button';
+import { CodeBlock } from './CodeBlock';
+import { InteractiveBrandMark } from './InteractiveBrandMark';
+
+type HeroTab = 'calendar' | 'extraction' | 'text' | 'validation' | 'currency' | 'models';
 
 export function Hero() {
-  const { lang, setRoute, isRtl } = useApp();
+  const { lang, setRoute, navigateToDoc, isRtl } = useApp();
   const [copiedInstall, setCopiedInstall] = useState(false);
-  const [activeTab, setActiveTab] = useState<'text' | 'validation' | 'datetime' | 'currency' | 'models'>('text');
+  const [activeTab, setActiveTab] = useState<HeroTab>('calendar');
 
   const t = getTranslations(lang);
 
@@ -29,248 +28,318 @@ export function Hero() {
     try {
       await navigator.clipboard.writeText('pip install parsikit');
       setCopiedInstall(true);
-      setTimeout(() => setCopiedInstall(false), 2000);
+      setTimeout(() => setCopiedInstall(false), 1800);
     } catch {
+      const ta = document.createElement('textarea');
+      ta.value = 'pip install parsikit';
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
       setCopiedInstall(true);
-      setTimeout(() => setCopiedInstall(false), 2000);
+      setTimeout(() => setCopiedInstall(false), 1800);
     }
   };
 
-  const codeSnippets = {
+  // All snippets verified directly against ParsiKit v3.3.4 docs and examples/
+  const codeSnippets: Record<HeroTab, { title: string; code: string }> = {
+    calendar: {
+      title: 'calendar_engine.py',
+      code: `from parsikit.calendar import CalendarEngine
+
+ir = CalendarEngine("IR")
+af = CalendarEngine("AF", locale="ps-AF", afghan_mode="kabul_astronomical")
+tj = CalendarEngine("TJ")
+
+print(ir.format_date(1404, 1, 1, pattern="DD MMMM YYYY"))
+print(ir.count_workdays((1404, 1, 1), (1404, 1, 31)))
+
+# Supported profiles: IR (Tehran), AF (Kabul), TJ (Dushanbe)
+print(CalendarEngine.supported_countries())  # ('IR', 'AF', 'TJ')`,
+    },
+    extraction: {
+      title: 'extract_data.py',
+      code: `from parsikit import extract_iranian_data
+
+sample = "شماره تماس: ۰۹۱۲۳۴۵۶۷۸۹ | شبا: IR062960000000100324200001"
+for match in extract_iranian_data(sample, mask=True):
+    print(
+        match.type,
+        match.normalized_value,
+        match.masked_value,
+        (match.start, match.end),
+    )`,
+    },
     text: {
       title: 'text_processing.py',
       code: `import parsikit
 
-# Master text cleansing: normalizes Arabic letters, collapses spaces, and fixes ZWNJ
-raw = "می خواهم كتاب ها را باز كنم"
-clean = parsikit.clean_text(raw)
+raw = "ي كافيه كتاب ها رو برداري و بري"
+clean = parsikit.standardize_persian(raw)
 print(clean)
-# Output: 'می‌خواهم کتاب‌ها را باز کنم'
+# 'ی کافیه کتاب‌ها رو برداری و بری'
 
-# SEO Pinglish slugification with built-in transliteration dictionary
-slug = parsikit.slugify("راهنمای سریع نسخه ۳.۳.۱")
-print(slug)
-# Output: 'rahnamaye-sarie-neskheh-3-3-1'`,
+# Protect URLs, emails, and technical tokens
+sanitized = parsikit.clean_text("نسخه Python 3.13 در https://example.com")
+
+# Dictionary-backed SEO slug generation
+print(parsikit.slugify("راهنمای سریع پایتون"))
+# 'rahnamaye-sarie-python'`,
     },
     validation: {
-      title: 'validation_algorithms.py',
+      title: 'validation.py',
       code: `import parsikit
 
-# Iranian / Afghan National Code & Identity validation (Modulo 11)
-is_valid = parsikit.is_valid_national_code("0010123458")
-print(is_valid)  # Output: True
+# National Code (Modulo 11 checksum)
+print(parsikit.is_valid_national_code("0010123458"))  # True
 
-# Bank Card Luhn algorithm & Issuer Bank detection
+# Bank Card (Luhn + BIN lookup)
 card = "6037991122334455"
-print(parsikit.is_valid_card_number(card))   # Output: True
-print(parsikit.detect_bank_from_card(card))  # Output: 'بانک ملی ایران'
+print(parsikit.is_valid_card_number(card))   # True
+print(parsikit.detect_bank_from_card(card))  # 'بانک ملی ایران'
 
-# Safe Sensitive PII Data Masking
-print(parsikit.mask_card(card))              # Output: '6037-9911-****-4455'
-print(parsikit.mask_mobile("09123456789"))   # Output: '0912***6789'`,
-    },
-    datetime: {
-      title: 'jalali_astronomical.py',
-      code: `import parsikit
-
-# Convert Gregorian date to Astronomical Solar Hijri (Jalali)
-jalali = parsikit.gregorian_to_jalali(2026, 10, 21)
-print(jalali)
-# Output: (1405, 7, 29) -> '۲۹ مهر ۱۴۰۵'
-
-# True astronomical 33-year cycle leap year calculation
-print(parsikit.is_jalali_leap(1403))  # Output: True
-print(parsikit.is_jalali_leap(1404))  # Output: False
-
-# Relative humanized time in Persian
-print(parsikit.humanize_relative_time(minutes_ago=15))
-# Output: '۱۵ دقیقه پیش'`,
+# Hardened PII masking (v3.3.4 full-masks invalid inputs)
+print(parsikit.mask_mobile("0912345678"))    # '**********'
+print(parsikit.mask_card(card))              # '6037-99**-****-4455'`,
     },
     currency: {
-      title: 'financial_currency.py',
+      title: 'numbers_and_currency.py',
       code: `import parsikit
 
-# Rial <-> Toman bidirectional transformation
-toman = parsikit.rial_to_toman(35000000)
-print(toman)  # Output: 3500000
+price_rial = 35000000
+toman = parsikit.rial_to_toman(price_rial)  # 3500000
 
-# Number to Persian written words (up to 999 septillion)
-words = parsikit.number_to_persian_words(3500000)
-print(words)
-# Output: 'سه میلیون و پانصد هزار تومان'
+print(parsikit.number_to_words(toman))
+# 'سه میلیون و پانصد هزار'
 
-# Localized currency with proper digit grouping
-formatted = parsikit.format_currency(3500000, unit="toman")
-print(formatted)
-# Output: '۳،۵۰۰،۰۰۰ تومان'`,
+print(parsikit.format_currency(toman, "toman", persian_digits=True))
+print(parsikit.format_currency_to_words(toman, "toman"))
+
+# Value-Added Tax (VAT)
+total = parsikit.add_tax_and_toll(12500000, tax_rate=0.10)`,
     },
     models: {
       title: 'domain_models.py',
-      code: `from parsikit.models import NationalCode, BankCard, MobileNumber
+      code: `from parsikit.models import NationalCode, MobileNumber, BankCard
 
-# Rich object-oriented value objects with instant validation
-national_id = NationalCode("0010123458")
-print(national_id.masked)    # Output: '001***3458'
-print(national_id.province)  # Output: 'تهران'
+nc = NationalCode("0010123458")
+print(nc.formatted)  # '001-012345-8'
+print(nc.masked)     # '001-****45-8'
+print(nc.location)
 
-mobile = MobileNumber("09121234567")
-print(mobile.operator)       # Output: 'Hamrah-e Aval (MCI)'
-print(mobile.international)  # Output: '+989121234567'
+mob = MobileNumber("+989123456789")
+print(mob.operator)  # 'MCI'
+print(mob.masked)    # '0912***6789'
 
-# Native Pydantic v2 compatible fields for FastAPI & Django`,
+card = BankCard("6037991122334455")
+print(card.masked)   # '6037-99**-****-4455'`,
     },
   };
 
-  const tabs = [
-    { id: 'text' as const, label: t.playground.tools.text.name, icon: Sparkles },
-    { id: 'validation' as const, label: t.playground.tools.nationalCode.name, icon: ShieldCheck },
-    { id: 'datetime' as const, label: t.playground.tools.calendar.name, icon: Calendar },
-    { id: 'currency' as const, label: t.playground.tools.numberWords.name, icon: Coins },
-    { id: 'models' as const, label: lang === 'en' ? 'Domain Models' : lang === 'tg' ? 'Моделҳои объектгаро' : 'مدل‌های شیءگرا', icon: Cpu },
+  const tabs: { id: HeroTab; label: string }[] = [
+    { id: 'calendar', label: lang === 'fa' || lang === 'prs-af' ? 'تقویم' : lang === 'tg' ? 'Тақвим' : 'Calendar' },
+    { id: 'extraction', label: lang === 'fa' || lang === 'prs-af' ? 'استخراج' : lang === 'tg' ? 'Истихроҷ' : 'Extract' },
+    { id: 'text', label: lang === 'fa' || lang === 'prs-af' ? 'متن' : lang === 'tg' ? 'Матн' : 'Text' },
+    { id: 'validation', label: lang === 'fa' || lang === 'prs-af' ? 'اعتبارسنجی' : lang === 'tg' ? 'Тасдиқ' : 'Validate' },
+    { id: 'currency', label: lang === 'fa' || lang === 'prs-af' ? 'اعداد' : lang === 'tg' ? 'Ададҳо' : 'Currency' },
+    { id: 'models', label: lang === 'fa' || lang === 'prs-af' ? 'مدل‌ها' : lang === 'tg' ? 'Моделҳо' : 'Models' },
   ];
 
   const activeSnippet = codeSnippets[activeTab];
 
   return (
-    <section className="relative overflow-hidden pt-12 pb-20 md:pt-20 md:pb-28">
-      {/* Subtle Persian Girih lattice background */}
-      <div className="absolute inset-0 bg-iranian-pattern opacity-60 pointer-events-none" />
+    <section className="relative overflow-hidden border-b border-[var(--border)] bg-[var(--background)]">
+      {/* Architectural grid + subtle Persian star intersection lattice */}
+      <div className="absolute inset-0 bg-girih-subtle opacity-80 pointer-events-none" aria-hidden="true" />
+      <div className="absolute inset-0 bg-girih-stars opacity-65 pointer-events-none" aria-hidden="true" />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(ellipse 62% 52% at 22% 18%, var(--primary-surface), transparent 68%), radial-gradient(ellipse 52% 48% at 78% 36%, var(--accent-surface), transparent 66%)',
+        }}
+      />
 
-      {/* Subtle Persian turquoise & lapis ambient illumination */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[650px] h-[360px] bg-gradient-to-tr from-[#176B65]/12 via-[#1D3D63]/10 to-[#B68A3D]/8 blur-3xl pointer-events-none rounded-full" />
-
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-          {/* Left Column: Heading, Pitch, Pip Install, CTAs */}
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-16 md:pt-16 md:pb-20">
+        {/* Asymmetric Signature Hero Row */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-10 items-center">
+          {/* Start Column: Editorial Positioning & Actions */}
           <motion.div
-            variants={fadeUpVariants}
-            initial="hidden"
-            animate="visible"
-            className="lg:col-span-6 flex flex-col items-start text-left rtl:text-right"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.36, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-7 flex flex-col items-start text-start order-2 lg:order-1"
           >
-            {/* Unboxed Metadata (Zero-Pill Discipline) */}
-            <div className="flex items-center flex-wrap gap-2 text-xs font-mono text-[#176B65] dark:text-[#69C5B7] mb-4">
-              <span className="font-semibold">ParsiKit v{REPO_METADATA.version}</span>
-              <span aria-hidden="true" className="text-[#DCD5C6] dark:text-[#30443D]">·</span>
+            {/* Unboxed Metadata Line */}
+            <div className="flex items-center flex-wrap gap-2 text-xs font-mono text-[var(--text-muted)] mb-5 tabular-nums">
+              <span className="text-[var(--primary)] font-semibold">v{REPO_METADATA.version}</span>
+              <span aria-hidden="true">·</span>
               <span>Python {REPO_METADATA.pythonRequirement}</span>
-              <span aria-hidden="true" className="text-[#DCD5C6] dark:text-[#30443D]">·</span>
-              <span>Zero Dependencies</span>
-              <span aria-hidden="true" className="text-[#DCD5C6] dark:text-[#30443D]">·</span>
-              <span>{REPO_METADATA.license} License</span>
+              <span aria-hidden="true">·</span>
+              <span>
+                {lang === 'fa' || lang === 'prs-af'
+                  ? 'صفر وابستگی'
+                  : lang === 'tg'
+                  ? 'Бе вобастагӣ'
+                  : 'Zero deps'}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>{REPO_METADATA.license}</span>
             </div>
 
-            {/* Main Headline */}
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#202D29] dark:text-[#F0F3EC] leading-[1.18] mb-5">
+            <h1
+              className="font-bold tracking-tight text-[var(--text-primary)] leading-[1.12] mb-5 max-w-2xl"
+              style={{ fontSize: 'clamp(2.15rem, 3.8vw, 3.4rem)' }}
+            >
               {t.hero.headlinePart1}
-              <span className="text-[#176B65] dark:text-[#69C5B7] underline decoration-[#B68A3D]/60 decoration-wavy underline-offset-8">
-                {t.hero.headlineHighlight}
-              </span>
+              <span className="text-[var(--primary)]">{t.hero.headlineHighlight}</span>
               {t.hero.headlinePart2}
             </h1>
 
-            {/* Subtitle / Description */}
-            <p className="text-base sm:text-lg text-[#596760] dark:text-[#B1C0B8] leading-relaxed mb-8 max-w-xl">
+            <p className="text-base sm:text-[17px] text-[var(--text-secondary)] leading-relaxed mb-8 max-w-xl">
               {t.hero.description}
             </p>
 
-            {/* Pip Install Widget */}
-            <div className="w-full max-w-md mb-8">
-              <div className="flex items-center justify-between p-2 pl-4 rtl:pl-2 rtl:pr-4 rounded-xl bg-[#101D1A] text-[#E6EFEA] border border-[#30443D] shadow-md font-mono text-sm">
-                <div className="flex items-center gap-2 overflow-x-auto" dir="ltr">
-                  <span className="text-[#69C5B7] select-none font-bold">$</span>
-                  <span className="select-all">pip install parsikit</span>
-                </div>
-                <button
-                  onClick={copyInstallCommand}
-                  aria-label={copiedInstall ? t.hero.copied : t.hero.copyCmd}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-sans text-stone-300 hover:text-white bg-white/10 hover:bg-white/15 transition-colors cursor-pointer shrink-0 min-h-[36px]"
-                >
-                  {copiedInstall ? (
-                    <>
-                      <Check className="w-3.5 h-3.5 text-emerald-400" />
-                      <span className="text-emerald-400 font-medium">{t.hero.copied}</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-3.5 h-3.5 opacity-80" />
-                      <span>{t.hero.copyCmd}</span>
-                    </>
-                  )}
-                </button>
-              </div>
-            </div>
-
-            {/* Primary & Secondary Action Buttons */}
-            <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
-              <Button
-                variant="primary"
-                size="md"
-                onClick={() => setRoute('docs')}
-              >
+            {/* Primary & Secondary CTAs */}
+            <div className="flex flex-wrap items-center gap-3 mb-7">
+              <Button variant="primary" size="md" onClick={() => navigateToDoc('installation')}>
                 <span>{t.hero.exploreDocs}</span>
                 {isRtl ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
               </Button>
 
-              <Button
-                variant="secondary"
-                size="md"
-                onClick={() => setRoute('playground')}
+              <a
+                href={REPO_METADATA.repository}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[42px] rounded-lg text-sm font-medium bg-[var(--surface)] hover:bg-[var(--surface-elevated)] text-[var(--text-primary)] border border-[var(--border)] hover:border-[var(--border-strong)] transition-colors whitespace-nowrap"
               >
-                <Terminal className="w-4 h-4 text-[#176B65] dark:text-[#69C5B7]" />
-                <span>{t.hero.livePlayground}</span>
-              </Button>
+                <Github className="w-4 h-4" />
+                <span>
+                  {lang === 'fa' || lang === 'prs-af'
+                    ? 'مشاهده در GitHub'
+                    : lang === 'tg'
+                    ? 'Дар GitHub дидан'
+                    : 'View on GitHub'}
+                </span>
+              </a>
             </div>
+
+            {/* Illuminated Install Command Strip */}
+            <div className="pk-install-strip w-full max-w-md flex items-center justify-between gap-3 ps-4 pe-2 py-2 rounded-lg bg-[#0F1B18] border border-[#243832] text-[#E6EFEA]">
+              <div className="flex items-center gap-2.5 font-mono text-sm overflow-x-auto" dir="ltr">
+                <span className="text-[#66C4B6] select-none">$</span>
+                <span className="select-all whitespace-nowrap">pip install parsikit</span>
+              </div>
+              <button
+                type="button"
+                onClick={copyInstallCommand}
+                aria-label={copiedInstall ? t.hero.copied : t.hero.copyCmd}
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs text-[#B4C4BC] hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+              >
+                {copiedInstall ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-[#76D6A0]" />
+                    <span className="text-[#76D6A0]">{t.hero.copied}</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5" />
+                    <span>{t.hero.copyCmd}</span>
+                  </>
+                )}
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setRoute('playground')}
+              className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--primary)] transition-colors cursor-pointer"
+            >
+              <Terminal className="w-3.5 h-3.5" />
+              <span>{t.hero.livePlayground}</span>
+              {isRtl ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
+            </button>
           </motion.div>
 
-          {/* Right Column: Code Showcase & Feature Tabs */}
+          {/* End Column: Signature Interactive Brand Mark */}
           <motion.div
-            variants={fadeUpVariants}
-            initial="hidden"
-            animate="visible"
-            className="lg:col-span-6 w-full"
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.45, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-5 flex items-center justify-center order-1 lg:order-2"
           >
-            {/* Interactive Tab Bar */}
-            <div className="flex items-center gap-1 p-1 bg-[#EFE9DB]/80 dark:bg-[#182A26] rounded-xl border border-[#DCD5C6] dark:border-[#30443D] mb-3 overflow-x-auto">
+            <InteractiveBrandMark />
+          </motion.div>
+        </div>
+
+        {/* Lower Verified Python Snippet Showcase */}
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
+          className="mt-14 lg:mt-16 pt-10 border-t border-[var(--border)]/80"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+            <span className="text-xs font-mono text-[var(--text-muted)]">
+              {lang === 'fa' || lang === 'prs-af'
+                ? 'نمونه‌های تأییدشده پایتون'
+                : lang === 'tg'
+                ? 'Намунаҳои тасдиқшудаи Python'
+                : 'Verified Python quick examples'}
+            </span>
+            <div
+              role="tablist"
+              aria-label="ParsiKit code examples"
+              className="flex items-center gap-1 p-1 rounded-lg bg-[var(--background-secondary)] border border-[var(--border)] overflow-x-auto max-w-full"
+            >
               {tabs.map((tab) => {
                 const isActive = activeTab === tab.id;
-                const Icon = tab.icon;
                 return (
                   <button
                     key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all cursor-pointer min-h-[38px] ${
+                    className={`relative px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer min-h-[32px] ${
                       isActive
-                        ? 'bg-white dark:bg-[#20352F] text-[#176B65] dark:text-[#69C5B7] shadow-sm font-semibold'
-                        : 'text-[#596760] dark:text-[#B1C0B8] hover:text-[#202D29] dark:hover:text-white'
+                        ? 'text-[var(--text-primary)] font-semibold'
+                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                     }`}
                   >
-                    <Icon className="w-3.5 h-3.5" />
-                    <span>{tab.label}</span>
+                    {isActive && (
+                      <motion.span
+                        layoutId="heroCodeTabPill"
+                        className="absolute inset-0 rounded-md bg-[var(--surface)] border border-[var(--border)]"
+                        transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                      />
+                    )}
+                    <span className="relative z-10">{tab.label}</span>
                   </button>
                 );
               })}
             </div>
+          </div>
 
-            {/* Code Box */}
-            <div className="rounded-2xl border border-[#DCD5C6] dark:border-[#30443D] bg-[#101D1A] text-[#E6EFEA] shadow-xl overflow-hidden">
-              <div className="flex items-center justify-between px-4 py-2.5 bg-[#0A1311] border-b border-[#30443D]/60 text-xs text-stone-400">
-                <div className="flex items-center gap-2">
-                  <div className="flex items-center gap-1.5 opacity-60">
-                    <span className="w-2.5 h-2.5 rounded-full bg-rose-500/80 inline-block" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-amber-500/80 inline-block" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80 inline-block" />
-                  </div>
-                  <span className="font-mono text-stone-300 ml-2">{activeSnippet.title}</span>
-                </div>
-                <span className="font-mono text-[11px] uppercase tracking-wider text-[#69C5B7]">Python 3.10+</span>
-              </div>
-
-              <pre dir="ltr" className="p-4 sm:p-5 overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed text-left text-stone-200">
-                <code>{activeSnippet.code}</code>
-              </pre>
-            </div>
-          </motion.div>
-        </div>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeTab}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16 }}
+            >
+              <CodeBlock
+                title={activeSnippet.title}
+                language="python"
+                code={activeSnippet.code}
+              />
+            </motion.div>
+          </AnimatePresence>
+        </motion.div>
       </div>
     </section>
   );

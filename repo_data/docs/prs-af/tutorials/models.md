@@ -1,98 +1,94 @@
-# آموزش مدل‌های شیءگرا در پارسی‌کیت (OOP Domain Models)
+# آموزش: مودل‌های دامنه‌ی شی‌گرا (Domain Models)
 
-در کنار توابع مستقل، پارسی‌کیت مجموعه‌ای از کلاس‌های غنی شیءگرا در ماژول `parsikit.models` فراهم آورده تا توسعه‌دهندگان بتوانند با داده‌ها و موجودیت‌ها به آسانی کار کنند.
-
----
-
-## خصوصیات مشترک تمام مدل‌ها
-
-همه مدل‌های پارسی‌کیت از دو میکسین (Mixin) کاربردی ارث‌بری می‌نمایند:
-1. **`StringLikeMixin` (شبه‌رشته):** امکان تعامل مشابه با یک استرینگ معمولی پایتون (`len(obj)`، دسترسی با اسلایس `obj[:3]` و سنجش برابری با استرینگ `obj == "..."`).
-2. **`PydanticValidationMixin`:** امکان استفاده مستقیم به حیث نوع فیلد در اسکیماهای Pydantic v2 (مانند فریمورک FastAPI).
-3. **متد `to_dict()`:** صدور اطلاعات و تحلیل‌های مربوطه در قالب دیکشنری پایتون.
+کتابخانه‌ی ParsiKit مودل‌های غنی ارزش‌محور (Value Objects) ارائه می‌کند که رشته‌های خام ورودی را درون شیءهای تصدیق‌شده قرار می‌دهند.
 
 ---
 
-## ۱. مدل متن (`PersianText`)
+## ۱. نگاه کلی به مودل‌های دامنه
 
-یک شیء متنی همراه با متدهای زنجیره‌ای (Chained Methods) برای تصفیه داده‌ها:
+هر مودل هنگام نمونه‌سازی، داده‌ی ورودی را اعتبارسنجی می‌کند و در صورت نادرست بودن، استثنای مشخصی پرتاب می‌نماید:
+
+| مودل | نوع داده‌ی هدف | استثنا در صورت نامعتبر بودن |
+|---|---|---|
+| `NationalCode` | شناسه / کود ملی (۱۰ رقمی) | `InvalidNationalCodeError` |
+| `MobileNumber` | شماره تلفون مبایل | `InvalidMobileError` |
+| `FixedLine` | تلفون ثابت و تشخیص ولایت | `ValidationError` |
+| `BankCard` | کارت بانکی ۱۶ رقمی | `InvalidCardNumberError` |
+| `Sheba` | شماره شبا / IBAN | `InvalidShebaError` |
+| `VehiclePlate` | نمبر پلیت وسایط نقلیه | `InvalidPlateError` |
+| `PersianText` | متن غنی با متدهای زنجیره‌ای | `ValueError` (برای ورودی غیررشته‌ای در Pydantic) |
+
+---
+
+## ۲. استفاده از `NationalCode`
 
 ```python
 import parsikit
 
-text = parsikit.PersianText("ي كافيه كتاب ها رو برداري")
-clean = text.standardize().beautify()
-print(clean)
-# 'ی کافیه کتاب‌ها رو برداری'
+nc = parsikit.NationalCode("0010123458")
 
-# اتصال به رشته‌های دیگر
-combined = text + " و جهان"
-print(type(combined))  # <class 'parsikit.models.PersianText'>
-
-# تبدیل متن عددی به رقم
-price_text = parsikit.PersianText("سه میلیارد و پانصد میلیون")
-print(price_text.to_number())  # 3500000000
+print(str(nc))        # '0010123458'
+print(nc.formatted)   # '001-012345-8'
+print(nc.masked)      # '001-****45-8' (مناسب برای ثبت در لاگ‌ها)
+print(nc.location)    # {'province': 'تهران', 'city': 'تهران مرکزی'}
 ```
 
 ---
 
-## ۲. مدل نمبر هویت (`NationalCode`)
+## ۳. استفاده از `MobileNumber`
 
 ```python
 import parsikit
 
-# ساخت شیء با اعتبارسنجی پیش‌فرض (strict=True)
-nc = parsikit.NationalCode("7730123452")
+m = parsikit.MobileNumber("+989123456789")
 
-print(nc.clean)      # '7730123452'
-print(nc.formatted)  # '773-012345-2'
-print(nc.masked)     # '773-****45-2'
-print(nc.is_valid)   # True
-print(len(nc))       # 10
-print(nc.location)   # {'province': 'فارس', 'city': ...}
-
-# رفتار مشابه به استرینگ
-print(nc == "7730123452")  # True
-
-# صدور دیکشنری
-print(nc.to_dict())
-```
-
-در صورت نامعتبر بودن و فعال بودن حالت سخت‌گیرانه (`strict=True`)، خطای `InvalidNationalCodeError` ایجاد می‌شود.
-
----
-
-## ۳. مدل شماره موبایل (`MobileNumber`)
-
-```python
-mob = parsikit.MobileNumber("+98۹۱۲۳۴۵۶۷۸۹")
-
-print(mob.to_national())       # '09123456789'
-print(mob.to_international())  # '+989123456789'
-print(mob.operator)            # 'MCI'
-print(mob.masked)              # '0912***6789'
+print(m.to_national())       # '09123456789'
+print(m.to_international())  # '+989123456789'
+print(m.operator)            # 'MCI'
+print(m.masked)              # '0912***6789'
 ```
 
 ---
 
-## ۴. مدل کارت بانکی (`BankCard`)
+## ۴. استفاده از `BankCard`
 
 ```python
+import parsikit
+
 card = parsikit.BankCard("6037991122334455")
 
-print(card.formatted)  # '6037-9911-2233-4455'
-print(card.masked)     # '6037-99**-****-4455'
-print(card.bank)       # {'name': 'بانک ملی ایران', 'code': 'melli'}
+print(card.bank["name"] if card.bank else None)  # 'بانک ملی ایران'
+print(card.formatted)                            # '6037-9911-2233-4455'
+print(card.masked)                               # '6037-99**-****-4455'
 ```
 
 ---
 
-## ۵. مدل شبا یا حساب بین‌المللی (`Sheba`)
+## ۵. هماهنگی مستقیم با Pydantic v2 و FastAPI
+
+مودل‌ها متد پروتکل `__get_pydantic_core_schema__` را تطبیق داده‌اند:
 
 ```python
-sheba = parsikit.Sheba("IR050170000000123456789012")
+from pydantic import BaseModel
+import parsikit
 
-print(sheba.formatted)       # 'IR05 0170 0000 0012 3456 7890 12'
-print(sheba.bank)            # {'name': 'بانک ملی ایران', 'code': 'melli'}
-print(sheba.account_number)  # '123456789012'
+class UserProfileSchema(BaseModel):
+    name: str
+    national_code: parsikit.NationalCode
+    phone: parsikit.MobileNumber
+    card: parsikit.BankCard
+
+profile = UserProfileSchema(
+    name="احمد",
+    national_code="0010123458",
+    phone="09123456789",
+    card="6037991122334455",
+)
+
+print(profile.model_dump())
+
+# اعتبارسنجی و سریال‌سازی JSON در Pydantic v2
+raw_json = profile.model_dump_json()
+restored = UserProfileSchema.model_validate_json(raw_json)
+assert isinstance(restored.national_code, parsikit.NationalCode)
 ```

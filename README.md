@@ -3,16 +3,16 @@
 > **Production-Grade Pure Python Persian Data Infrastructure**  
 > **Author & Project Owner:** Ali Kamrani (علی کامرانی) — [@MRThugh](https://github.com/MRThugh)  
 > **Official Repository:** [https://github.com/MRThugh/ParsiKit](https://github.com/MRThugh/ParsiKit)  
-> **Library Version:** 3.3.1  
+> **Library Version:** 3.3.4  
 > **License:** MIT  
 
 ---
 
 ## 🌟 Overview
 
-This repository hosts the official developer website and documentation portal for **ParsiKit**, a zero-dependency, high-performance Python infrastructure library for Persian text normalization, national checksum validations (National Code Modulo 11, Bank Card Luhn algorithm, Sheba IBANs), astronomical Jalali calendar transformations, currency computations, and sensitive PII masking.
+This repository hosts the official developer website and documentation portal for **ParsiKit**, a zero-dependency, high-performance Python infrastructure library for Persian text normalization, national checksum validations (National Code Modulo 11, Bank Card Luhn algorithm, Sheba IBANs), multi-country calendar engines (`IR`, `AF`, `TJ`), universal Iranian data extraction, currency computations, and hardened PII masking.
 
-The website is engineered as a static-first, repository-driven web platform with full support for **four official languages**, client-side search, an in-browser diagnostic studio, legacy Spanish 301 redirect migrations, automated CI/CD validation workflows, and 110 prerendered static HTML pages for premier technical SEO.
+The website is engineered as a static-first, repository-driven web platform with full support for **four official languages**, client-side search, an in-browser diagnostic studio, legacy Spanish redirect fallbacks, automated CI/CD validation workflows, and 178 prerendered static HTML files (135 active/404 pages + 43 `/es/*` redirect stubs) for technical SEO.
 
 ---
 
@@ -30,7 +30,7 @@ ParsiKit strictly supports exactly four user-facing languages:
 ### Features:
 - **True Bidirectionality**: Dedicated RTL styling for Persian and Dari, and clean LTR layout for English and Tajik Cyrillic.
 - **Font Stack**: Bundled local **Vazirmatn** webfonts (`.woff2`) declared via `@font-face` in `src/index.css` for instant, crisp Persian typography without CDN dependencies.
-- **Documentation Parity**: Exactly 22 documentation files across all 4 languages (88 localized docs) + 6 engineering development docs = **94 total documents**.
+- **Documentation Parity**: Exactly 25 documentation files across all 4 languages (100 localized docs) + 13 engineering development docs = **113 total documents**.
 - **Context-Preserving Language Switcher**: Retains the user's active topic when switching between languages and falls back gracefully if an equivalent topic does not exist.
 
 ---
@@ -52,13 +52,13 @@ ParsiKit strictly supports exactly four user-facing languages:
 
 3. **Technical SEO & Static Prerendering**
    - Clean, path-based routing: `/en`, `/fa`, `/prs-af`, `/tg`, `/en/docs/:slug`, `/fa/docs/:slug`, etc.
-   - Prerendering pipeline (`scripts/prerender.ts`) generates **110 static `index.html` files** into `dist/` containing crawlable semantic HTML (`<header>`, `<nav>`, `<main>`, `<article>`, `<h1>`, `<p>`, code snippets).
+   - Prerendering pipeline (`scripts/prerender.ts`) generates **178 static HTML files** into `dist/` (135 active & 404 pages + 43 `/es/*` redirect stubs) containing crawlable semantic HTML (`<header>`, `<nav>`, `<main>`, `<article>`, `<h1>`, `<p>`, code snippets).
    - Dynamic document head manager (`src/lib/seo.ts`) injecting canonical URLs, OpenGraph, Twitter cards, and reciprocal `rel="alternate"` `hreflang` tags (including `x-default` pointing to `/en`).
    - Schema.org JSON-LD structured data (`SoftwareApplication`, `TechArticle`, and `WebSite`).
-   - Auto-generated `sitemap.xml` with Google-standard `<xhtml:link rel="alternate" .../>` annotations and `robots.txt`.
+   - Auto-generated `sitemap.xml` with Google-standard `<xhtml:link rel="alternate" .../>` annotations and `robots.txt` when a verified `SITE_URL` is provided.
 
 4. **Missing-Translation & Locale Resolution Policy**
-   - Core API, guides, tutorials, and getting-started documents exist in full 4-language parity (22 documents in each language).
+   - Core API, guides, tutorials, and getting-started documents exist in full 4-language parity (25 documents in each language).
    - Technical architecture and audit documents under `development/` are maintained exclusively in English.
    - When a document is requested in a locale where translation is not available (such as `development/*` in Persian, Dari, or Tajik):
      - The router marks the document with explicit `fallback` status.
@@ -69,11 +69,11 @@ ParsiKit strictly supports exactly four user-facing languages:
 5. **Markdown Security & Link Resolution Architecture**
    - **Protocol Allowlist**: Links are verified against a strict protocol allowlist permitting only case-insensitive `http:`, `https:`, and `mailto:` (handling lowercase, uppercase, and mixed-case schemes such as `HTTPS://`, `MaIlTo:`), in-page anchors (`#`), and internal relative documentation paths. Dangerous schemes (`javascript:`, `data:`, `vbscript:`, `file:`, `blob:`, `intent:`) and entity-obfuscated or control-character bypasses (`\u0000-\u001F`, `&#x61;`, etc.) are strictly blocked and rendered as `[unsafe link blocked]`.
    - **Protocol-Relative URL Rejection**: Protocol-relative links (`//example.com`) are explicitly rejected as unsafe references to prevent protocol-downgrade and domain hijacking.
-   - **HTML Sanitization**: All raw HTML tags within Markdown documents are escaped prior to DOM insertion, preventing XSS and attribute injection while preserving legitimate code snippets and inline code blocks.
+   - **Defense-in-Depth HTML Sanitization**: Raw HTML tags inside Markdown are escaped prior to rendering, and the final HTML output passes through an explicit-allowlist `sanitizeHtml()` pass that strips disallowed tags/attributes (including nested bypasses, event handlers, inline styles, and unsafe URLs) while preserving safe documentation markup, code copy buttons, and disabled task-list checkboxes.
    - **Directory-Relative Resolution**: Links in Markdown (e.g. `../tutorials/datetime.md?mode=basic#setup`) are resolved against the directory of the current document, preserving query parameters and anchors, while blocking path traversals that escape the documentation root namespace.
 
 6. **Legacy Spanish Route Migration & Hosting Limitations**
-   - 34 static HTML redirect stubs are generated in `dist/es/*` utilizing client-side `<meta http-equiv="refresh">` and `window.location.replace` while preserving URL query parameters and fragments.
+   - 43 static HTML redirect stubs are generated in `dist/es/*` utilizing client-side `<meta http-equiv="refresh">` and `window.location.replace` while preserving URL query parameters and fragments.
    - Stubs declare `<link rel="canonical">` pointing to the canonical English counterpart and `<meta name="robots" content="noindex, follow">`.
    - **Hosting Platform Limitation**: The deployment target is GitHub Pages, which serves static assets and does not support server-side HTTP 301 headers. Consequently, redirect stubs are labeled as *verified client-side HTML redirect fallbacks*. Server-level rules (`public/_redirects`) are maintained for reverse-proxy and edge-compatible hosts (Cloudflare Pages, Netlify).
    - Spanish is completely removed from active locales, sitemaps, and navigation.
@@ -115,10 +115,13 @@ npm ci
 # 2. Start local development server (runs on port 3000)
 npm run dev
 
-# 3. Synchronize documentation & metadata from repository sources
+# 3. Synchronize upstream repo (managed-file manifest, strict 4-locale parity, coordinated abort)
+npm run sync:upstream -- --dry-run
+
+# 4. Regenerate documentation manifests & search bundle from repo_data/
 npm run sync:docs
 
-# 4. Run automated test suite (79 unit, security, i18n, routing, domain safety, and validator fixture tests)
+# 5. Run automated unit, security, i18n, routing, sync, and validator regression tests
 npm test
 
 # 5. Type-check codebase with strict TypeScript
@@ -188,7 +191,7 @@ Because crawlers do not automatically discover the sitemap via the project-level
 
 ### 4. Machine-Readable LLM Summary (`public/llms.txt`)
 
-The repository maintains an authoritative, up-to-date `public/llms.txt` file detailing ParsiKit's architectural capabilities, Python standard library parity, module APIs (`parsikit.text`, `parsikit.validators`, `parsikit.datetime`, `parsikit.number_and_currency`, `parsikit.security`, `parsikit.cache`), and official multilingual documentation links without any unverified website domains.
+The repository maintains an authoritative, up-to-date `public/llms.txt` file detailing ParsiKit's architectural capabilities, Python standard library parity, module APIs (`parsikit.text`, `parsikit.validators`, `parsikit.calendar`, `parsikit.extraction`, `parsikit.datetime`, `parsikit.number`, `parsikit.currency`, `parsikit.models`, `parsikit.reshaper`, `parsikit.gui`, `parsikit.dev`, `parsikit.cache`), and official multilingual documentation links without any unverified website domains.
 
 ---
 

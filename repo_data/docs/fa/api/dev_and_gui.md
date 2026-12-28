@@ -36,7 +36,7 @@ print(report)
 ```
 
 ### `debug_text(text: str) -> None`
-گزارش رنگی خوانا و تشخیصی از ویژگی‌های متن را در ترمینال چاپ می‌کند.
+گزارش رنگی خوانا و تشخیصی از ویژگی‌های متن را در ترمینال چاپ می‌کند. خروجی رنگی از استانداردهای مدرن `NO_COLOR`، `FORCE_COLOR`، ترمینال ویندوز (`WT_SESSION`) و ConEmu تبعیت می‌کند.
 
 ### `validate_batch(items: list, model_class, silent: bool = False) -> dict`
 مجموعه‌ای از داده‌ها را به صورت دسته‌ای ارزیابی کرده و تعداد موارد معتبر و نامعتبر را به همراه خطاها تفکیک می‌کند.
@@ -51,5 +51,23 @@ print(report)
 ### `reshape_paragraph_for_graphics(text: str, max_chars_per_line: int, reverse: bool = True) -> str`
 پاراگراف چندخطی را شکسته و هر سطر را به صورت متصل و آینه‌ای آماده رسم می‌کند.
 
-### `bind_persian_input(widget, input_type: str = "text") -> None`
-یک ویجت ورودی متنی در فریم‌ورک‌های Tkinter یا CustomTkinter را مجهز به دستیار تایپ فارسی خودکار (تبدیل «ي» و «ك» و اصلاح اعداد) می‌نماید.
+### `bind_persian_input(widget, input_type: Literal["text", "national_code", "card_number", "postal_code", "sheba"] = "text", *, digit_style: Literal["persian", "english", "native", "none"] | None = None, smart_spacing: bool = False, snippets: dict[str, str] | None = None, enable_shortcuts: bool = False) -> None`
+ویجت‌های ورودی متنی را در فریم‌ورک‌های گرافیکی به دستیار تایپ فارسی زنده و محافظ مکان‌نما مجهز می‌سازد:
+- **فریم‌ورک‌های پشتیبانی‌شده (وابستگی‌های اختیاری بیرونی)**:
+  - فریم‌ورک Tkinter: ویجت‌های `tk.Entry`، `ttk.Entry` و `tk.Text`
+  - فریم‌ورک CustomTkinter: ویجت‌های `ctk.CTkEntry` و `ctk.CTkTextbox`
+  - فریم‌ورک Qt: ویجت‌های `QLineEdit`، `QTextEdit` و `QPlainTextEdit` در نسخه‌های PyQt5، PyQt6، PySide2 و PySide6
+  - *نکته:* پارسی‌کیت فریم‌ورک‌های گرافیکی را همراه خود نصب نمی‌کند؛ ابزار مورد نیاز دسکتاپ را به‌صورت جداگانه نصب کنید.
+- **حفظ هوشمند مکان‌نما، انتخاب متن و هماهنگی با ابزارک‌ها**:
+  - از تطبیق توالی `SequenceMatcher` برای متن و ردیابی ارقام معنایی برای فیلدهای ساختاریافته استفاده می‌کند.
+  - در ویجت‌های Qt شاخص‌های UTF-16 را به کدپوینت‌های پایتون تبدیل می‌کند تا ایموجی‌ها باعث خطای آفست نشوند.
+  - رویدادهای موجود برنامه در Tkinter را با `add="+"` حفظ می‌کند، کلیدهای ناوبری، میانبرهای `Ctrl+A/C/Z/Y`، ترکیب‌های `Alt` و کلیدهای تغییر زبان کیبورد را نادیده می‌گیرد (در حالی که `Shift`/`CapsLock`/`NumLock` فعال می‌مانند)، فاصله انتهایی حین تایپ در `smart_spacing=True` را حفظ می‌کند و تاریخچه Undo را با ویرایش کمینه نگه می‌دارد.
+- **پارامترها**:
+  - `input_type`: نوع ورودی شامل `"text"`، `"national_code"`، `"card_number"`، `"postal_code"` یا `"sheba"` (در غیر این صورت `ValueError`).
+  - `digit_style`: شیوه تبدیل ارقام (`None`، `"persian"`، `"english"`، `"native"` یا `"none"`).
+  - `smart_spacing`: فعال‌سازی اصلاح خودکار نیم‌فاصله‌ها حین تایپ (`می‌` و `‌ها`) با حفظ فاصله‌های در حال تایپ.
+  - `snippets`: دیکشنری جایگزینی میانبرهای متنی (مثلاً `{"//salam": "سلام و درود"}`).
+  - `enable_shortcuts`: پیش‌فرض `False`؛ در صورت `True` میانبر `Shift+Space` را برای درج نیم‌فاصله فعال می‌کند.
+
+### `unbind_persian_input(widget) -> None`
+اتصال رویدادها، میانبرها (از جمله جداسازی `QShortcut` در Qt) و سیگنال‌های مدیریت‌شده توسط پارسی‌کیت را بدون حذف هندلرهای اختصاصی برنامه و بدون خطا روی ویجت‌های تخریب‌شده قطع می‌نماید.

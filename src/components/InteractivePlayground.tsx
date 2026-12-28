@@ -10,6 +10,7 @@ import {
   XCircle,
   Copy,
   Check,
+  Info,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import {
@@ -73,75 +74,63 @@ export function InteractivePlayground() {
 
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const copyText = (val: string, key: string) => {
-    navigator.clipboard.writeText(val);
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(val).catch(() => {});
+    }
     setCopiedKey(key);
-    setTimeout(() => setCopiedKey(null), 2000);
+    setTimeout(() => setCopiedKey(null), 1800);
   };
 
   const tools = [
-    {
-      id: 'text' as const,
-      name: t.playground.tools.text.name,
-      icon: Sparkles,
-    },
-    {
-      id: 'national_code' as const,
-      name: t.playground.tools.nationalCode.name,
-      icon: ShieldCheck,
-    },
-    {
-      id: 'bank_card' as const,
-      name: t.playground.tools.bankCard.name,
-      icon: CreditCard,
-    },
-    {
-      id: 'number_words' as const,
-      name: t.playground.tools.numberWords.name,
-      icon: Coins,
-    },
-    {
-      id: 'calendar' as const,
-      name: t.playground.tools.calendar.name,
-      icon: Calendar,
-    },
-    {
-      id: 'mobile' as const,
-      name: t.playground.tools.mobile.name,
-      icon: Smartphone,
-    },
+    { id: 'text' as const, name: t.playground.tools.text.name, icon: Sparkles },
+    { id: 'national_code' as const, name: t.playground.tools.nationalCode.name, icon: ShieldCheck },
+    { id: 'bank_card' as const, name: t.playground.tools.bankCard.name, icon: CreditCard },
+    { id: 'number_words' as const, name: t.playground.tools.numberWords.name, icon: Coins },
+    { id: 'calendar' as const, name: t.playground.tools.calendar.name, icon: Calendar },
+    { id: 'mobile' as const, name: t.playground.tools.mobile.name, icon: Smartphone },
   ];
+
+  const inputClass =
+    'pk-input-lab w-full p-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] text-[var(--text-primary)] min-h-[44px]';
 
   return (
     <section className="py-16 md:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       {/* Header */}
-      <div className="max-w-3xl mb-12">
-        <div className="text-xs font-mono text-[#176B65] dark:text-[#69C5B7] uppercase tracking-wider mb-2 font-semibold">
+      <div className="max-w-3xl mb-10">
+        <div className="text-xs font-mono text-[var(--primary)] uppercase tracking-wider mb-2 font-semibold">
           {t.playground.runOnline}
         </div>
-        <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-[#202D29] dark:text-[#F0F3EC] mb-3">
+        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[var(--text-primary)] mb-3">
           {t.playground.title}
-        </h2>
-        <p className="text-sm sm:text-base text-[#596760] dark:text-[#B1C0B8]">
+        </h1>
+        <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
           {t.playground.subtitle}
         </p>
       </div>
 
-      {/* Tool Selector Buttons (Segmented Controls) */}
-      <div className="flex items-center gap-2 p-1.5 rounded-2xl bg-[#EFE9DB]/70 dark:bg-[#12211E] border border-[#DCD5C6] dark:border-[#30443D] mb-8 overflow-x-auto">
+      {/* Tool Selector Tabs */}
+      <div
+        role="tablist"
+        aria-label={t.playground.title}
+        className="flex items-center gap-1 border-b border-[var(--border)] mb-8 overflow-x-auto pb-px"
+      >
         {tools.map((tool) => {
           const Icon = tool.icon;
           const isActive = activeTool === tool.id;
           return (
             <button
               key={tool.id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
               onClick={() => setActiveTool(tool.id)}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all shrink-0 cursor-pointer min-h-[44px] ${
+              className={`flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-medium transition-colors shrink-0 cursor-pointer border-b-2 -mb-px min-h-[44px] ${
                 isActive
-                  ? 'bg-white dark:bg-[#20352F] text-[#176B65] dark:text-[#69C5B7] shadow-sm font-bold'
-                  : 'text-[#596760] dark:text-[#B1C0B8] hover:text-[#202D29] dark:hover:text-white'
+                  ? 'border-[var(--primary)] text-[var(--primary)] font-semibold bg-[var(--primary-surface)]/50 rounded-t-lg'
+                  : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-elevated)]/60 rounded-t-lg'
               }`}
             >
-              <Icon className="w-4 h-4" />
+              <Icon className="w-4 h-4 shrink-0" />
               <span>{tool.name}</span>
             </button>
           );
@@ -149,12 +138,15 @@ export function InteractivePlayground() {
       </div>
 
       {/* Active Playground Surface */}
-      <div className="rounded-2xl border border-[#DCD5C6] dark:border-[#30443D] bg-white dark:bg-[#182A26] shadow-sm p-6 sm:p-8">
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
         {/* Tool 1: Text Cleansing */}
         {activeTool === 'text' && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             <div className="flex flex-col gap-3">
-              <label htmlFor="raw-text-input" className="text-sm font-semibold text-[#202D29] dark:text-[#F0F3EC]">
+              <label
+                htmlFor="raw-text-input"
+                className="text-sm font-semibold text-[var(--text-primary)]"
+              >
                 {t.playground.tools.text.inputLabel}
               </label>
               <textarea
@@ -162,20 +154,22 @@ export function InteractivePlayground() {
                 value={textInput}
                 onChange={(e) => setTextInput(e.target.value)}
                 rows={5}
-                className="w-full p-3.5 rounded-xl border border-[#DCD5C6] dark:border-[#30443D] bg-[#FAF8F3] dark:bg-[#101D1A] text-[#202D29] dark:text-[#F0F3EC] text-sm focus:ring-2 focus:ring-[#176B65] dark:focus:ring-[#69C5B7] outline-none"
+                className={`${inputClass} text-sm leading-relaxed`}
                 placeholder={isRtl ? 'متن خود را اینجا تایپ کنید...' : 'Type or paste text here...'}
               />
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 text-xs">
                 <button
+                  type="button"
                   onClick={() => setTextInput('می خواهم كتاب ها و نوشته هایم را با كیفیت بالا منتشر كنم.')}
-                  className="text-xs text-[#176B65] dark:text-[#69C5B7] hover:underline cursor-pointer min-h-[36px] flex items-center font-medium"
+                  className="text-[var(--primary)] hover:underline cursor-pointer min-h-[32px] font-medium"
                 >
                   {isRtl ? 'بارگذاری نمونه ۱' : 'Load Sample 1'}
                 </button>
-                <span className="text-[#DCD5C6] dark:text-[#30443D]">·</span>
+                <span className="text-[var(--border-strong)]">·</span>
                 <button
+                  type="button"
                   onClick={() => setTextInput('آن ها نمی توانند با سرعت بیش تر حركت كنند')}
-                  className="text-xs text-[#176B65] dark:text-[#69C5B7] hover:underline cursor-pointer min-h-[36px] flex items-center font-medium"
+                  className="text-[var(--primary)] hover:underline cursor-pointer min-h-[32px] font-medium"
                 >
                   {isRtl ? 'بارگذاری نمونه ۲' : 'Load Sample 2'}
                 </button>
@@ -184,27 +178,45 @@ export function InteractivePlayground() {
 
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold text-[#202D29] dark:text-[#F0F3EC]">
+                <span className="text-sm font-semibold text-[var(--text-primary)]">
                   {t.playground.tools.text.outputLabel}
                 </span>
                 <button
+                  type="button"
                   onClick={() => copyText(textResult.cleaned, 'text')}
-                  className="text-xs text-[#596760] hover:text-[#202D29] dark:hover:text-[#F0F3EC] flex items-center gap-1.5 cursor-pointer min-h-[36px] px-2 py-1 rounded-lg hover:bg-[#EFE9DB] dark:hover:bg-[#20352F]"
-                  aria-label={copiedKey === 'text' ? (isRtl ? 'کپی شد' : 'Copied') : (isRtl ? 'کپی متن استاندارد' : 'Copy cleaned text')}
+                  className="text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-1.5 cursor-pointer min-h-[32px] px-2 py-1 rounded-lg hover:bg-[var(--background-secondary)]"
                 >
-                  {copiedKey === 'text' ? <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                  <span>{copiedKey === 'text' ? (isRtl ? 'کپی شد' : 'Copied') : (isRtl ? 'کپی' : 'Copy')}</span>
+                  {copiedKey === 'text' ? (
+                    <Check className="w-3.5 h-3.5 text-[var(--success)]" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" />
+                  )}
+                  <span>
+                    {copiedKey === 'text' ? (isRtl ? 'کپی شد' : 'Copied') : isRtl ? 'کپی' : 'Copy'}
+                  </span>
                 </button>
               </div>
 
-              <div className="p-4 rounded-xl border border-[#DCD5C6] dark:border-[#30443D] bg-[#F7F4EC] dark:bg-[#101D1A] text-[#202D29] dark:text-[#F0F3EC] text-sm leading-relaxed min-h-[120px]">
-                {textResult.cleaned || <span className="text-[#7A8C85] dark:text-[#788E84] italic">{isRtl ? 'متنی برای نمایش وجود ندارد' : 'No output'}</span>}
+              <div className="p-4 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)] text-sm leading-relaxed min-h-[128px]">
+                {textResult.cleaned || (
+                  <span className="text-[var(--text-muted)]">
+                    {isRtl ? 'متنی برای نمایش وجود ندارد' : 'No output'}
+                  </span>
+                )}
               </div>
 
-              <div className="flex items-center gap-4 text-xs font-mono text-[#596760] dark:text-[#B1C0B8] pt-2 border-t border-[#DCD5C6]/60 dark:border-[#30443D]/60 flex-wrap">
-                <span>{isRtl ? `تعداد نیم‌فاصله‌های اعمال‌شده: ${toPersianDigits(textResult.zwnjCount)}` : `ZWNJs inserted: ${textResult.zwnjCount}`}</span>
-                <span>·</span>
-                <span>{isRtl ? `اصلاحات حروف عربی: ${toPersianDigits(textResult.replacements)}` : `Replaced glyphs: ${textResult.replacements}`}</span>
+              <div className="flex items-center gap-4 text-xs font-mono text-[var(--text-secondary)] pt-2 border-t border-[var(--border)] flex-wrap tabular-nums">
+                <span>
+                  {isRtl
+                    ? `نیم‌فاصله‌های اعمال‌شده: ${toPersianDigits(textResult.zwnjCount)}`
+                    : `ZWNJs inserted: ${textResult.zwnjCount}`}
+                </span>
+                <span className="text-[var(--border-strong)]">·</span>
+                <span>
+                  {isRtl
+                    ? `اصلاحات حروف عربی: ${toPersianDigits(textResult.replacements)}`
+                    : `Replaced glyphs: ${textResult.replacements}`}
+                </span>
               </div>
             </div>
           </div>
@@ -214,7 +226,10 @@ export function InteractivePlayground() {
         {activeTool === 'national_code' && (
           <div className="max-w-2xl mx-auto flex flex-col gap-6">
             <div>
-              <label htmlFor="national-code-input" className="block text-sm font-semibold text-[#202D29] dark:text-[#F0F3EC] mb-2">
+              <label
+                htmlFor="national-code-input"
+                className="block text-sm font-semibold text-[var(--text-primary)] mb-2"
+              >
                 {t.playground.tools.nationalCode.inputLabel}
               </label>
               <input
@@ -224,60 +239,65 @@ export function InteractivePlayground() {
                 value={nationalCodeInput}
                 onChange={(e) => setNationalCodeInput(e.target.value)}
                 dir="ltr"
-                className="w-full p-3.5 rounded-xl border border-[#DCD5C6] dark:border-[#30443D] bg-[#FAF8F3] dark:bg-[#101D1A] text-[#202D29] dark:text-[#F0F3EC] text-base font-mono tracking-wider focus:ring-2 focus:ring-[#176B65] dark:focus:ring-[#69C5B7] outline-none min-h-[44px]"
+                className={`${inputClass} text-base font-mono tracking-wider`}
                 placeholder="0010123458"
               />
 
-              <div className="mt-2 flex items-center gap-3 text-xs flex-wrap">
-                <span className="text-[#7A8C85] dark:text-[#788E84]">{isRtl ? 'کدهای نمونه:' : 'Sample codes:'}</span>
+              <div className="mt-2.5 flex items-center gap-3 text-xs flex-wrap">
+                <span className="text-[var(--text-muted)]">
+                  {isRtl ? 'کدهای نمونه:' : 'Sample codes:'}
+                </span>
                 <button
+                  type="button"
                   onClick={() => setNationalCodeInput('0010123458')}
-                  className="text-[#176B65] dark:text-[#69C5B7] hover:underline cursor-pointer font-mono py-1 font-medium"
+                  className="text-[var(--primary)] hover:underline cursor-pointer font-mono py-1 font-medium"
                 >
                   0010123458 ({isRtl ? 'معتبر' : 'Valid'})
                 </button>
                 <button
+                  type="button"
                   onClick={() => setNationalCodeInput('0010350829')}
-                  className="text-[#176B65] dark:text-[#69C5B7] hover:underline cursor-pointer font-mono py-1 font-medium"
+                  className="text-[var(--primary)] hover:underline cursor-pointer font-mono py-1 font-medium"
                 >
                   0010350829 ({isRtl ? 'معتبر' : 'Valid'})
                 </button>
                 <button
+                  type="button"
                   onClick={() => setNationalCodeInput('1111111111')}
-                  className="text-rose-600 dark:text-rose-400 hover:underline cursor-pointer font-mono py-1 font-medium"
+                  className="text-[var(--error)] hover:underline cursor-pointer font-mono py-1 font-medium"
                 >
                   1111111111 ({isRtl ? 'نامعتبر' : 'Invalid'})
                 </button>
               </div>
             </div>
 
-            {/* Validation Feedback Box */}
             <div
-              className={`p-5 rounded-2xl border transition-all flex items-start gap-4 ${
+              role="status"
+              className={`p-5 rounded-xl border flex items-start gap-3.5 ${
                 isNationalCodeValid
-                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-950 dark:text-emerald-200'
-                  : 'bg-rose-500/10 border-rose-500/30 text-rose-950 dark:text-rose-200'
+                  ? 'bg-[var(--success-surface)] border-[var(--success)]/30 text-[var(--text-primary)]'
+                  : 'bg-[var(--error-surface)] border-[var(--error)]/30 text-[var(--text-primary)]'
               }`}
             >
               {isNationalCodeValid ? (
-                <CheckCircle2 className="w-6 h-6 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-5 h-5 text-[var(--success)] shrink-0 mt-0.5" />
               ) : (
-                <XCircle className="w-6 h-6 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+                <XCircle className="w-5 h-5 text-[var(--error)] shrink-0 mt-0.5" />
               )}
-              <div className="flex flex-col gap-1.5 flex-1">
-                <div className="font-bold text-base">
+              <div className="flex flex-col gap-1 flex-1">
+                <div className="font-semibold text-sm sm:text-base">
                   {isNationalCodeValid
                     ? t.playground.tools.nationalCode.validMsg
                     : t.playground.tools.nationalCode.invalidMsg}
                 </div>
-                <div className="text-xs opacity-90 leading-relaxed font-sans">
+                <div className="text-xs text-[var(--text-secondary)] leading-relaxed">
                   {isNationalCodeValid
-                    ? (isRtl
-                        ? `نمای ماسک‌شده جهت امنیت لاگ‌ها: ${maskNationalCode(nationalCodeInput)}`
-                        : `Masked safe logging representation: ${maskNationalCode(nationalCodeInput)}`)
-                    : (isRtl
-                        ? 'کد ملی باید دقیقا ۱۰ رقم بوده، تمام ارقام یکسان نباشد و باقیمانده ضرایب با رقم کنترل مطابقت داشته باشد.'
-                        : 'Must be 10 digits, cannot contain 10 identical digits, and 10th digit must match weighted modulo 11.')}
+                    ? isRtl
+                      ? `نمای ماسک‌شده جهت ثبت امن لاگ‌ها: ${maskNationalCode(nationalCodeInput)}`
+                      : `Masked representation for safe logging: ${maskNationalCode(nationalCodeInput)}`
+                    : isRtl
+                    ? 'کد ملی باید دقیقا ۱۰ رقم بوده، تمام ارقام یکسان نباشد و باقیمانده ضرایب با رقم کنترل مطابقت داشته باشد.'
+                    : 'Must be 10 digits, cannot contain 10 identical digits, and the 10th digit must match weighted modulo 11.'}
                 </div>
               </div>
             </div>
@@ -288,7 +308,10 @@ export function InteractivePlayground() {
         {activeTool === 'bank_card' && (
           <div className="max-w-2xl mx-auto flex flex-col gap-6">
             <div>
-              <label htmlFor="card-number-input" className="block text-sm font-semibold text-[#202D29] dark:text-[#F0F3EC] mb-2">
+              <label
+                htmlFor="card-number-input"
+                className="block text-sm font-semibold text-[var(--text-primary)] mb-2"
+              >
                 {t.playground.tools.bankCard.inputLabel}
               </label>
               <input
@@ -298,62 +321,78 @@ export function InteractivePlayground() {
                 value={cardInput}
                 onChange={(e) => setCardInput(e.target.value)}
                 dir="ltr"
-                className="w-full p-3.5 rounded-xl border border-[#DCD5C6] dark:border-[#30443D] bg-[#FAF8F3] dark:bg-[#101D1A] text-[#202D29] dark:text-[#F0F3EC] text-base font-mono tracking-wider focus:ring-2 focus:ring-[#176B65] dark:focus:ring-[#69C5B7] outline-none min-h-[44px]"
+                className={`${inputClass} text-base font-mono tracking-wider`}
                 placeholder="6037991122334455"
               />
 
-              <div className="mt-2 flex items-center gap-3 text-xs flex-wrap">
-                <span className="text-[#7A8C85] dark:text-[#788E84]">{isRtl ? 'کارت‌های نمونه:' : 'Samples:'}</span>
+              <div className="mt-2.5 flex items-center gap-3 text-xs flex-wrap">
+                <span className="text-[var(--text-muted)]">
+                  {isRtl ? 'کارت‌های نمونه:' : 'Samples:'}
+                </span>
                 <button
+                  type="button"
                   onClick={() => setCardInput('6037991122334455')}
-                  className="text-[#176B65] dark:text-[#69C5B7] hover:underline cursor-pointer font-mono py-1 font-medium"
+                  className="text-[var(--primary)] hover:underline cursor-pointer font-mono py-1 font-medium"
                 >
-                  بانک ملی (603799...)
+                  {isRtl ? 'بانک ملی' : 'Bank Melli'} (603799...)
                 </button>
                 <button
+                  type="button"
                   onClick={() => setCardInput('6104331234567890')}
-                  className="text-[#176B65] dark:text-[#69C5B7] hover:underline cursor-pointer font-mono py-1 font-medium"
+                  className="text-[var(--primary)] hover:underline cursor-pointer font-mono py-1 font-medium"
                 >
-                  بانک ملت (610433...)
+                  {isRtl ? 'بانک ملت' : 'Bank Mellat'} (610433...)
                 </button>
                 <button
+                  type="button"
                   onClick={() => setCardInput('6219861011121314')}
-                  className="text-[#176B65] dark:text-[#69C5B7] hover:underline cursor-pointer font-mono py-1 font-medium"
+                  className="text-[var(--primary)] hover:underline cursor-pointer font-mono py-1 font-medium"
                 >
-                  بانک سامان (621986...)
+                  {isRtl ? 'بانک سامان' : 'Saman Bank'} (621986...)
                 </button>
               </div>
             </div>
 
-            {/* Bank Card Visual Card Representation */}
-            <div className="p-6 rounded-2xl bg-gradient-to-tr from-[#1D3D63] via-[#176B65] to-[#105650] text-white shadow-xl relative overflow-hidden">
+            <div className="p-6 rounded-2xl bg-[#0F1B18] border border-[#243832] text-[#F0F4EE]">
               <div className="flex items-center justify-between mb-8">
                 <span className="font-semibold text-sm tracking-wide">
-                  {detectedBank ? (isRtl ? detectedBank.nameFa : detectedBank.nameEn) : (isRtl ? 'شبکه شتاب ایران' : 'Shetab Banking Network')}
+                  {detectedBank
+                    ? isRtl
+                      ? detectedBank.nameFa
+                      : detectedBank.nameEn
+                    : isRtl
+                    ? 'شبکه شتاب ایران'
+                    : 'Shetab Banking Network'}
                 </span>
-                <div className="flex items-center gap-1">
-                  <div className="w-8 h-8 rounded-full bg-[#D6B36A]" />
-                  <div className="w-8 h-8 rounded-full bg-rose-500/80 -ml-4" />
-                </div>
+                <span className="font-mono text-xs text-[#8AD7CB]" dir="ltr">
+                  BIN {cardInput.replace(/\D/g, '').slice(0, 6) || '------'}
+                </span>
               </div>
 
-              <div className="font-mono text-xl sm:text-2xl tracking-widest text-center mb-6 drop-shadow" dir="ltr">
+              <div
+                className="font-mono text-xl sm:text-2xl tracking-widest text-center mb-8 tabular-nums"
+                dir="ltr"
+              >
                 {cardInput.match(/.{1,4}/g)?.join('  ') || cardInput}
               </div>
 
-              <div className="flex items-center justify-between text-xs text-stone-200 flex-wrap gap-2">
+              <div className="flex items-center justify-between text-xs text-[#B4C4BC] flex-wrap gap-3 pt-4 border-t border-[#243832]">
                 <div>
-                  <span className="block opacity-75">{isRtl ? 'ماسک امنیتی PII' : 'Safe Masked View'}</span>
-                  <span className="font-mono font-medium" dir="ltr">{maskCard(cardInput)}</span>
+                  <span className="block text-[#849B91] mb-0.5">
+                    {isRtl ? 'ماسک امنیتی PII' : 'Safe Masked View'}
+                  </span>
+                  <span className="font-mono font-medium text-[#F0F4EE]" dir="ltr">
+                    {maskCard(cardInput)}
+                  </span>
                 </div>
-                <div className="flex items-center gap-1.5 font-bold">
+                <div className="flex items-center gap-1.5 font-semibold">
                   {isCardValid ? (
-                    <span className="text-emerald-300 flex items-center gap-1">
+                    <span className="text-[#76D6A0] flex items-center gap-1.5">
                       <CheckCircle2 className="w-4 h-4" />
                       {t.playground.tools.bankCard.validMsg}
                     </span>
                   ) : (
-                    <span className="text-rose-300 flex items-center gap-1">
+                    <span className="text-[#FF8983] flex items-center gap-1.5">
                       <XCircle className="w-4 h-4" />
                       {t.playground.tools.bankCard.invalidMsg}
                     </span>
@@ -368,7 +407,10 @@ export function InteractivePlayground() {
         {activeTool === 'number_words' && (
           <div className="max-w-2xl mx-auto flex flex-col gap-6">
             <div>
-              <label htmlFor="amount-number-input" className="block text-sm font-semibold text-[#202D29] dark:text-[#F0F3EC] mb-2">
+              <label
+                htmlFor="amount-number-input"
+                className="block text-sm font-semibold text-[var(--text-primary)] mb-2"
+              >
                 {t.playground.tools.numberWords.inputLabel}
               </label>
               <input
@@ -377,17 +419,20 @@ export function InteractivePlayground() {
                 value={numberInput}
                 onChange={(e) => setNumberInput(e.target.value)}
                 dir="ltr"
-                className="w-full p-3.5 rounded-xl border border-[#DCD5C6] dark:border-[#30443D] bg-[#FAF8F3] dark:bg-[#101D1A] text-[#202D29] dark:text-[#F0F3EC] text-lg font-mono tracking-wider focus:ring-2 focus:ring-[#176B65] dark:focus:ring-[#69C5B7] outline-none min-h-[44px]"
+                className={`${inputClass} text-lg font-mono tracking-wider tabular-nums`}
                 placeholder="3500000"
               />
 
-              <div className="mt-2 flex items-center gap-2 text-xs flex-wrap">
-                <span className="text-[#7A8C85] dark:text-[#788E84]">{isRtl ? 'مقادیر سریع:' : 'Quick samples:'}</span>
+              <div className="mt-2.5 flex items-center gap-2 text-xs flex-wrap">
+                <span className="text-[var(--text-muted)]">
+                  {isRtl ? 'مقادیر سریع:' : 'Quick samples:'}
+                </span>
                 {['12000', '350000', '12450000', '1000000000'].map((num) => (
                   <button
                     key={num}
+                    type="button"
                     onClick={() => setNumberInput(num)}
-                    className="px-2.5 py-1 rounded-lg bg-[#EFE9DB] dark:bg-[#20352F] hover:bg-[#176B65]/15 dark:hover:bg-[#69C5B7]/15 text-[#202D29] dark:text-[#F0F3EC] font-mono transition-colors cursor-pointer min-h-[36px]"
+                    className="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] hover:border-[var(--primary)]/50 text-[var(--text-primary)] font-mono transition-colors cursor-pointer min-h-[32px] tabular-nums"
                   >
                     {num}
                   </button>
@@ -395,24 +440,28 @@ export function InteractivePlayground() {
               </div>
             </div>
 
-            <div className="p-6 rounded-2xl border border-[#DCD5C6] dark:border-[#30443D] bg-[#F7F4EC] dark:bg-[#101D1A]">
-              <span className="text-xs font-mono uppercase tracking-wider text-[#596760] dark:text-[#B1C0B8] block mb-2 font-semibold">
+            <div className="p-6 rounded-xl border border-[var(--border)] bg-[var(--background)]">
+              <span className="text-xs font-mono uppercase tracking-wider text-[var(--text-muted)] block mb-2 font-semibold">
                 {t.playground.tools.numberWords.wordsLabel}
               </span>
-              <div className="text-lg sm:text-xl font-bold text-[#176B65] dark:text-[#69C5B7] leading-relaxed">
+              <div className="text-lg sm:text-xl font-bold text-[var(--primary)] leading-relaxed">
                 {numberWordsResult || '—'}
               </div>
 
-              <div className="mt-6 pt-4 border-t border-[#DCD5C6]/60 dark:border-[#30443D]/60 grid grid-cols-2 gap-4 text-xs">
+              <div className="mt-6 pt-4 border-t border-[var(--border)] grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                 <div>
-                  <span className="text-[#596760] dark:text-[#B1C0B8] block mb-1">{isRtl ? 'قالب‌بندی ریال:' : 'Rial formatting:'}</span>
-                  <span className="font-mono font-semibold text-[#202D29] dark:text-[#F0F3EC]">
+                  <span className="text-[var(--text-muted)] block mb-1">
+                    {isRtl ? 'قالب‌بندی ریال:' : 'Rial formatting:'}
+                  </span>
+                  <span className="font-mono font-semibold text-[var(--text-primary)] tabular-nums">
                     {formatPersianCurrency(numberInput, 'ریال')}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[#596760] dark:text-[#B1C0B8] block mb-1">{isRtl ? 'معادل به تومان:' : 'Toman conversion:'}</span>
-                  <span className="font-mono font-semibold text-[#202D29] dark:text-[#F0F3EC]">
+                  <span className="text-[var(--text-muted)] block mb-1">
+                    {isRtl ? 'معادل به تومان:' : 'Toman conversion:'}
+                  </span>
+                  <span className="font-mono font-semibold text-[var(--text-primary)] tabular-nums">
                     {formatPersianCurrency(rialToToman(numberInput), 'تومان')}
                   </span>
                 </div>
@@ -421,12 +470,15 @@ export function InteractivePlayground() {
           </div>
         )}
 
-        {/* Tool 5: Astronomical Jalali Calendar */}
+        {/* Tool 5: Jalali Calendar */}
         {activeTool === 'calendar' && (
           <div className="max-w-2xl mx-auto flex flex-col gap-6">
             <div className="grid grid-cols-3 gap-3">
               <div>
-                <label htmlFor="cal-year-input" className="block text-xs font-medium text-[#596760] dark:text-[#B1C0B8] mb-1">
+                <label
+                  htmlFor="cal-year-input"
+                  className="block text-xs font-medium text-[var(--text-secondary)] mb-1"
+                >
                   {t.playground.tools.calendar.yearLabel}
                 </label>
                 <input
@@ -435,11 +487,14 @@ export function InteractivePlayground() {
                   value={selectedYear}
                   onChange={(e) => setSelectedYear(Number(e.target.value))}
                   dir="ltr"
-                  className="w-full p-2.5 rounded-xl border border-[#DCD5C6] dark:border-[#30443D] bg-[#FAF8F3] dark:bg-[#101D1A] text-[#202D29] dark:text-[#F0F3EC] font-mono text-center outline-none focus:ring-2 focus:ring-[#176B65] dark:focus:ring-[#69C5B7] min-h-[44px]"
+                  className={`${inputClass} font-mono text-center p-2.5 tabular-nums`}
                 />
               </div>
               <div>
-                <label htmlFor="cal-month-input" className="block text-xs font-medium text-[#596760] dark:text-[#B1C0B8] mb-1">
+                <label
+                  htmlFor="cal-month-input"
+                  className="block text-xs font-medium text-[var(--text-secondary)] mb-1"
+                >
                   {t.playground.tools.calendar.monthLabel}
                 </label>
                 <input
@@ -450,11 +505,14 @@ export function InteractivePlayground() {
                   value={selectedMonth}
                   onChange={(e) => setSelectedMonth(Number(e.target.value))}
                   dir="ltr"
-                  className="w-full p-2.5 rounded-xl border border-[#DCD5C6] dark:border-[#30443D] bg-[#FAF8F3] dark:bg-[#101D1A] text-[#202D29] dark:text-[#F0F3EC] font-mono text-center outline-none focus:ring-2 focus:ring-[#176B65] dark:focus:ring-[#69C5B7] min-h-[44px]"
+                  className={`${inputClass} font-mono text-center p-2.5 tabular-nums`}
                 />
               </div>
               <div>
-                <label htmlFor="cal-day-input" className="block text-xs font-medium text-[#596760] dark:text-[#B1C0B8] mb-1">
+                <label
+                  htmlFor="cal-day-input"
+                  className="block text-xs font-medium text-[var(--text-secondary)] mb-1"
+                >
                   {t.playground.tools.calendar.dayLabel}
                 </label>
                 <input
@@ -465,31 +523,38 @@ export function InteractivePlayground() {
                   value={selectedDay}
                   onChange={(e) => setSelectedDay(Number(e.target.value))}
                   dir="ltr"
-                  className="w-full p-2.5 rounded-xl border border-[#DCD5C6] dark:border-[#30443D] bg-[#FAF8F3] dark:bg-[#101D1A] text-[#202D29] dark:text-[#F0F3EC] font-mono text-center outline-none focus:ring-2 focus:ring-[#176B65] dark:focus:ring-[#69C5B7] min-h-[44px]"
+                  className={`${inputClass} font-mono text-center p-2.5 tabular-nums`}
                 />
               </div>
             </div>
 
-            <div className="p-6 rounded-2xl border border-[#DCD5C6] dark:border-[#30443D] bg-[#F7F4EC] dark:bg-[#101D1A]">
-              <span className="text-xs font-mono uppercase tracking-wider text-[#596760] dark:text-[#B1C0B8] block mb-2 font-semibold">
+            <div className="p-6 rounded-xl border border-[var(--border)] bg-[var(--background)]">
+              <span className="text-xs font-mono uppercase tracking-wider text-[var(--text-muted)] block mb-2 font-semibold">
                 {t.playground.tools.calendar.jalaliResult}
               </span>
-              <div className="text-xl sm:text-2xl font-bold text-[#176B65] dark:text-[#69C5B7] leading-relaxed mb-4">
+              <div className="text-xl sm:text-2xl font-bold text-[var(--primary)] leading-relaxed mb-4 tabular-nums">
                 {formatJalaliDate(jalaliDate.jy, jalaliDate.jm, jalaliDate.jd)}
               </div>
 
-              <div className="flex items-center justify-between text-xs font-mono pt-4 border-t border-[#DCD5C6]/60 dark:border-[#30443D]/60">
-                <span className="text-[#596760] dark:text-[#B1C0B8]">
+              <div className="flex items-center justify-between text-xs pt-4 border-t border-[var(--border)] gap-3 flex-wrap">
+                <span className="text-[var(--text-secondary)]">
                   {t.playground.tools.calendar.leapLabel}
                 </span>
-                <span className={`px-2.5 py-1 rounded-full font-bold ${
-                  jalaliIsLeap
-                    ? 'bg-[#B68A3D]/20 text-[#B68A3D] dark:bg-[#D6B36A]/20 dark:text-[#D6B36A]'
-                    : 'bg-[#EFE9DB] text-[#596760] dark:bg-[#20352F] dark:text-[#B1C0B8]'
-                }`}>
-                  {jalaliIsLeap
-                    ? (isRtl ? 'سال کبیسه نجومی (۳۶۶ روز)' : 'Astronomical Leap Year (366 days)')
-                    : (isRtl ? 'سال عادی (۳۶۵ روز)' : 'Standard Year (365 days)')}
+                <span
+                  className={`font-semibold inline-flex items-center gap-1.5 ${
+                    jalaliIsLeap ? 'text-[var(--accent)]' : 'text-[var(--text-primary)]'
+                  }`}
+                >
+                  <Info className="w-3.5 h-3.5 shrink-0" />
+                  <span>
+                    {jalaliIsLeap
+                      ? isRtl
+                        ? 'سال کبیسه نجومی (۳۶۶ روز)'
+                        : 'Astronomical Leap Year (366 days)'
+                      : isRtl
+                      ? 'سال عادی (۳۶۵ روز)'
+                      : 'Standard Year (365 days)'}
+                  </span>
                 </span>
               </div>
             </div>
@@ -500,7 +565,10 @@ export function InteractivePlayground() {
         {activeTool === 'mobile' && (
           <div className="max-w-2xl mx-auto flex flex-col gap-6">
             <div>
-              <label htmlFor="mobile-number-input" className="block text-sm font-semibold text-[#202D29] dark:text-[#F0F3EC] mb-2">
+              <label
+                htmlFor="mobile-number-input"
+                className="block text-sm font-semibold text-[var(--text-primary)] mb-2"
+              >
                 {t.playground.tools.mobile.inputLabel}
               </label>
               <input
@@ -510,17 +578,20 @@ export function InteractivePlayground() {
                 value={mobileInput}
                 onChange={(e) => setMobileInput(e.target.value)}
                 dir="ltr"
-                className="w-full p-3.5 rounded-xl border border-[#DCD5C6] dark:border-[#30443D] bg-[#FAF8F3] dark:bg-[#101D1A] text-[#202D29] dark:text-[#F0F3EC] text-base font-mono tracking-wider focus:ring-2 focus:ring-[#176B65] dark:focus:ring-[#69C5B7] outline-none min-h-[44px]"
+                className={`${inputClass} text-base font-mono tracking-wider`}
                 placeholder="09121234567"
               />
 
-              <div className="mt-2 flex items-center gap-2 text-xs flex-wrap">
-                <span className="text-[#7A8C85] dark:text-[#788E84]">{isRtl ? 'شماره‌های تست:' : 'Test numbers:'}</span>
+              <div className="mt-2.5 flex items-center gap-2 text-xs flex-wrap">
+                <span className="text-[var(--text-muted)]">
+                  {isRtl ? 'شماره‌های تست:' : 'Test numbers:'}
+                </span>
                 {['09121234567', '09351234567', '09211234567'].map((m) => (
                   <button
                     key={m}
+                    type="button"
                     onClick={() => setMobileInput(m)}
-                    className="px-2.5 py-1 rounded-lg bg-[#EFE9DB] dark:bg-[#20352F] hover:bg-[#176B65]/15 dark:hover:bg-[#69C5B7]/15 text-[#202D29] dark:text-[#F0F3EC] font-mono transition-colors cursor-pointer min-h-[36px]"
+                    className="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] hover:border-[var(--primary)]/50 text-[var(--text-primary)] font-mono transition-colors cursor-pointer min-h-[32px]"
                   >
                     {m}
                   </button>
@@ -528,31 +599,41 @@ export function InteractivePlayground() {
               </div>
             </div>
 
-            <div className="p-6 rounded-2xl border border-[#DCD5C6] dark:border-[#30443D] bg-[#F7F4EC] dark:bg-[#101D1A] flex flex-col gap-4">
+            <div className="p-6 rounded-xl border border-[var(--border)] bg-[var(--background)] flex flex-col gap-4">
               <div className="flex items-center justify-between text-sm">
-                <span className="text-[#596760] dark:text-[#B1C0B8]">{t.playground.tools.mobile.operatorLabel}</span>
-                <span className="font-bold text-[#176B65] dark:text-[#69C5B7]">
-                  {mobileOperator ? (isRtl ? mobileOperator.nameFa : mobileOperator.nameEn) : (isRtl ? 'نامشخص' : 'Unknown')}
+                <span className="text-[var(--text-secondary)]">
+                  {t.playground.tools.mobile.operatorLabel}
+                </span>
+                <span className="font-semibold text-[var(--primary)]">
+                  {mobileOperator
+                    ? isRtl
+                      ? mobileOperator.nameFa
+                      : mobileOperator.nameEn
+                    : isRtl
+                    ? 'نامشخص'
+                    : 'Unknown'}
                 </span>
               </div>
-              <div className="flex items-center justify-between text-sm pt-3 border-t border-[#DCD5C6]/60 dark:border-[#30443D]/60">
-                <span className="text-[#596760] dark:text-[#B1C0B8]">{t.playground.tools.mobile.maskedLabel}</span>
-                <span className="font-mono font-semibold" dir="ltr">{maskMobile(mobileInput)}</span>
+              <div className="flex items-center justify-between text-sm pt-3 border-t border-[var(--border)]">
+                <span className="text-[var(--text-secondary)]">
+                  {t.playground.tools.mobile.maskedLabel}
+                </span>
+                <span className="font-mono font-semibold text-[var(--text-primary)]" dir="ltr">
+                  {maskMobile(mobileInput)}
+                </span>
               </div>
             </div>
           </div>
         )}
 
         {/* Client-side execution disclosure */}
-        <div className="mt-8 pt-4 border-t border-[#DCD5C6]/60 dark:border-[#30443D]/60 text-center text-xs text-[#596760] dark:text-[#B1C0B8]">
-          <span>
-            {isRtl
-              ? '⚡ اجرای مستقیم در مرورگر: الگوریتم‌های فوق با پیاده‌سازی مستقل تایپ‌اسکریپت و بدون ارسال اطلاعات به سرورهای خارجی به صورت محلی در مرورگر شما ارزیابی می‌شوند.'
-              : lang === 'tg'
-              ? '⚡ Иҷрои мустақим дар браузер: Алгоритмҳо комилан дар дохили браузери шумо бидуни фиристодани додаҳо ба серверҳои беруна тафтиш мешаванд.'
-              : '⚡ Client-side In-Browser Execution: All algorithms run locally in your browser via zero-latency TypeScript implementations of ParsiKit domain logic with no external backend calls.'}
-          </span>
-        </div>
+        <p className="mt-8 pt-4 border-t border-[var(--border)] text-center text-xs text-[var(--text-muted)] leading-relaxed">
+          {isRtl
+            ? 'اجرای محلی در مرورگر: الگوریتم‌های بالا با پیاده‌سازی مستقل تایپ‌اسکریپت و بدون ارسال اطلاعات به سرور خارجی اجرا می‌شوند.'
+            : lang === 'tg'
+            ? 'Иҷрои маҳаллӣ дар браузер: Алгоритмҳо комилан дар дохили браузери шумо бидуни фиристодани додаҳо ба серверҳои беруна иҷро мешаванд.'
+            : 'Client-side execution: All playground checks run locally in your browser using standalone TypeScript implementations with no external backend calls.'}
+        </p>
       </div>
     </section>
   );

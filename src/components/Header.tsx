@@ -6,10 +6,6 @@ import {
   Moon,
   Menu,
   X,
-  BookOpen,
-  Terminal,
-  Layers,
-  History,
   Languages,
   Check,
 } from 'lucide-react';
@@ -29,35 +25,12 @@ export function Header() {
 
   const t = getTranslations(lang);
 
-  const navItems: {
-    id: PageRoute;
-    label: string;
-    icon?: React.ComponentType<{ className?: string }>;
-  }[] = [
-    {
-      id: 'home',
-      label: t.nav.home,
-    },
-    {
-      id: 'playground',
-      label: t.nav.playground,
-      icon: Terminal,
-    },
-    {
-      id: 'docs',
-      label: t.nav.docs,
-      icon: BookOpen,
-    },
-    {
-      id: 'architecture',
-      label: t.nav.architecture,
-      icon: Layers,
-    },
-    {
-      id: 'changelog',
-      label: t.nav.changelog,
-      icon: History,
-    },
+  const navItems: { id: PageRoute; label: string }[] = [
+    { id: 'home', label: t.nav.home },
+    { id: 'docs', label: t.nav.docs },
+    { id: 'playground', label: t.nav.playground },
+    { id: 'architecture', label: t.nav.architecture },
+    { id: 'changelog', label: t.nav.changelog },
   ];
 
   const handleNavClick = (targetRoute: PageRoute) => {
@@ -67,13 +40,12 @@ export function Header() {
   };
 
   const languagesList: { code: AppLang; label: string; short: string; scriptHint: string }[] = [
-    { code: 'fa', label: LOCALES.fa.nameNative, short: LOCALES.fa.shortCode, scriptHint: 'Perso-Arabic (فارسی)' },
-    { code: 'en', label: LOCALES.en.nameNative, short: LOCALES.en.shortCode, scriptHint: 'Latin (English)' },
-    { code: 'prs-af', label: LOCALES['prs-af'].nameNative, short: LOCALES['prs-af'].shortCode, scriptHint: 'Perso-Arabic (دری)' },
-    { code: 'tg', label: LOCALES.tg.nameNative, short: LOCALES.tg.shortCode, scriptHint: 'Cyrillic (Тоҷикӣ)' },
+    { code: 'fa', label: LOCALES.fa.nameNative, short: LOCALES.fa.shortCode, scriptHint: 'فارسی (ایران)' },
+    { code: 'en', label: LOCALES.en.nameNative, short: LOCALES.en.shortCode, scriptHint: 'English' },
+    { code: 'prs-af', label: LOCALES['prs-af'].nameNative, short: LOCALES['prs-af'].shortCode, scriptHint: 'فارسی دری' },
+    { code: 'tg', label: LOCALES.tg.nameNative, short: LOCALES.tg.shortCode, scriptHint: 'Тоҷикӣ (Кириллӣ)' },
   ];
 
-  // Close dropdown on click outside or Escape
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (langMenuRef.current && !langMenuRef.current.contains(e.target as Node)) {
@@ -98,58 +70,53 @@ export function Header() {
   }, [langMenuOpen]);
 
   return (
-    <header className="sticky top-0 z-40 w-full backdrop-blur-md bg-[#F7F4EC]/92 dark:bg-[#0D1715]/92 border-b border-[#DCD5C6]/80 dark:border-[#30443D]/80 transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3 sm:gap-4">
-        {/* Brand Zone */}
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          <button
-            onClick={() => handleNavClick('home')}
-            className="flex items-center gap-2 sm:gap-2.5 text-left rtl:text-right focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176B65] dark:focus-visible:ring-[#69C5B7] rounded-xl p-1 transition-opacity hover:opacity-90 cursor-pointer min-h-[44px]"
-            aria-label="ParsiKit Home"
-          >
-            <img
-              src={`${import.meta.env.BASE_URL}parsikit-logo.png`}
-              alt="ParsiKit Logo"
-              className="w-8 h-8 sm:w-9 sm:h-9 object-contain drop-shadow-sm"
-              width="36"
-              height="36"
-            />
-            <div className="flex flex-col">
-              <div className="flex items-baseline gap-1.5">
-                <span className="font-bold text-base sm:text-lg tracking-tight text-[#202D29] dark:text-[#F0F3EC]">
-                  ParsiKit
-                </span>
-                <span className="text-[10px] sm:text-[11px] font-mono text-[#176B65] dark:text-[#69C5B7] font-semibold">
-                  v{REPO_METADATA.version}
-                </span>
-              </div>
-              <span className="hidden sm:inline-block text-[10px] text-[#596760] dark:text-[#B1C0B8] font-medium leading-none">
-                {t.nav.tagline}
-              </span>
-            </div>
-          </button>
-        </div>
+    <header className="sticky top-0 z-40 w-full bg-[var(--background)]/92 backdrop-blur-md border-b border-[var(--border)] transition-colors">
+      <a href="#main-content" className="skip-to-content">
+        {isRtl ? 'رفتن به محتوای اصلی' : lang === 'tg' ? 'Гузариш ба муҳтавои асосӣ' : 'Skip to main content'}
+      </a>
 
-        {/* Desktop Navigation Links */}
-        <nav className="hidden md:flex items-center gap-6" aria-label="Main Navigation">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        {/* Zone 1: Clean Single-Line Brand Wordmark */}
+        <button
+          type="button"
+          onClick={() => handleNavClick('home')}
+          className="flex items-center gap-2.5 shrink-0 rounded-lg py-1 cursor-pointer hover:opacity-85 transition-opacity min-h-[40px] whitespace-nowrap"
+          aria-label="ParsiKit Home"
+        >
+          <img
+            src={`${import.meta.env.BASE_URL}parsikit-logo.png`}
+            alt="ParsiKit"
+            className="w-7 h-7 object-contain shrink-0"
+            width="28"
+            height="28"
+          />
+          <span className="font-bold text-[17px] tracking-tight text-[var(--text-primary)] whitespace-nowrap">
+            ParsiKit
+          </span>
+        </button>
+
+        {/* Zone 2: Primary Typography Navigation */}
+        <nav className="hidden md:flex items-center gap-7" aria-label="Main Navigation">
           {navItems.map((item) => {
             const isActive = route === item.id;
             return (
               <button
                 key={item.id}
+                type="button"
                 onClick={() => handleNavClick(item.id)}
-                className={`text-sm font-medium transition-colors py-2 relative cursor-pointer min-h-[44px] flex items-center whitespace-nowrap shrink-0 ${
+                aria-current={isActive ? 'page' : undefined}
+                className={`relative text-sm py-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[40px] flex items-center ${
                   isActive
-                    ? 'text-[#176B65] dark:text-[#69C5B7] font-semibold'
-                    : 'text-[#596760] dark:text-[#B1C0B8] hover:text-[#202D29] dark:hover:text-white'
+                    ? 'text-[var(--text-primary)] font-semibold'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium'
                 }`}
               >
                 <span>{item.label}</span>
                 {isActive && (
-                  <motion.div
-                    layoutId="activeNavIndicator"
-                    className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#176B65] dark:bg-[#69C5B7] rounded-full"
-                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                  <motion.span
+                    layoutId="activeNavUnderline"
+                    className="absolute bottom-0 inset-x-0 h-[2px] bg-[var(--primary)]"
+                    transition={{ type: 'spring', stiffness: 420, damping: 34 }}
                   />
                 )}
               </button>
@@ -157,49 +124,48 @@ export function Header() {
           })}
         </nav>
 
-        {/* Actions Cluster: Search, Animated Language Switcher, Theme Toggle, GitHub, Mobile Menu */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {/* Search Trigger */}
+        {/* Zone 3: Minimal Utility Controls */}
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           <button
+            type="button"
             onClick={openSearch}
-            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs text-[#596760] dark:text-[#B1C0B8] bg-[#EFE9DB]/70 dark:bg-[#182A26] hover:bg-[#E5DEC9] dark:hover:bg-[#20352F] border border-[#DCD5C6] dark:border-[#30443D] transition-colors cursor-pointer min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176B65] dark:focus-visible:ring-[#69C5B7]"
+            className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--surface)] hover:bg-[var(--surface-elevated)] border border-[var(--border)] transition-colors cursor-pointer min-h-[38px] whitespace-nowrap shrink-0"
             aria-label={t.nav.searchDocs}
           >
-            <Search className="w-3.5 h-3.5" />
-            <span className="hidden lg:inline-block whitespace-nowrap">
-              {t.nav.searchDocs}
-            </span>
-            <kbd className="hidden sm:inline-block text-[10px] font-mono px-1.5 py-0.5 rounded bg-white dark:bg-[#101D1A] border border-[#DCD5C6] dark:border-[#30443D] text-[#7A8C85] dark:text-[#788E84]">
+            <Search className="w-3.5 h-3.5 shrink-0" />
+            <span className="hidden xl:inline">{t.nav.searchDocs}</span>
+            <kbd className="hidden sm:inline text-[10px] font-mono text-[var(--text-muted)] px-1 rounded bg-[var(--background-secondary)]">
               ⌘K
             </kbd>
           </button>
 
-          {/* Animated 4-Language Selector Dropdown */}
+          {/* 4-Language Selector */}
           <div className="relative" ref={langMenuRef}>
             <button
               ref={langButtonRef}
+              type="button"
               onClick={() => setLangMenuOpen(!langMenuOpen)}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium text-[#202D29] dark:text-[#F0F3EC] bg-white/60 dark:bg-[#182A26] hover:bg-[#EFE9DB] dark:hover:bg-[#20352F] border border-[#DCD5C6] dark:border-[#30443D] transition-colors cursor-pointer min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176B65] dark:focus-visible:ring-[#69C5B7]"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--background-secondary)] transition-colors cursor-pointer min-h-[38px] whitespace-nowrap shrink-0"
               aria-label="Select Language"
               aria-haspopup="listbox"
               aria-expanded={langMenuOpen}
             >
-              <Languages className="w-3.5 h-3.5 text-[#176B65] dark:text-[#69C5B7]" />
-              <span className="font-semibold uppercase tracking-wider">{LOCALES[lang]?.shortCode || lang}</span>
+              <Languages className="w-4 h-4 shrink-0" />
+              <span className="font-semibold">{LOCALES[lang]?.shortCode || lang}</span>
             </button>
 
             <AnimatePresence>
               {langMenuOpen && (
                 <motion.div
-                  initial={{ opacity: 0, y: -6, scale: 0.97 }}
+                  initial={{ opacity: 0, y: -4, scale: 0.98 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -6, scale: 0.97 }}
-                  transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                  exit={{ opacity: 0, y: -4, scale: 0.98 }}
+                  transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
                   role="listbox"
-                  aria-label="Select Language"
-                  className="absolute top-full mt-2 end-0 w-52 rounded-xl border border-[#DCD5C6] dark:border-[#30443D] bg-[#FFFFFF] dark:bg-[#182A26] shadow-xl p-1.5 z-50 text-xs"
+                  aria-label={t.nav.language}
+                  className="absolute top-full mt-2 end-0 w-52 rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow)] p-1.5 z-50"
                 >
-                  <div className="px-2 py-1 text-[10px] font-mono text-[#7A8C85] dark:text-[#788E84] uppercase tracking-wider border-b border-[#DCD5C6]/60 dark:border-[#30443D] mb-1">
+                  <div className="px-2.5 py-1.5 text-[11px] font-medium text-[var(--text-muted)] border-b border-[var(--border)] mb-1">
                     {t.nav.language}
                   </div>
                   {languagesList.map((l) => {
@@ -207,28 +173,30 @@ export function Header() {
                     return (
                       <button
                         key={l.code}
+                        type="button"
                         role="option"
                         aria-selected={isSelected}
                         onClick={() => {
                           setLang(l.code);
                           setLangMenuOpen(false);
                         }}
-                        className={`w-full text-start px-2.5 py-2 rounded-lg font-medium transition-colors flex items-center justify-between cursor-pointer min-h-[40px] ${
+                        className={`w-full text-start px-2.5 py-2 rounded-lg transition-colors flex items-center justify-between cursor-pointer min-h-[40px] ${
                           isSelected
-                            ? 'bg-[#176B65]/10 text-[#176B65] dark:bg-[#69C5B7]/15 dark:text-[#69C5B7] font-bold'
-                            : 'text-[#202D29] dark:text-[#F0F3EC] hover:bg-[#EFE9DB] dark:hover:bg-[#20352F]'
+                            ? 'bg-[var(--primary-surface)] text-[var(--primary)] font-semibold'
+                            : 'text-[var(--text-primary)] hover:bg-[var(--background-secondary)]'
                         }`}
                       >
                         <div className="flex flex-col">
                           <span className="text-xs font-semibold">{l.label}</span>
-                          <span className="text-[10px] text-[#596760] dark:text-[#B1C0B8]">{l.scriptHint}</span>
+                          <span className="text-[11px] text-[var(--text-muted)]">{l.scriptHint}</span>
                         </div>
-                        <div className="flex items-center gap-1.5">
-                          {isSelected && <Check className="w-3.5 h-3.5 text-[#176B65] dark:text-[#69C5B7]" />}
-                          <span className="text-[10px] uppercase font-mono px-1 py-0.5 rounded bg-[#EFE9DB] dark:bg-[#20352F] text-[#596760] dark:text-[#B1C0B8]">
+                        {isSelected ? (
+                          <Check className="w-3.5 h-3.5 shrink-0" />
+                        ) : (
+                          <span className="text-[10px] font-mono text-[var(--text-muted)]">
                             {l.short}
                           </span>
-                        </div>
+                        )}
                       </button>
                     );
                   })}
@@ -237,35 +205,43 @@ export function Header() {
             </AnimatePresence>
           </div>
 
-          {/* Theme Toggle */}
           <button
+            type="button"
+            role="switch"
+            aria-checked={theme === 'dark'}
             onClick={toggleTheme}
-            className="p-2 rounded-xl text-[#596760] dark:text-[#B1C0B8] bg-white/60 dark:bg-[#182A26] hover:bg-[#EFE9DB] dark:hover:bg-[#20352F] border border-[#DCD5C6] dark:border-[#30443D] transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176B65] dark:focus-visible:ring-[#69C5B7]"
+            className="pk-theme-switch"
+            dir="ltr"
             aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
           >
-            {theme === 'dark' ? (
-              <Sun className="w-4 h-4 text-[#D6B36A]" />
-            ) : (
-              <Moon className="w-4 h-4 text-[#1D3D63]" />
-            )}
+            <span className="sr-only">
+              {theme === 'dark' ? 'Dark mode enabled' : 'Light mode enabled'}
+            </span>
+            <span className="w-full flex items-center justify-between px-1 text-[var(--text-muted)]" aria-hidden="true">
+              <Sun className="w-3 h-3" />
+              <Moon className="w-3 h-3" />
+            </span>
+            <span className="pk-theme-switch-thumb" aria-hidden="true">
+              {theme === 'dark' ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
+            </span>
           </button>
 
-          {/* GitHub Repository Link */}
           <a
-            href="https://github.com/MRThugh/ParsiKit"
+            href={REPO_METADATA.repository}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden sm:flex items-center gap-1.5 p-2 rounded-xl text-[#202D29] dark:text-[#F0F3EC] bg-white/60 dark:bg-[#182A26] hover:bg-[#EFE9DB] dark:hover:bg-[#20352F] border border-[#DCD5C6] dark:border-[#30443D] transition-colors min-h-[44px] min-w-[44px] justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176B65] dark:focus-visible:ring-[#69C5B7]"
+            className="hidden sm:flex p-2 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--background-secondary)] transition-colors min-h-[38px] min-w-[38px] items-center justify-center shrink-0"
             aria-label="GitHub Repository"
+            title="GitHub"
           >
             <Github className="w-4 h-4" />
           </a>
 
-          {/* Mobile Menu Hamburger */}
           <button
+            type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 rounded-xl text-[#202D29] dark:text-[#F0F3EC] bg-white/60 dark:bg-[#182A26] hover:bg-[#EFE9DB] dark:hover:bg-[#20352F] border border-[#DCD5C6] dark:border-[#30443D] transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176B65] dark:focus-visible:ring-[#69C5B7]"
+            className="md:hidden p-2 rounded-lg text-[var(--text-primary)] hover:bg-[var(--background-secondary)] transition-colors cursor-pointer min-h-[40px] min-w-[40px] flex items-center justify-center shrink-0"
             aria-expanded={mobileMenuOpen}
             aria-label={isRtl ? 'منوی اصلی' : 'Toggle main menu'}
           >
@@ -274,68 +250,74 @@ export function Header() {
         </div>
       </div>
 
-      {/* Mobile Drawer with Motion */}
+      {/* Mobile Navigation Drawer */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="md:hidden border-t border-[#DCD5C6] dark:border-[#30443D] bg-[#F7F4EC] dark:bg-[#0D1715] px-4 pt-3 pb-5 space-y-1 shadow-lg overflow-hidden"
+            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            className="md:hidden border-t border-[var(--border)] bg-[var(--background)] px-4 pt-3 pb-5 space-y-1 overflow-hidden"
           >
-            {navItems.map((item) => {
-              const isActive = route === item.id;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => handleNavClick(item.id)}
-                  className={`w-full flex items-center justify-between px-3 py-3 rounded-xl text-sm font-medium transition-colors cursor-pointer min-h-[44px] ${
-                    isActive
-                      ? 'bg-[#176B65]/10 text-[#176B65] dark:bg-[#69C5B7]/15 dark:text-[#69C5B7] font-bold'
-                      : 'text-[#202D29] dark:text-[#F0F3EC] hover:bg-[#EFE9DB] dark:hover:bg-[#182A26]'
-                  }`}
-                >
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
+            <nav aria-label="Mobile Navigation" className="space-y-1">
+              {navItems.map((item) => {
+                const isActive = route === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleNavClick(item.id)}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`w-full text-start px-3 py-2.5 rounded-lg text-sm transition-colors cursor-pointer min-h-[44px] ${
+                      isActive
+                        ? 'bg-[var(--primary-surface)] text-[var(--primary)] font-semibold'
+                        : 'text-[var(--text-primary)] hover:bg-[var(--background-secondary)] font-medium'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </nav>
 
-            {/* Mobile language options for all 4 languages */}
-            <div className="pt-3 border-t border-[#DCD5C6] dark:border-[#30443D]">
-              <span className="text-xs text-[#596760] dark:text-[#B1C0B8] block mb-2 font-mono uppercase tracking-wider">{t.nav.language}</span>
+            <div className="pt-3 mt-3 border-t border-[var(--border)]">
+              <span className="text-xs font-medium text-[var(--text-muted)] block mb-2">
+                {t.nav.language}
+              </span>
               <div className="grid grid-cols-2 gap-2">
                 {languagesList.map((l) => (
                   <button
                     key={l.code}
+                    type="button"
                     onClick={() => {
                       setLang(l.code);
                       setMobileMenuOpen(false);
                     }}
-                    className={`px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between min-h-[44px] transition-colors cursor-pointer ${
+                    className={`px-3 py-2 rounded-lg text-xs font-medium flex items-center justify-between min-h-[42px] transition-colors cursor-pointer border ${
                       lang === l.code
-                        ? 'bg-[#176B65] text-white dark:bg-[#69C5B7] dark:text-[#0D1715] shadow-sm'
-                        : 'bg-[#EFE9DB] dark:bg-[#182A26] text-[#202D29] dark:text-[#F0F3EC] border border-[#DCD5C6] dark:border-[#30443D]'
+                        ? 'bg-[var(--primary)] text-white dark:text-[#0B1412] border-[var(--primary)] font-semibold'
+                        : 'bg-[var(--surface)] text-[var(--text-primary)] border-[var(--border)]'
                     }`}
                   >
                     <span>{l.label}</span>
-                    <span className="text-[10px] opacity-75 font-mono">{l.short}</span>
+                    <span className="text-[10px] font-mono opacity-80">{l.short}</span>
                   </button>
                 ))}
               </div>
             </div>
 
-            <div className="pt-3 border-t border-[#DCD5C6] dark:border-[#30443D] flex items-center justify-between text-xs text-[#596760] dark:text-[#B1C0B8]">
+            <div className="pt-3 mt-3 border-t border-[var(--border)] flex items-center justify-between text-xs text-[var(--text-muted)]">
               <a
-                href="https://github.com/MRThugh/ParsiKit"
+                href={REPO_METADATA.repository}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1.5 py-1 text-[#202D29] dark:text-[#F0F3EC] min-h-[44px]"
+                className="flex items-center gap-2 text-[var(--text-primary)] min-h-[40px]"
               >
                 <Github className="w-4 h-4" />
-                <span>MRThugh / ParsiKit</span>
+                <span>MRThugh/ParsiKit</span>
               </a>
-              <span className="font-mono">v{REPO_METADATA.version}</span>
+              <span className="font-mono tabular-nums">v{REPO_METADATA.version}</span>
             </div>
           </motion.div>
         )}

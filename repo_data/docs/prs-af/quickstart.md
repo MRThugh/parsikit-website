@@ -1,92 +1,94 @@
-# آغاز سریع با پارسی‌کیت (Quickstart)
+# رهنمود شروع سریع ParsiKit
 
-در این بخش با چند مثال کاربردی و روزمره با قابلیت‌های اساسی پارسی‌کیت آشنا می‌شویم.
+در کمتر از ۵ دقیقه با بخش‌های اصلی کتابخانه‌ی ParsiKit آشنا شوید و اولین نمونه‌ها را اجرا کنید.
 
 ---
 
-## ۱. تصفیه متن و معیارسازی حروف و نیم‌فاصله‌ها
-
-یکی از چالش‌های رایج در متون دری، اختلاط حروف عربی («ي» و «ك») و نبود نیم‌فاصله معیاری در کلمات مرکب است:
+## ۱. معیارسازی و اصلاح متن
 
 ```python
 import parsikit
 
-raw_text = "ي كافيه كتاب ها را جمع آوري كنم"
-cleaned = parsikit.standardize_persian(raw_text)
+# تبدیل حروف عربی و تنظیم فاصله‌های ناهماهنگ
+raw_text = "ي كافيه كتاب ها رو برداري و بري"
+clean_text = parsikit.standardize_persian(raw_text)
 
-print(cleaned)
-# خروجی: 'ی کافیه کتاب‌ها را جمع‌آوری کنم'
+print(clean_text)
+# خروجی: ی کافیه کتاب‌ها رو برداری و بری
 ```
 
-حروف «ی» و «ک» اصلاح شده و نیم‌فاصله‌های استاندارد به درستی جاگذاری گردیدند.
-
 ---
 
-## ۲. تثبیت اعتبار شماره هویت و تذکره الکترونیکی
-
-شما می‌توانید از تابع مستقیم یا کلاس شیءگرای `NationalCode` استفاده فرمایید:
+## ۲. اعتبارسنجی کود ملی (کد ملی / شناسه)
 
 ```python
 import parsikit
 
-# بررسی تابعی:
-is_valid = parsikit.is_valid_national_code("0010123458")
-print(is_valid)  # خروجی: True
+code = "0010123458"
+nc = parsikit.NationalCode(code)
 
-# بررسی شیءگرا:
-nc = parsikit.NationalCode("0010123458")
+print(nc.is_valid)   # True (معتبر بودن بر اساس الگوریتم ریاضی)
 print(nc.formatted)  # '001-012345-8'
-print(nc.masked)     # '001-****45-8'
-print(nc.clean)      # '0010123458'
+print(nc.masked)     # '001-****45-8' (مناسب برای ثبت امن در لاگ‌ها)
+print(nc.location)   # {'province': 'تهران', 'city': 'تهران مرکزی'}
 ```
-
-در صورت نامعتبر بودن شماره یا عدم تطابق الگوریتم پیمانه ۱۱، خطای ساختاریافته `InvalidNationalCodeError` صادر خواهد شد.
 
 ---
 
-## ۳. تثبیت کارت بانکی با الگوریتم لون
+## ۳. ارقام و محاسبات مالی
 
 ```python
 import parsikit
 
-card_number = "6037991122334455"
+amount = 1500000
 
-# بررسی صحت شماره کارت
-print(parsikit.is_valid_card_number(card_number))  # True
+# قالب‌بندی با ارقام فارسی و جداکننده‌ی هزارگان
+formatted = parsikit.format_currency(amount, "toman", persian_digits=True)
+print(formatted)
+# خروجی: ۱،۵۰۰،۰۰۰ تومان
 
-# تشخیص خودکار بانک صادرکننده
-print(parsikit.detect_bank_from_card(card_number))  # 'بانک ملی ایران'
-
-# ماسک‌کردن امن جهت حفظ محرمانگی
-print(parsikit.mask_card(card_number))  # '6037-9911-****-4455'
+# تبدیل رقم به حروف نوشتاری
+words = parsikit.number_to_words(amount)
+print(f"{words} تومان")
+# خروجی: یک میلیون و پانصد هزار تومان
 ```
 
 ---
 
-## ۴. تقویم هجری شمسی و سال کبیسه
+## ۴. گاهشماری هجری شمسی و زمان نسبی
 
 ```python
 import parsikit
 
 # تبدیل تاریخ میلادی به هجری شمسی
-shamsi = parsikit.gregorian_to_jalali(2026, 10, 21)
-print(shamsi)
-# خروجی: (1405, 7, 29) -> ۲۹ میزان (مهر) ۱۴۰۵
+jy, jm, jd = parsikit.gregorian_to_jalali(2026, 7, 6)
+month_name = parsikit.get_jalali_month_name(jm)
+print(f"{jd} {month_name} {jy}")
+# خروجی: 15 تیر 1405
 
-# محاسبه دقیق سال کبیسه در چرخه ۳۳ ساله نجومی
-print(parsikit.is_jalali_leap(1403))  # True
-print(parsikit.is_jalali_leap(1404))  # False
+# بیان زمان نسبی به زبان طبیعی
+import datetime
+five_mins_ago = datetime.datetime.now() - datetime.timedelta(minutes=5)
+print(parsikit.humanize_relative_time(five_mins_ago))
+# خروجی: ۵ دقیقه پیش
 ```
 
 ---
 
-## ۵. تبدیل ارقام و مبالغ به حروف
+## ۵. شماره‌های مبایل و کارت‌های بانکی
 
 ```python
 import parsikit
 
-amount = 3500000
-words = parsikit.number_to_persian_words(amount)
-print(words)
-# خروجی: 'سه میلیون و پانصد هزار'
+# شماره تلفون مبایل
+mobile = parsikit.MobileNumber("09123456789")
+print(mobile.to_international())  # '+989123456789'
+print(mobile.operator)            # 'MCI'
+print(mobile.masked)              # '0912***6789'
+
+# کارت بانکی
+card = parsikit.BankCard("6037991122334455")
+print(card.bank["name"] if card.bank else None)  # 'بانک ملی ایران'
+print(card.formatted)                            # '6037-9911-2233-4455'
+print(card.masked)                               # '6037-99**-****-4455'
 ```

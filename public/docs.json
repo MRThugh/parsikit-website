@@ -3,73 +3,89 @@
     "slug": "api/cache",
     "lang": "fa",
     "category": "api",
-    "title": "مرجع ماژول کش (`parsikit.cache`)",
+    "title": "مرجع ماژول کش (parsikit.cache)",
     "summary": "زیرساخت کشینگ حافظه‌ای با کارایی بالا و ایمن در برابر چندریسمانی (Thread-safe) برای محاسبات پرهزینه عددی و زبانی.",
-    "url": "https://mrthugh.github.io/parsikit-website/fa/docs/api/cache"
+    "url": "/fa/docs/api/cache"
+  },
+  {
+    "slug": "api/calendar",
+    "lang": "fa",
+    "category": "api",
+    "title": "parsikit.calendar — موتور تقویم ماژولار چندکشوری",
+    "summary": "زیرسیستم parsikit.calendar در نسخه ParsiKit v3.3.3 معرفی شده است و یک زیرساخت خالص پایتونی بدون وابستگی خارجی برای تقویم‌های منطقه‌ای ارائه می‌دهد. این معماری محاسبات نجومی، پروفایل کشورها، قواعد تکرار رویدادها، اصلاحیه‌",
+    "url": "/fa/docs/api/calendar"
   },
   {
     "slug": "api/datetime",
     "lang": "fa",
     "category": "api",
-    "title": "مرجع توابع تاریخ جلالی و زمان نسبی (`parsikit.datetime`)",
+    "title": "مرجع توابع تاریخ جلالی و زمان نسبی (parsikit.datetime)",
     "summary": "ماژول parsikit.datetime ابزارهای دقیق محاسبات تقویم هجری شمسی (جلالی) و تبدیل آن به گاه‌شماری میلادی را بدون نیاز به وابستگی خارجی فراهم می‌سازد.",
-    "url": "https://mrthugh.github.io/parsikit-website/fa/docs/api/datetime"
+    "url": "/fa/docs/api/datetime"
   },
   {
     "slug": "api/dev_and_gui",
     "lang": "fa",
     "category": "api",
-    "title": "مرجع ابزارهای توسعه و گرافیک (`parsikit.dev`, `parsikit.gui`, `parsikit.reshaper`)",
+    "title": "مرجع ابزارهای توسعه و گرافیک (parsikit.dev, parsikit.gui, parsikit.reshaper)",
     "summary": "ابزارهای ویژه برای عیب‌یابی متنی، هم‌ترازی بصری در جدول‌ها، لاگ‌گیری و نمایش صحیح متن فارسی در رابط‌های گرافیکی (GUI).",
-    "url": "https://mrthugh.github.io/parsikit-website/fa/docs/api/dev_and_gui"
+    "url": "/fa/docs/api/dev_and_gui"
+  },
+  {
+    "slug": "api/extraction",
+    "lang": "fa",
+    "category": "api",
+    "title": "parsikit.extraction — استخراج‌گر جامع داده‌های ایرانی",
+    "summary": "ماژول parsikit.extraction متن‌های آزاد فارسی، عربی و انگلیسی را برای استخراج شناسه‌های ایرانی اسکن می‌کند و مستقیماً از توابع اعتبارسنجی parsikit.validators و ابزارهای ماسک‌گذاری parsikit.text استفاده می‌نماید.",
+    "url": "/fa/docs/api/extraction"
   },
   {
     "slug": "api/index",
     "lang": "fa",
     "category": "api",
     "title": "مرجع کامل توابع و ماژول‌های پارسی‌کیت (API Reference)",
-    "summary": "کتابخانه پارسی‌کیت (ParsiKit) از ماژول‌های زیر تشکیل شده است:",
-    "url": "https://mrthugh.github.io/parsikit-website/fa/docs/api/index"
+    "summary": "کتابخانه پارسی‌کیت (ParsiKit v3.3.4) از ماژول‌های زیر تشکیل شده است:",
+    "url": "/fa/docs/api/index"
   },
   {
     "slug": "api/models",
     "lang": "fa",
     "category": "api",
-    "title": "مرجع مدل‌های شیءگرا (`parsikit.models`)",
+    "title": "مرجع مدل‌های شیءگرا (parsikit.models)",
     "summary": "ماژول parsikit.models اشیای دامنه (Domain Value Objects) را به روش شیءگرای ناب پیاده‌سازی می‌کند. تمام این مدل‌ها ویژگی‌های زیر را دارا هستند:",
-    "url": "https://mrthugh.github.io/parsikit-website/fa/docs/api/models"
+    "url": "/fa/docs/api/models"
   },
   {
     "slug": "api/number_and_currency",
     "lang": "fa",
     "category": "api",
-    "title": "مرجع توابع اعداد و محاسبات ارزی (`parsikit.number`, `parsikit.currency`)",
+    "title": "مرجع توابع اعداد و محاسبات ارزی (parsikit.number, parsikit.currency)",
     "summary": "این ماژول‌ها امکان تبدیل ارقام، نوشتن اعداد به حروف، تبدیل واحدهای ریال و تومان، مالیات ارزش افزوده و محاسبات بانکی را در اختیار قرار می‌دهند.",
-    "url": "https://mrthugh.github.io/parsikit-website/fa/docs/api/number_and_currency"
+    "url": "/fa/docs/api/number_and_currency"
   },
   {
     "slug": "api/reshaper",
     "lang": "fa",
     "category": "api",
-    "title": "مرجع ماژول بازآرایی گرافیکی (`parsikit.reshaper`)",
+    "title": "مرجع ماژول بازآرایی گرافیکی (parsikit.reshaper)",
     "summary": "ابزار سبک و بدون وابستگی برای چسباندن حروف فارسی (Shaping) و معکوس‌سازی جهت متن (BiDi) جهت نمایش صحیح در موتورهای گرافیکی و بازی‌ها.",
-    "url": "https://mrthugh.github.io/parsikit-website/fa/docs/api/reshaper"
+    "url": "/fa/docs/api/reshaper"
   },
   {
     "slug": "api/text",
     "lang": "fa",
     "category": "api",
-    "title": "مرجع توابع پردازش متن (`parsikit.text`)",
+    "title": "مرجع توابع پردازش متن (parsikit.text)",
     "summary": "ماژول parsikit.text هسته اصلی ابزارهای استانداردسازی، پالایش، اصلاح نیم‌فاصله، تصحیح کیبورد و مرتب‌سازی متنی در پارسی‌کیت است.",
-    "url": "https://mrthugh.github.io/parsikit-website/fa/docs/api/text"
+    "url": "/fa/docs/api/text"
   },
   {
     "slug": "api/validators",
     "lang": "fa",
     "category": "api",
-    "title": "مرجع توابع اعتبارسنجی و تطبیق الگو (`parsikit.validators`)",
+    "title": "مرجع توابع اعتبارسنجی و تطبیق الگو (parsikit.validators)",
     "summary": "ماژول parsikit.validators موتور اعتبارسنجی قوانین و استانداردهای هویتی، پستی، مخابراتی، بانکی و خودرویی کشور ایران است.",
-    "url": "https://mrthugh.github.io/parsikit-website/fa/docs/api/validators"
+    "url": "/fa/docs/api/validators"
   },
   {
     "slug": "faq",
@@ -77,7 +93,7 @@
     "category": "getting-started",
     "title": "پرسش‌های متداول (FAQ) — پارسی‌کیت",
     "summary": "پاسخ به سوالات پرتکرار پیرامون کتابخانه پارسی‌کیت (ParsiKit).",
-    "url": "https://mrthugh.github.io/parsikit-website/fa/docs/faq"
+    "url": "/fa/docs/faq"
   },
   {
     "slug": "guides/forms_and_security",
@@ -85,7 +101,7 @@
     "category": "guides",
     "title": "راهنمای امنیت، حریم خصوصی و مدیریت داده‌های حساس",
     "summary": "هنگام کار با اطلاعات هویتی و مالی کاربران (کد ملی، شماره کارت، شماره شبا و شماره موبایل)، رعایت نکات امنیتی از نان شب واجب‌تر است!",
-    "url": "https://mrthugh.github.io/parsikit-website/fa/docs/guides/forms_and_security"
+    "url": "/fa/docs/guides/forms_and_security"
   },
   {
     "slug": "guides/gui_integration",
@@ -93,7 +109,7 @@
     "category": "guides",
     "title": "راهنمای اتصال پارسی‌کیت به رابط‌های گرافیکی (GUI)",
     "summary": "پارسی‌کیت ماژول اختصاصی parsikit.gui را برای قالب‌بندی همزمان هنگام تایپ در فریم‌ورک‌های رابط کاربری دسکتاپ (مانند Tkinter، CustomTkinter، PyQt و PySide) ارائه می‌دهد.",
-    "url": "https://mrthugh.github.io/parsikit-website/fa/docs/guides/gui_integration"
+    "url": "/fa/docs/guides/gui_integration"
   },
   {
     "slug": "guides/web_backends",
@@ -101,23 +117,23 @@
     "category": "guides",
     "title": "راهنمای استفاده از پارسی‌کیت در وب‌سرویس‌ها (FastAPI و Django)",
     "summary": "پارسی‌کیت به لطف قابلیت duck-typing و پشتیبانی بومی از Pydantic، بهترین گزینه برای تمیزکاری و اعتبارسنجی ورودی‌ها در APIهای پایتونی است.",
-    "url": "https://mrthugh.github.io/parsikit-website/fa/docs/guides/web_backends"
+    "url": "/fa/docs/guides/web_backends"
   },
   {
     "slug": "index",
     "lang": "fa",
     "category": "getting-started",
-    "title": "مستندات رسمی پارسی‌کیت (ParsiKit) نسخه ۳.۳.۱",
+    "title": "مستندات رسمی پارسی‌کیت (ParsiKit) نسخه ۳.۳.۴",
     "summary": "سلام توسعه‌دهنده عزیز! به مستندات رسمی کتابخانه پارسی‌کیت (ParsiKit) خوش اومدی.",
-    "url": "https://mrthugh.github.io/parsikit-website/fa/docs/index"
+    "url": "/fa/docs/index"
   },
   {
     "slug": "installation",
     "lang": "fa",
     "category": "getting-started",
     "title": "راهنمای نصب و راه‌اندازی پارسی‌کیت",
-    "summary": "پارسی‌کیت کاملاً با زبان پایتون خالص (Pure Python) نوشته شده و هیچ وابستگی به کتابخانه‌های سنگین خارجی مانند C-extensions ندارد. بنابراین روی هر سیستم‌عاملی (لینوکس، ویندوز، مک‌او‌اس) به راحتی و در کس",
-    "url": "https://mrthugh.github.io/parsikit-website/fa/docs/installation"
+    "summary": "پارسی‌کیت کاملاً با زبان پایتون خالص (Pure Python) نوشته شده و هیچ وابستگی به کتابخانه‌های سنگین خارجی مانند C-extensions ندارد. بنابراین روی هر سیستم‌عاملی (لینوکس، ویندوز، مک‌او‌اس) به راحتی و در کسری از ثانیه نصب می‌ش",
+    "url": "/fa/docs/installation"
   },
   {
     "slug": "quickstart",
@@ -125,7 +141,7 @@
     "category": "getting-started",
     "title": "شروع سریع با پارسی‌کیت (Quickstart)",
     "summary": "بیا با چند مثال ساده و پرکاربرد شروع کنیم تا ببینی پارسی‌کیت چقدر کارهای روزمره پایتون رو راحت‌تر می‌کنه!",
-    "url": "https://mrthugh.github.io/parsikit-website/fa/docs/quickstart"
+    "url": "/fa/docs/quickstart"
   },
   {
     "slug": "troubleshooting",
@@ -133,7 +149,15 @@
     "category": "getting-started",
     "title": "راهنمای عیب‌یابی (Troubleshooting) پارسی‌کیت",
     "summary": "این راهنما رایج‌ترین پرسش‌ها و خطاهایی که توسعه‌دهندگان ممکن است هنگام کار با کتابخانه پارسی‌کیت با آن‌ها مواجه شوند را به همراه راه‌حل‌های قطعی توضیح می‌دهد.",
-    "url": "https://mrthugh.github.io/parsikit-website/fa/docs/troubleshooting"
+    "url": "/fa/docs/troubleshooting"
+  },
+  {
+    "slug": "tutorials/calendar",
+    "lang": "fa",
+    "category": "tutorials",
+    "title": "آموزش کاربردی موتور تقویم چندکشوری و استخراج داده‌ها (v3.3.4)",
+    "summary": "در این آموزش با استفاده عملی از موتور تقویم ماژولار (IR، AF، TJ) و استخراج‌گر جامع داده‌های ایرانی در پارسی‌کیت ۳.۳.۴ آشنا می‌شوید.",
+    "url": "/fa/docs/tutorials/calendar"
   },
   {
     "slug": "tutorials/datetime",
@@ -141,7 +165,7 @@
     "category": "tutorials",
     "title": "آموزش تقویم شمسی (جلالی) و زمان نسبی در پارسی‌کیت",
     "summary": "ماژول parsikit.datetime تبدیل تاریخ میلادی و شمسی را بدون نیاز به هیچ پکیج سنگینی به صورت صفر-وابستگی (Zero-Dependency) با الگوریتم دقیق ۳۳ ساله جلالی در اختیارت قرار می‌ده.",
-    "url": "https://mrthugh.github.io/parsikit-website/fa/docs/tutorials/datetime"
+    "url": "/fa/docs/tutorials/datetime"
   },
   {
     "slug": "tutorials/models",
@@ -149,7 +173,7 @@
     "category": "tutorials",
     "title": "آموزش مدل‌های شیءگرا در پارسی‌کیت (Domain Models)",
     "summary": "در کنار توابع مستقل، پارسی‌کیت مجموعه‌ای از کلاس‌های غنی شیءگرا (OOP Domain Models) در ماژول parsikit.models فراهم کرده تا توسعه‌دهنده‌ها بتونن با موجودیت‌های دیتایی به راحتی کار کنند.",
-    "url": "https://mrthugh.github.io/parsikit-website/fa/docs/tutorials/models"
+    "url": "/fa/docs/tutorials/models"
   },
   {
     "slug": "tutorials/numbers_and_currency",
@@ -157,7 +181,7 @@
     "category": "tutorials",
     "title": "آموزش کار با اعداد، مبالغ مالی، تومان و ریال در پارسی‌کیت",
     "summary": "یکی از جذاب‌ترین بخش‌های پارسی‌کیت، ابزارهای مالی و تبدیل ارقام و کلمات است.",
-    "url": "https://mrthugh.github.io/parsikit-website/fa/docs/tutorials/numbers_and_currency"
+    "url": "/fa/docs/tutorials/numbers_and_currency"
   },
   {
     "slug": "tutorials/text_processing",
@@ -165,87 +189,103 @@
     "category": "tutorials",
     "title": "آموزش جامع پردازش و تمیزکاری متن فارسی در پارسی‌کیت",
     "summary": "پردازش متن فارسی چالش‌های منحصر‌به‌فردی داره: اعراب‌ها، حروف کیبورد عربی، نیم‌فاصله‌ها و نگارش انگلیسی در کیبورد فارسی. پارسی‌کیت مجموعه‌ای از توابع کارآمد برای حل این دغدغه‌ها در اختیارت می‌ذاره.",
-    "url": "https://mrthugh.github.io/parsikit-website/fa/docs/tutorials/text_processing"
+    "url": "/fa/docs/tutorials/text_processing"
   },
   {
     "slug": "tutorials/validation",
     "lang": "fa",
     "category": "tutorials",
     "title": "آموزش اعتبارسنجی داده‌های هویتی، بانکی و ارتباطی ایران",
-    "summary": "توی هر سامانه‌ای که توی ایران کار می‌کنه، اعتبارسنجی ورودی‌های کاربر (مثل کد ملی، کارت بانکی، شماره شبا، موبایل و پلاک) پای ثابت توسعه است. پارسی‌کیت الگوریتم‌های رسمی تمام این موارد رو به صورت پیش‌فر",
-    "url": "https://mrthugh.github.io/parsikit-website/fa/docs/tutorials/validation"
+    "summary": "توی هر سامانه‌ای که توی ایران کار می‌کنه، اعتبارسنجی ورودی‌های کاربر (مثل کد ملی، کارت بانکی، شماره شبا، موبایل و پلاک) پای ثابت توسعه است. پارسی‌کیت الگوریتم‌های رسمی تمام این موارد رو به صورت پیش‌فرض درون خودش داره.",
+    "url": "/fa/docs/tutorials/validation"
   },
   {
     "slug": "api/cache",
     "lang": "en",
     "category": "api",
-    "title": "Cache API (`parsikit.cache`)",
+    "title": "Cache API (parsikit.cache)",
     "summary": "High-performance, thread-safe caching infrastructure for expensive mathematical, linguistic, and calendar computations.",
-    "url": "https://mrthugh.github.io/parsikit-website/en/docs/api/cache"
+    "url": "/en/docs/api/cache"
+  },
+  {
+    "slug": "api/calendar",
+    "lang": "en",
+    "category": "api",
+    "title": "parsikit.calendar — Modular Multi-Country Calendar Engine",
+    "summary": "parsikit.calendar is a pure Python, zero-dependency calendar subsystem introduced in ParsiKit v3.3.3. It separates calendar mathematics, country civil conventions, event recurrence rules, official yearly overrides, O(1) ",
+    "url": "/en/docs/api/calendar"
   },
   {
     "slug": "api/datetime",
     "lang": "en",
     "category": "api",
-    "title": "Datetime API (`parsikit.datetime`)",
-    "summary": "Converts a Gregorian date (year, month, day) to the astronomical Solar Hijri (Jalali) date.",
-    "url": "https://mrthugh.github.io/parsikit-website/en/docs/api/datetime"
+    "title": "Datetime API (parsikit.datetime)",
+    "summary": "Converts a Gregorian date (year, month, day) to the astronomical Solar Hijri (Jalali) date. Validates month (1–12) and day (1–31), raising ValueError for invalid boundaries.",
+    "url": "/en/docs/api/datetime"
   },
   {
     "slug": "api/dev_and_gui",
     "lang": "en",
     "category": "api",
-    "title": "Developer Diagnostics & GUI API (`parsikit.dev`, `parsikit.gui`, `parsikit.reshaper`)",
+    "title": "Developer Diagnostics & GUI API (parsikit.dev, parsikit.gui, parsikit.reshaper)",
     "summary": "Persian-aware string formatter that accounts for Zero-Width Non-Joiner (ZWNJ) characters and diacritics when calculating visual padding. Supports :fa / :p format specifiers.",
-    "url": "https://mrthugh.github.io/parsikit-website/en/docs/api/dev_and_gui"
+    "url": "/en/docs/api/dev_and_gui"
+  },
+  {
+    "slug": "api/extraction",
+    "lang": "en",
+    "category": "api",
+    "title": "parsikit.extraction — Universal Iranian Data Extractor",
+    "summary": "parsikit.extraction scans unstructured Persian, Arabic-digit, and English text for Iranian identifiers and financial/telecom patterns while reusing parsikit.validators and parsikit.text masking rules.",
+    "url": "/en/docs/api/extraction"
   },
   {
     "slug": "api/index",
     "lang": "en",
     "category": "api",
     "title": "ParsiKit API Reference (English)",
-    "summary": "Complete reference for all public modules and functions in ParsiKit:",
-    "url": "https://mrthugh.github.io/parsikit-website/en/docs/api/index"
+    "summary": "Complete reference for all public modules and functions in ParsiKit v3.3.4:",
+    "url": "/en/docs/api/index"
   },
   {
     "slug": "api/models",
     "lang": "en",
     "category": "api",
-    "title": "Domain Models API (`parsikit.models`)",
-    "summary": "Object-Oriented Domain Models (Value Objects) that perform instant validation upon creation and offer structured attributes, masked representations, and native Pydantic v2 support.",
-    "url": "https://mrthugh.github.io/parsikit-website/en/docs/api/models"
+    "title": "Domain Models API (parsikit.models)",
+    "summary": "Object-Oriented Domain Models (Value Objects) that perform instant validation upon creation and offer structured attributes, masked representations, comparison operators, and native Pydantic v2 support.",
+    "url": "/en/docs/api/models"
   },
   {
     "slug": "api/number_and_currency",
     "lang": "en",
     "category": "api",
-    "title": "Numbers & Currency API (`parsikit.number`, `parsikit.currency`)",
+    "title": "Numbers & Currency API (parsikit.number, parsikit.currency)",
     "summary": "Replaces English digits (0-9) with Persian digits (۰-۹).",
-    "url": "https://mrthugh.github.io/parsikit-website/en/docs/api/number_and_currency"
+    "url": "/en/docs/api/number_and_currency"
   },
   {
     "slug": "api/reshaper",
     "lang": "en",
     "category": "api",
-    "title": "Reshaper API (`parsikit.reshaper`)",
+    "title": "Reshaper API (parsikit.reshaper)",
     "summary": "Lightweight, zero-dependency Persian letter connection shaper and Bidirectional (BiDi) layout reorganizer for graphic engines, image generation libraries, and games.",
-    "url": "https://mrthugh.github.io/parsikit-website/en/docs/api/reshaper"
+    "url": "/en/docs/api/reshaper"
   },
   {
     "slug": "api/text",
     "lang": "en",
     "category": "api",
-    "title": "Text Processing API (`parsikit.text`)",
+    "title": "Text Processing API (parsikit.text)",
     "summary": "High-performance, Unicode-aware Persian text standardization, normalization, and keyboard utilities.",
-    "url": "https://mrthugh.github.io/parsikit-website/en/docs/api/text"
+    "url": "/en/docs/api/text"
   },
   {
     "slug": "api/validators",
     "lang": "en",
     "category": "api",
-    "title": "Validators API (`parsikit.validators`)",
+    "title": "Validators API (parsikit.validators)",
     "summary": "Validates a 10-digit Iranian National Code using the official modulo-11 checksum formula. Rejects sequences of 10 identical digits when strict=True.",
-    "url": "https://mrthugh.github.io/parsikit-website/en/docs/api/validators"
+    "url": "/en/docs/api/validators"
   },
   {
     "slug": "faq",
@@ -253,23 +293,23 @@
     "category": "getting-started",
     "title": "Frequently Asked Questions (FAQ)",
     "summary": "ParsiKit supports Python 3.10 and newer (including 3.10, 3.11, 3.12, and 3.13).",
-    "url": "https://mrthugh.github.io/parsikit-website/en/docs/faq"
+    "url": "/en/docs/faq"
   },
   {
     "slug": "guides/forms_and_security",
     "lang": "en",
     "category": "guides",
     "title": "Guide: Form Validation & Sensitive Data Security",
-    "summary": "Handling Personally Identifiable Information (PII) such as national identification numbers, credit card numbers, and phone numbers requires strict security controls to prevent exposure in application ",
-    "url": "https://mrthugh.github.io/parsikit-website/en/docs/guides/forms_and_security"
+    "summary": "Handling Personally Identifiable Information (PII) such as national identification numbers, credit card numbers, and phone numbers requires strict security controls to prevent exposure in application logs, APM systems, a",
+    "url": "/en/docs/guides/forms_and_security"
   },
   {
     "slug": "guides/gui_integration",
     "lang": "en",
     "category": "guides",
     "title": "Guide: Desktop GUI & Graphics Integration",
-    "summary": "Rendering Persian text in desktop applications (Tkinter, PyQt, PySide, CustomTkinter) or graphics pipelines (Pillow / PIL, OpenCV, ReportLab) requires specific adaptations for cursive shaping and righ",
-    "url": "https://mrthugh.github.io/parsikit-website/en/docs/guides/gui_integration"
+    "summary": "Rendering Persian text in desktop applications (Tkinter, PyQt, PySide, CustomTkinter) or graphics pipelines (Pillow / PIL, OpenCV, ReportLab) requires specific adaptations for cursive shaping and right-to-left bidirectio",
+    "url": "/en/docs/guides/gui_integration"
   },
   {
     "slug": "guides/web_backends",
@@ -277,15 +317,15 @@
     "category": "guides",
     "title": "Guide: Web Backends (FastAPI & Django Integration)",
     "summary": "This guide shows how to integrate ParsiKit into production web backends.",
-    "url": "https://mrthugh.github.io/parsikit-website/en/docs/guides/web_backends"
+    "url": "/en/docs/guides/web_backends"
   },
   {
     "slug": "index",
     "lang": "en",
     "category": "getting-started",
-    "title": "ParsiKit Official Documentation (v3.3.1)",
+    "title": "ParsiKit Official Documentation (v3.3.4)",
     "summary": "Welcome to the official documentation for ParsiKit!",
-    "url": "https://mrthugh.github.io/parsikit-website/en/docs/index"
+    "url": "/en/docs/index"
   },
   {
     "slug": "installation",
@@ -293,7 +333,7 @@
     "category": "getting-started",
     "title": "Installation Guide",
     "summary": "ParsiKit requires Python 3.10 or higher. It has no external dependencies.",
-    "url": "https://mrthugh.github.io/parsikit-website/en/docs/installation"
+    "url": "/en/docs/installation"
   },
   {
     "slug": "quickstart",
@@ -301,7 +341,7 @@
     "category": "getting-started",
     "title": "ParsiKit Quickstart Guide",
     "summary": "Get up and running with ParsiKit in less than 5 minutes.",
-    "url": "https://mrthugh.github.io/parsikit-website/en/docs/quickstart"
+    "url": "/en/docs/quickstart"
   },
   {
     "slug": "troubleshooting",
@@ -309,7 +349,15 @@
     "category": "getting-started",
     "title": "Troubleshooting Guide (English)",
     "summary": "Solutions to common issues encountered when using ParsiKit.",
-    "url": "https://mrthugh.github.io/parsikit-website/en/docs/troubleshooting"
+    "url": "/en/docs/troubleshooting"
+  },
+  {
+    "slug": "tutorials/calendar",
+    "lang": "en",
+    "category": "tutorials",
+    "title": "Tutorial: Multi-Country Calendar Engine & Data Extraction (v3.3.4)",
+    "summary": "This tutorial walks through ParsiKit v3.3.4's Modular Calendar Engine (IR, AF, TJ) and Universal Iranian Data Extractor.",
+    "url": "/en/docs/tutorials/calendar"
   },
   {
     "slug": "tutorials/datetime",
@@ -317,7 +365,7 @@
     "category": "tutorials",
     "title": "Tutorial: Jalali (Solar Hijri) Dates & Relative Time",
     "summary": "The Jalali calendar is the official solar astronomical calendar used in Iran and Afghanistan. ParsiKit provides pure-Python astronomical conversion algorithms with zero dependencies.",
-    "url": "https://mrthugh.github.io/parsikit-website/en/docs/tutorials/datetime"
+    "url": "/en/docs/tutorials/datetime"
   },
   {
     "slug": "tutorials/models",
@@ -325,7 +373,7 @@
     "category": "tutorials",
     "title": "Tutorial: Object-Oriented Domain Models",
     "summary": "ParsiKit provides rich domain value objects that wrap raw strings into structured, validated Python objects.",
-    "url": "https://mrthugh.github.io/parsikit-website/en/docs/tutorials/models"
+    "url": "/en/docs/tutorials/models"
   },
   {
     "slug": "tutorials/numbers_and_currency",
@@ -333,7 +381,7 @@
     "category": "tutorials",
     "title": "Tutorial: Persian Numbers & Financial Calculations",
     "summary": "This tutorial demonstrates script digit conversion, writing numbers in Persian words, currency formatting, and loan calculations.",
-    "url": "https://mrthugh.github.io/parsikit-website/en/docs/tutorials/numbers_and_currency"
+    "url": "/en/docs/tutorials/numbers_and_currency"
   },
   {
     "slug": "tutorials/text_processing",
@@ -341,7 +389,7 @@
     "category": "tutorials",
     "title": "Tutorial: Persian Text Processing & Standardization",
     "summary": "Handling Persian text in software requires handling distinct Unicode quirks: Arabic character substitution, Zero-Width Non-Joiner (ZWNJ) boundaries, diacritic marks, and mixed digit scripts.",
-    "url": "https://mrthugh.github.io/parsikit-website/en/docs/tutorials/text_processing"
+    "url": "/en/docs/tutorials/text_processing"
   },
   {
     "slug": "tutorials/validation",
@@ -349,359 +397,463 @@
     "category": "tutorials",
     "title": "Tutorial: National Identifiers & Format Validation",
     "summary": "ParsiKit provides validation engines for all major Iranian public identification standards.",
-    "url": "https://mrthugh.github.io/parsikit-website/en/docs/tutorials/validation"
+    "url": "/en/docs/tutorials/validation"
   },
   {
     "slug": "api/cache",
     "lang": "prs-af",
     "category": "api",
-    "title": "سیستم کش چندنخی (parsikit.cache)",
-    "summary": "ماژول parsikit.cache یک سیستم حافظه موقت امن در محیط‌های چندنخی (Thread-safe LRU Cache) فراهم می‌کند تا تبدیل‌های محاسباتی سنگین تکراری بدون افت عملکرد انجام شوند.",
-    "url": "https://mrthugh.github.io/parsikit-website/prs-af/docs/api/cache"
+    "title": "مرجع ماژول کش (parsikit.cache)",
+    "summary": "زیرساخت حافظه‌ی موقت (کاشه / Cache) پرشتاب و مصئون در برابر ریسمان‌های همزمان (Thread-safe) جهت بهینه‌سازی محاسبات سنگین ریاضی و متنی.",
+    "url": "/prs-af/docs/api/cache"
+  },
+  {
+    "slug": "api/calendar",
+    "lang": "prs-af",
+    "category": "api",
+    "title": "parsikit.calendar — موتور تقویم ماژولار چندکشوری",
+    "summary": "بخش parsikit.calendar در نگارش ParsiKit v3.3.3 اضافه شده است و یک زیرساخت خالص پایتونی بدون وابستگی‌های بیرونی برای تقویم‌های منطقه ارائه می‌نماید. این سیستم محاسبات نجومی، پروفایل کشورها، قواعد تکرار رویدادها، اصلاحیه‌ه",
+    "url": "/prs-af/docs/api/calendar"
   },
   {
     "slug": "api/datetime",
     "lang": "prs-af",
     "category": "api",
-    "title": "ماژول تقویم و زمان (parsikit.datetime)",
-    "summary": "ماژول parsikit.datetime محاسبات دقیق و تبدیل‌های زمانی میان تقویم میلادی (Gregorian) و هجری شمسی (Solar Hijri / Jalali) را ارائه می‌دهد.",
-    "url": "https://mrthugh.github.io/parsikit-website/prs-af/docs/api/datetime"
+    "title": "مرجع ماژول تاریخ و زمان (parsikit.datetime)",
+    "summary": "توابع تبدیل تقویم‌های هجری شمسی و میلادی، سنجش سال کبیسه و بیان زمان نسبی:",
+    "url": "/prs-af/docs/api/datetime"
   },
   {
     "slug": "api/dev_and_gui",
     "lang": "prs-af",
     "category": "api",
-    "title": "مرجع ابزارهای عیب‌یابی و گرافیک (`parsikit.dev`, `parsikit.gui`, `parsikit.reshaper`)",
-    "summary": "ابزارهای تخصصی برای تشخیص و عیب‌یابی متنی، هم‌ترازی بصری در جدول‌ها، لاگ‌گیری و نمایش معیاری متون زبان دری در رابط‌های گرافیکی (GUI).",
-    "url": "https://mrthugh.github.io/parsikit-website/prs-af/docs/api/dev_and_gui"
+    "title": "مرجع ماژول‌های عیب‌یابی و واسط گرافیکی (parsikit.dev, parsikit.gui)",
+    "summary": "قالب‌بندی هوشمند متن که اثر کاراکترهای با پهنای صفر (نیم‌فاصله، اعراب) را خنثی ساخته و تراز ستون‌ها را بر اساس پهنای دیداری روی صفحه محاسبه می‌کند. از نشانه‌های :fa و :p برای تبدیل خودکار ارقام پشتیبانی می‌نماید.",
+    "url": "/prs-af/docs/api/dev_and_gui"
+  },
+  {
+    "slug": "api/extraction",
+    "lang": "prs-af",
+    "category": "api",
+    "title": "parsikit.extraction — استخراج‌گر همه‌جانبه‌ی داده‌های ایرانی",
+    "summary": "ماژول parsikit.extraction متن‌های غیرساختاریافته‌ی فارسی، عربی و انگلیسی را جهت یافتن و استخراج شناسه‌های معیاری ایرانی تحلیل می‌نماید و مستقیماً از توابع اعتبارسنجی parsikit.validators و ابزارهای پوشاندن parsikit.text ا",
+    "url": "/prs-af/docs/api/extraction"
   },
   {
     "slug": "api/index",
     "lang": "prs-af",
     "category": "api",
-    "title": "مرجع کامل توابع و کلاس‌های پارسی‌کیت (API)",
-    "summary": "این مستند فهرست جامع تمام ماژول‌ها، کلاس‌ها و توابع موجود در کتابخانه پارسی‌کیت را معرفی می‌نماید.",
-    "url": "https://mrthugh.github.io/parsikit-website/prs-af/docs/api/index"
+    "title": "مرجع عمومی توابع و ماژول‌های ParsiKit (API Reference)",
+    "summary": "فهرست کامل تمامی ماژول‌ها و توابع عمومی موجود در ParsiKit v3.3.4:",
+    "url": "/prs-af/docs/api/index"
   },
   {
     "slug": "api/models",
     "lang": "prs-af",
     "category": "api",
-    "title": "مدل‌های شیءگرا (parsikit.models)",
-    "summary": "ماژول parsikit.models کلاس‌های داده‌ای غنی (Domain Models) را برای کپسوله‌سازی و اعتبارسنجی خودکار مقادیر فراهم می‌آورد.",
-    "url": "https://mrthugh.github.io/parsikit-website/prs-af/docs/api/models"
+    "title": "مرجع مودل‌های شی‌گرا (parsikit.models)",
+    "summary": "مودل‌های دامنه‌ی شی‌گرا (Value Objects) که به محض ساخت نمونه، ورودی را اعتبارسنجی کرده و خصوصیات مفیدی را استخراج می‌نمایند:",
+    "url": "/prs-af/docs/api/models"
   },
   {
     "slug": "api/number_and_currency",
     "lang": "prs-af",
     "category": "api",
-    "title": "ماژول اعداد و ارز (parsikit.currency)",
-    "summary": "ماژول parsikit.currency و توابع مربوطه، تبدیل ارقام به نوشتار حروفی و محاسبات پولی را مدیریت می‌نمایند.",
-    "url": "https://mrthugh.github.io/parsikit-website/prs-af/docs/api/number_and_currency"
+    "title": "مرجع ماژول‌های ارقام و محاسبات مالی (parsikit.number, parsikit.currency)",
+    "summary": "تبدیل ارقام انگلیسی (0-9) به ارقام فارسی (۰-۹).",
+    "url": "/prs-af/docs/api/number_and_currency"
   },
   {
     "slug": "api/reshaper",
     "lang": "prs-af",
     "category": "api",
-    "title": "مرجع ماژول بازآرایی گرافیکی (`parsikit.reshaper`)",
-    "summary": "ابزار سبک و بدون وابستگی برای چسباندن حروف فارسی دری (Cursive Shaping) و بازآرایی جهت متن (BiDi) برای نمایش در موتورهای گرافیکی، تصاویر و بازی‌ها.",
-    "url": "https://mrthugh.github.io/parsikit-website/prs-af/docs/api/reshaper"
+    "title": "مرجع ماژول بازآرایی حروف (parsikit.reshaper)",
+    "summary": "ماژول سبک و فاقد وابستگی جهت اتصال حروف و مدیریت چیدمان دوجهته (BiDi) برای موتورهای رندر تصویر و بازی‌ها.",
+    "url": "/prs-af/docs/api/reshaper"
   },
   {
     "slug": "api/text",
     "lang": "prs-af",
     "category": "api",
-    "title": "ماژول پردازش متن (parsikit.text)",
-    "summary": "ماژول parsikit.text مجموعه‌ای از توابع کارآمد را برای پاکسازی و یکنواخت‌سازی متون زبان فارسی دری فراهم می‌آورد.",
-    "url": "https://mrthugh.github.io/parsikit-website/prs-af/docs/api/text"
+    "title": "مرجع ماژول پردازش متن (parsikit.text)",
+    "summary": "مجموعه ابزارهای معیارسازی متون، تنظیم نیم‌فاصله‌ها، پاک‌کاری داده‌ها، تولید اسلاگ سئو و پنهان‌سازی معلومات حساس.",
+    "url": "/prs-af/docs/api/text"
   },
   {
     "slug": "api/validators",
     "lang": "prs-af",
     "category": "api",
-    "title": "ماژول اعتبارسنجی (parsikit.validators)",
-    "summary": "ماژول parsikit.validators الگوریتم‌های رسمی برای بررسی صحت داده‌های هویتی، مالی و مخابراتی را فراهم می‌سازد.",
-    "url": "https://mrthugh.github.io/parsikit-website/prs-af/docs/api/validators"
+    "title": "مرجع ماژول اعتبارسنجی (parsikit.validators)",
+    "summary": "مجموعه توابع سنجش و اعتبارسنجی صحت داده‌های رسمی و مالی:",
+    "url": "/prs-af/docs/api/validators"
   },
   {
     "slug": "faq",
     "lang": "prs-af",
     "category": "getting-started",
-    "title": "پرسش‌های مکرر (FAQ)",
-    "summary": "در این بخش به پرسش‌های رایج پیرامون کتابخانه پارسی‌کیت پاسخ داده شده است.",
-    "url": "https://mrthugh.github.io/parsikit-website/prs-af/docs/faq"
+    "title": "پرسش‌های متداول (FAQ)",
+    "summary": "ParsiKit از پایتون نسخه 3.10 و بالاتر (شامل 3.10، 3.11، 3.12 و 3.13) به گونه‌ی کامل پشتیبانی می‌نماید.",
+    "url": "/prs-af/docs/faq"
   },
   {
     "slug": "guides/forms_and_security",
     "lang": "prs-af",
     "category": "guides",
-    "title": "راهنمای امنیت داده‌ها و اعتبارسنجی فرم‌ها",
-    "summary": "این راهنما شیوه پیاده‌سازی اعتبارسنجی امن و جلوگیری از نشت اطلاعات حساس (PII) را بیان می‌کند.",
-    "url": "https://mrthugh.github.io/parsikit-website/prs-af/docs/guides/forms_and_security"
+    "title": "رهنمود: اعتبارسنجی فورم‌ها و مصئونیت داده‌های حساس",
+    "summary": "مدیریت معلومات تشخیص هویت فردی (PII) همچون کودهای شناسایی، شماره‌های کارت بانکی و شماره‌های تلفون نیازمند رعایت الزامات امنیتی دقیق است تا از افشای آن‌ها در لاگ‌های سیستمی و پنل‌های مدیریتی جلوگیری به عمل آید.",
+    "url": "/prs-af/docs/guides/forms_and_security"
   },
   {
     "slug": "guides/gui_integration",
     "lang": "prs-af",
     "category": "guides",
-    "title": "رهنمود اتصال پارسی‌کیت به واسط‌های گرافیکی کاربر (GUI)",
-    "summary": "پارسی‌کیت ماژول اختصاصی parsikit.gui را برای مدیریت و قالب‌بندی همزمان هنگام تایپ در فریمورک‌های دسکتاپ (مانند Tkinter، CustomTkinter، PyQt و PySide) ارائه می‌دهد.",
-    "url": "https://mrthugh.github.io/parsikit-website/prs-af/docs/guides/gui_integration"
+    "title": "رهنمود: یکپارچه‌سازی با واسط‌های گرافیکی (GUI) و رسم متن",
+    "summary": "رسم متن‌های راست‌به‌چپ در برنامه‌های دسکتاپ (Tkinter, PyQt, PySide) یا کتابخانه‌های پروسس تصویر (Pillow, OpenCV) نیازمند آماده‌سازی خاص اتصال حروف است.",
+    "url": "/prs-af/docs/guides/gui_integration"
   },
   {
     "slug": "guides/web_backends",
     "lang": "prs-af",
     "category": "guides",
-    "title": "رهنمود استفاده از پارسی‌کیت در سیستم‌های ویب و بک‌اند (FastAPI و Django)",
-    "summary": "کتابخانه پارسی‌کیت به دلیل برخورداری از ساختار Duck-Typing و سازگاری بومی با اسکیماهای Pydantic v2، گزینه‌ای ایده‌آل برای تصفیه داده‌ها و اعتبارسنجی ورودی‌ها در سرویس‌های پایتون محسوب می‌شود.",
-    "url": "https://mrthugh.github.io/parsikit-website/prs-af/docs/guides/web_backends"
+    "title": "رهنمود: سیستم‌های بک‌اند وب (FastAPI و Django)",
+    "summary": "رهنمود نحوه‌ی اتصال و استفاده از ParsiKit در فریم‌ورک‌های وب مدرن پایتون:",
+    "url": "/prs-af/docs/guides/web_backends"
   },
   {
     "slug": "index",
     "lang": "prs-af",
     "category": "getting-started",
-    "title": "رهنمودهای جامع کتابخانه پارسی‌کیت (ParsiKit)",
-    "summary": "به مرکز اسناد و رهنمودهای رسمی کتابخانه پارسی‌کیت (ParsiKit) خوش آمدید.",
-    "url": "https://mrthugh.github.io/parsikit-website/prs-af/docs/index"
+    "title": "مستندات رسمی پارسی‌کیت (ParsiKit) نسخه ۳.۳.۴",
+    "summary": "سلام توسعه‌دهنده و برنامه‌نویس گرامی! به مستندات رسمی کتابخانه‌ی پارسی‌کیت (ParsiKit) خوش آمدید.",
+    "url": "/prs-af/docs/index"
   },
   {
     "slug": "installation",
     "lang": "prs-af",
     "category": "getting-started",
-    "title": "رهنمود نصب و راه‌اندازی پارسی‌کیت",
-    "summary": "کتابخانه پارسی‌کیت کاملاً با پایتون خالص (Pure Python) نوشته شده و هیچ وابستگی به پکیج‌های خارجی یا کتابخانه‌های باینری ندارد. بنابراین در تمام سیستم‌های عامل (لینوکس، ویندوز و مک‌او‌اس) به سرعت و بدو",
-    "url": "https://mrthugh.github.io/parsikit-website/prs-af/docs/installation"
+    "title": "رهنمود نصب و عیارسازی ParsiKit",
+    "summary": "کتابخانه‌ی ParsiKit به پایتون نسخه‌ی 3.10 یا بالاتر نیاز دارد و کاملاً مستقل و فاقد هرگونه وابستگی بیرونی (Zero External Dependencies) است.",
+    "url": "/prs-af/docs/installation"
   },
   {
     "slug": "quickstart",
     "lang": "prs-af",
     "category": "getting-started",
-    "title": "آغاز سریع با پارسی‌کیت (Quickstart)",
-    "summary": "در این بخش با چند مثال کاربردی و روزمره با قابلیت‌های اساسی پارسی‌کیت آشنا می‌شویم.",
-    "url": "https://mrthugh.github.io/parsikit-website/prs-af/docs/quickstart"
+    "title": "رهنمود شروع سریع ParsiKit",
+    "summary": "در کمتر از ۵ دقیقه با بخش‌های اصلی کتابخانه‌ی ParsiKit آشنا شوید و اولین نمونه‌ها را اجرا کنید.",
+    "url": "/prs-af/docs/quickstart"
   },
   {
     "slug": "troubleshooting",
     "lang": "prs-af",
     "category": "getting-started",
-    "title": "عیب‌یابی و رفع اشکالات متداول",
-    "summary": "راهکارهای حل اشکالاتی که ممکن است در جریان استفاده از پارسی‌کیت با آنها روبرو شوید.",
-    "url": "https://mrthugh.github.io/parsikit-website/prs-af/docs/troubleshooting"
+    "title": "رهنمود رفع مشکلات و عیب‌یابی (Troubleshooting)",
+    "summary": "راهکارهای رفع مشکلات متداولی که امکان دارد حین استفاده از ParsiKit رخ دهد:",
+    "url": "/prs-af/docs/troubleshooting"
+  },
+  {
+    "slug": "tutorials/calendar",
+    "lang": "prs-af",
+    "category": "tutorials",
+    "title": "رهنمود عملی موتور تقویم چندکشوری و استخراج داده‌ها (v3.3.4)",
+    "summary": "در این رهنمود با چگونگی کارکرد موتور تقویم ماژولار (IR، AF، TJ) و استخراج‌گر همه‌جانبه‌ی داده‌های ایرانی در پارسی‌کیت ۳.۳.۴ آشنا می‌شوید.",
+    "url": "/prs-af/docs/tutorials/calendar"
   },
   {
     "slug": "tutorials/datetime",
     "lang": "prs-af",
     "category": "tutorials",
-    "title": "آموزش تقویم نجومی هجری شمسی",
-    "summary": "نحوه تبدیل تاریخ‌ها و مدیریت محاسبات تقویم خورشیدی در پروژه‌های پایتون.",
-    "url": "https://mrthugh.github.io/parsikit-website/prs-af/docs/tutorials/datetime"
+    "title": "آموزش: تقویم هجری شمسی و زمان نسبی",
+    "summary": "گاهشماری هجری شمسی (جلالی) تقویم رسمی خورشیدی است. ParsiKit الگوریتم‌های دقیق نجومی تبدیل تاریخ را بدون هیچ‌گونه وابستگی جانبی فراهم می‌آورد.",
+    "url": "/prs-af/docs/tutorials/datetime"
   },
   {
     "slug": "tutorials/models",
     "lang": "prs-af",
     "category": "tutorials",
-    "title": "آموزش مدل‌های شیءگرا در پارسی‌کیت (OOP Domain Models)",
-    "summary": "در کنار توابع مستقل، پارسی‌کیت مجموعه‌ای از کلاس‌های غنی شیءگرا در ماژول parsikit.models فراهم آورده تا توسعه‌دهندگان بتوانند با داده‌ها و موجودیت‌ها به آسانی کار کنند.",
-    "url": "https://mrthugh.github.io/parsikit-website/prs-af/docs/tutorials/models"
+    "title": "آموزش: مودل‌های دامنه‌ی شی‌گرا (Domain Models)",
+    "summary": "کتابخانه‌ی ParsiKit مودل‌های غنی ارزش‌محور (Value Objects) ارائه می‌کند که رشته‌های خام ورودی را درون شیءهای تصدیق‌شده قرار می‌دهند.",
+    "url": "/prs-af/docs/tutorials/models"
   },
   {
     "slug": "tutorials/numbers_and_currency",
     "lang": "prs-af",
     "category": "tutorials",
-    "title": "آموزش محاسبات ارقام و مبالغ مالی",
-    "summary": "آموزش تبدیل اعداد به نوشتار حروفی و قالب‌بندی ارقام.",
-    "url": "https://mrthugh.github.io/parsikit-website/prs-af/docs/tutorials/numbers_and_currency"
+    "title": "آموزش: ارقام و محاسبات مالی در پایتون",
+    "summary": "این آموزش نحوه‌ی تبدیل خط ارقام، تبدیل عدد به حروف، قالب‌بندی مبالغ و سنجش مالیات و اقساط را نشان می‌دهد.",
+    "url": "/prs-af/docs/tutorials/numbers_and_currency"
   },
   {
     "slug": "tutorials/text_processing",
     "lang": "prs-af",
     "category": "tutorials",
-    "title": "آموزش تصفیه متن و نیم‌فاصله‌ها در زبان دری",
-    "summary": "در این آموزش گام‌به‌گام با نحوه استفاده از ابزارهای تصفیه متن و نیم‌فاصله‌ها در پارسی‌کیت آشنا می‌شوید.",
-    "url": "https://mrthugh.github.io/parsikit-website/prs-af/docs/tutorials/text_processing"
+    "title": "آموزش: پروسس متن و تنظیم نیم‌فاصله‌ها",
+    "summary": "مدیریت متن در نرم‌افزارها نیازمند حل تفاوت‌های کیبورد، نیم‌فاصله‌ها، اعراب و ارقام ترکیبی است.",
+    "url": "/prs-af/docs/tutorials/text_processing"
   },
   {
     "slug": "tutorials/validation",
     "lang": "prs-af",
     "category": "tutorials",
-    "title": "آموزش تثبیت اعتبار اسناد و کارت‌های بانکی",
-    "summary": "این آموزش به تشریح نحوه اعتبارسنجی شماره‌های تذکره الکترونیکی، کد ملی و کارت‌های بانکی می‌پردازد.",
-    "url": "https://mrthugh.github.io/parsikit-website/prs-af/docs/tutorials/validation"
+    "title": "آموزش: اعتبارسنجی شناسه‌ها و ساختارهای رسمی",
+    "summary": "موتورهای اعتبارسنجی ParsiKit برای تصدیق ساختار انواع شناسه‌ها و اسناد:",
+    "url": "/prs-af/docs/tutorials/validation"
   },
   {
     "slug": "api/cache",
     "lang": "tg",
     "category": "api",
-    "title": "Модули кеши сареъ (parsikit.cache)",
-    "summary": "Модули parsikit.cache механизми кешкунии бисёрриштагӣ (Thread-safe LRU Cache)-ро таъмин менамояд.",
-    "url": "https://mrthugh.github.io/parsikit-website/tg/docs/api/cache"
+    "title": "Маълумотномаи модули кэш (parsikit.cache)",
+    "summary": "Зерсохтори нигаҳдории муваққатӣ дар хотира (In-Memory Cache) бо суръати баланд ва амнияти комил дар баробари риштаҳои ҳамзамон (Thread-safe) барои оптимизатсияи ҳисобҳои вазнин.",
+    "url": "/tg/docs/api/cache"
+  },
+  {
+    "slug": "api/calendar",
+    "lang": "tg",
+    "category": "api",
+    "title": "parsikit.calendar — Муҳаррики модулии тақвими бисёркишварӣ",
+    "summary": "Зерсистемаи parsikit.calendar дар версияи ParsiKit v3.3.3 муаррифӣ шудааст ва як зерсохтори холиси Python бидуни вобастагиҳои беруна барои тақвимҳои минтақавӣ мебошад. Ин меъморӣ риёзиёти тақвимӣ, профилҳои кишварҳо, қои",
+    "url": "/tg/docs/api/calendar"
   },
   {
     "slug": "api/datetime",
     "lang": "tg",
     "category": "api",
-    "title": "Модули тақвим ва замон (parsikit.datetime)",
-    "summary": "Табдили дақиқи таърихҳои мелодӣ ва ҳиҷрии шамсӣ (Jalali).",
-    "url": "https://mrthugh.github.io/parsikit-website/tg/docs/api/datetime"
+    "title": "Маълумотномаи модули сана ва вақт (parsikit.datetime)",
+    "summary": "Функсияҳои табдили тақвими ҳиҷрии шамсӣ (ҷалолӣ) ва милодӣ, муайян кардани соли кабиса ва ифодаи вақти нисбӣ:",
+    "url": "/tg/docs/api/datetime"
   },
   {
     "slug": "api/dev_and_gui",
     "lang": "tg",
     "category": "api",
-    "title": "Маълумотномаи абзорҳои ташхис ва график (`parsikit.dev`, `parsikit.gui`, `parsikit.reshaper`)",
-    "summary": "Абзорҳои махсус барои ташхиси хатогиҳои матнӣ, баробарсозии визуалии сутунҳо дар ҷадвалҳо, сабти гузоришҳо (logging) ва намоиши дурусти матн дар интерфейсҳои графикӣ (GUI).",
-    "url": "https://mrthugh.github.io/parsikit-website/tg/docs/api/dev_and_gui"
+    "title": "Маълумотномаи модулҳои ташхис ва интерфейси графикӣ (parsikit.dev, parsikit.gui)",
+    "summary": "Қолаббандии ҳушманди матн, ки таъсири аломатҳои бепаҳноро (нимафосила, эъроб) ба назар гирифта, баробарсозии сутунҳоро аз рӯи паҳнои воқеии экран ҳисоб мекунад. Аз нишонаҳои :fa ва :p барои табдили худкори рақамҳо пуштиб",
+    "url": "/tg/docs/api/dev_and_gui"
+  },
+  {
+    "slug": "api/extraction",
+    "lang": "tg",
+    "category": "api",
+    "title": "parsikit.extraction — Истихроҷгари универсалии додаҳои Эрон",
+    "summary": "Модули parsikit.extraction матнҳои омехтаи форсӣ, арабӣ ва англисиро барои дарёфт ва истихроҷи шиносаҳои эронӣ таҳлил намуда, мустақиман аз функсияҳои parsikit.validators ва ниқоббандии parsikit.text истифода мебарад.",
+    "url": "/tg/docs/api/extraction"
   },
   {
     "slug": "api/index",
     "lang": "tg",
     "category": "api",
-    "title": "Мундариҷаи расмии API (ParsiKit)",
-    "summary": "Ин саҳифа тамоми модулҳо, тавобеъ ва классҳои китобхонаи ParsiKit-ро дар бар мегирад.",
-    "url": "https://mrthugh.github.io/parsikit-website/tg/docs/api/index"
+    "title": "Маълумотномаи мукаммали API (ParsiKit)",
+    "summary": "Феҳристи ҳамаи модулҳо ва функсияҳои расмии дастрас дар ParsiKit v3.3.4:",
+    "url": "/tg/docs/api/index"
   },
   {
     "slug": "api/models",
     "lang": "tg",
     "category": "api",
-    "title": "Моделҳои объектгаро (parsikit.models)",
-    "summary": "Классҳои моделӣ барои нигоҳдорӣ ва санҷиши худкори додаҳо.",
-    "url": "https://mrthugh.github.io/parsikit-website/tg/docs/api/models"
+    "title": "Маълумотномаи моделҳои объекти нигаронидашуда (parsikit.models)",
+    "summary": "Моделҳои сохторёфтаи маълумотӣ (Value Objects), ки ҳангоми сохта шудан маълумотро санҷида, хусусиятҳои иловагиро дастрас мегардонанд:",
+    "url": "/tg/docs/api/models"
   },
   {
     "slug": "api/number_and_currency",
     "lang": "tg",
     "category": "api",
-    "title": "Модули ҳисобҳои молӣ ва калимаҳо (parsikit.currency)",
-    "summary": "Табдили ададҳо ба калимаҳои хоно ва ҳисобҳои воҳидҳои пулӣ.",
-    "url": "https://mrthugh.github.io/parsikit-website/tg/docs/api/number_and_currency"
+    "title": "Маълумотномаи рақамҳо ва амалиёти молиявӣ (parsikit.number, parsikit.currency)",
+    "summary": "Табдили рақамҳои англисӣ (0-9) ба рақамҳои шарқӣ (۰-۹).",
+    "url": "/tg/docs/api/number_and_currency"
   },
   {
     "slug": "api/reshaper",
     "lang": "tg",
     "category": "api",
-    "title": "Модули бозсозии графикӣ (`parsikit.reshaper`)",
-    "summary": "Абзори сабук ва бидуни вобастагӣ барои пайваст кардани ҳарфҳо (Cursive Shaping) ва баргардонидани самти матн (BiDi) барои муҳаррикҳои графикӣ, аксҳо ва бозиҳо.",
-    "url": "https://mrthugh.github.io/parsikit-website/tg/docs/api/reshaper"
+    "title": "Маълумотномаи модули бозсозии хат (parsikit.reshaper)",
+    "summary": "Модули сабук ва бидуни вобастагӣ барои пайваст кардани ҳарфҳо ва идораи матни дусамта (BiDi) дар муҳаррикҳои графикӣ ва бозиҳо.",
+    "url": "/tg/docs/api/reshaper"
   },
   {
     "slug": "api/text",
     "lang": "tg",
     "category": "api",
-    "title": "Модули коркарди матн (parsikit.text)",
-    "summary": "Тавобеи ин модул барои яксонсозии матн ва ислоҳи нимафосилаҳо мусоидат мекунанд.",
-    "url": "https://mrthugh.github.io/parsikit-website/tg/docs/api/text"
+    "title": "Маълумотномаи модули коркарди матн (parsikit.text)",
+    "summary": "Маҷмӯаи абзорҳои стандартсозии матн, танзими нимафосилаҳо, поксозӣ, сохтани слаг ва ниқоббандии додаҳои ҳассос.",
+    "url": "/tg/docs/api/text"
   },
   {
     "slug": "api/validators",
     "lang": "tg",
     "category": "api",
-    "title": "Модули санҷиши эътибор (parsikit.validators)",
-    "summary": "Алгоритмҳои расмии тафтиши чексам ва шинохти додаҳои ҳувиятӣ.",
-    "url": "https://mrthugh.github.io/parsikit-website/tg/docs/api/validators"
+    "title": "Маълумотномаи модули эътиборсанҷӣ (parsikit.validators)",
+    "summary": "Маҷмӯаи функсияҳои санҷиши дурустии додаҳои расмӣ ва молиявӣ:",
+    "url": "/tg/docs/api/validators"
   },
   {
     "slug": "faq",
     "lang": "tg",
     "category": "getting-started",
     "title": "Саволҳои маъмул (FAQ)",
-    "summary": "Дар ин саҳифа посух ба саволҳои асосӣ пешниҳод мегардад.",
-    "url": "https://mrthugh.github.io/parsikit-website/tg/docs/faq"
+    "summary": "ParsiKit аз Python версияи 3.10 ва болотар (аз ҷумла 3.10, 3.11, 3.12 ва 3.13) комилан пуштибонӣ менамояд.",
+    "url": "/tg/docs/faq"
   },
   {
     "slug": "guides/forms_and_security",
     "lang": "tg",
     "category": "guides",
-    "title": "Роҳнамои амнияти додаҳо ва санҷиши шаклҳо",
-    "summary": "Усулҳои амнияти маълумот ва ниқоббандии додаҳои ҳассос.",
-    "url": "https://mrthugh.github.io/parsikit-website/tg/docs/guides/forms_and_security"
+    "title": "Роҳнамо: Санҷиши формаҳо ва амнияти додаҳои ҳассос",
+    "summary": "Мудирияти маълумоти мушаххаси шахсӣ (PII) ба монанди рамзҳои шиносоӣ, рақамҳои корти бонкӣ ва рақамҳои телефон риояи меъёрҳои қатъии амниятиро талаб мекунад, то аз фош шудани онҳо дар сабти рӯйдодҳо (логҳо) ва панелҳои и",
+    "url": "/tg/docs/guides/forms_and_security"
   },
   {
     "slug": "guides/gui_integration",
     "lang": "tg",
     "category": "guides",
-    "title": "Роҳнамои пайвастшавӣ ба интерфейсҳои графикӣ (GUI)",
-    "summary": "ParsiKit модули махсуси parsikit.gui-ро барои идора ва танзими ҳамзамони матн дар вақти навиштан дар барномаҳои мизи корӣ (ба мисли Tkinter, CustomTkinter, PyQt ва PySide) пешниҳод менамояд.",
-    "url": "https://mrthugh.github.io/parsikit-website/tg/docs/guides/gui_integration"
+    "title": "Роҳнамо: Интегратсия бо интерфейсҳои графикӣ (GUI) ва расмкашӣ",
+    "summary": "Расмкашии матнҳои рости шарқӣ дар барномаҳои мизи корӣ (Tkinter, PyQt, PySide) ё китобхонаҳои коркарди тасвир (Pillow, OpenCV) омодасозии махсуси пайвасти ҳарфҳоро тақозо мекунад.",
+    "url": "/tg/docs/guides/gui_integration"
   },
   {
     "slug": "guides/web_backends",
     "lang": "tg",
     "category": "guides",
-    "title": "Роҳнамои истифода дар веб-хидматҳо (FastAPI ва Django)",
-    "summary": "ParsiKit ба шарофати мутобиқати хуб бо Pydantic v2 яке аз беҳтарин интихобҳо барои санҷиш ва тозакунии додаҳо дар API-ҳои Python мебошад.",
-    "url": "https://mrthugh.github.io/parsikit-website/tg/docs/guides/web_backends"
+    "title": "Роҳнамо: Бек-эндҳои веб (FastAPI ва Django)",
+    "summary": "Роҳнамои пайвастшавӣ ва истифодаи ParsiKit дар фреймворкҳои муосири веби Python:",
+    "url": "/tg/docs/guides/web_backends"
   },
   {
     "slug": "index",
     "lang": "tg",
     "category": "getting-started",
-    "title": "Роҳнамои расмии китобхонаи ParsiKit",
-    "summary": "Ба маркази ҳуҷҷатгузорӣ ва роҳнамоҳои китобхонаи ParsiKit хуш омадед.",
-    "url": "https://mrthugh.github.io/parsikit-website/tg/docs/index"
+    "title": "Ҳуҷҷатгузории расмии ParsiKit (версияи 3.3.4)",
+    "summary": "Салом таҳиягари гиромӣ! Ба ҳуҷҷатгузории расмии китобхонаи ParsiKit хуш омадед.",
+    "url": "/tg/docs/index"
   },
   {
     "slug": "installation",
     "lang": "tg",
     "category": "getting-started",
-    "title": "Роҳнамои насб ва бакорандозии ParsiKit",
-    "summary": "Китобхонаи ParsiKit комилан бо забони холиси Python (Pure Python) навишта шудааст ва ҳеҷ гуна вобастагӣ ба китобхонаҳои берунаи C надорад. Аз ин рӯ, он дар ҳама гуна системаи омил (Linux, macOS, Windo",
-    "url": "https://mrthugh.github.io/parsikit-website/tg/docs/installation"
+    "title": "Роҳнамои насб ва танзими ParsiKit",
+    "summary": "Китобхонаи ParsiKit ба забони барномасозии Python версияи 3.10 ё болотар ниёз дорад ва бидуни вобастагиҳои беруна (Zero External Dependencies) кор мекунад.",
+    "url": "/tg/docs/installation"
   },
   {
     "slug": "quickstart",
     "lang": "tg",
     "category": "getting-started",
-    "title": "Оғози зуд бо ParsiKit (Quickstart)",
-    "summary": "Дар ин бахш бо мисолҳои сода ва муҳимтарини коркарди ParsiKit шинос мешавем.",
-    "url": "https://mrthugh.github.io/parsikit-website/tg/docs/quickstart"
+    "title": "Оғози фаврӣ бо ParsiKit (Quickstart)",
+    "summary": "Дар камтар аз 5 дақиқа бо бахшҳои асосии китобхонаи ParsiKit ошно шавед ва аввалин рамзҳоро иҷро намоед.",
+    "url": "/tg/docs/quickstart"
   },
   {
     "slug": "troubleshooting",
     "lang": "tg",
     "category": "getting-started",
-    "title": "Бартараф кардани хатогиҳо ва мушкилоти умумӣ",
-    "summary": "Роҳнамои кӯтоҳ барои ҳалли хатогиҳои маъмул ҳангоми истифодаи ParsiKit.",
-    "url": "https://mrthugh.github.io/parsikit-website/tg/docs/troubleshooting"
+    "title": "Роҳнамои рафъи мушкилот ва хатогиҳо (Troubleshooting)",
+    "summary": "Роҳҳои ҳалли мушкилоти маъмуле, ки ҳангоми истифодаи ParsiKit рух дода метавонанд:",
+    "url": "/tg/docs/troubleshooting"
+  },
+  {
+    "slug": "tutorials/calendar",
+    "lang": "tg",
+    "category": "tutorials",
+    "title": "Дарси амалӣ: Муҳаррики тақвими бисёркишварӣ ва истихроҷи додаҳо (v3.3.4)",
+    "summary": "Дар ин дастур шумо тарзи истифодаи Муҳаррики модулии тақвим (TJ, IR, AF) ва Истихроҷгари додаҳои Эрон-ро дар ParsiKit v3.3.4 меомӯзед.",
+    "url": "/tg/docs/tutorials/calendar"
   },
   {
     "slug": "tutorials/datetime",
     "lang": "tg",
     "category": "tutorials",
-    "title": "Омӯзиши тақвими нуҷумии ҳиҷрии шамсӣ",
-    "summary": "Тарзи табдили таърих ва муҳосибаи соли кабиса бо ParsiKit.",
-    "url": "https://mrthugh.github.io/parsikit-website/tg/docs/tutorials/datetime"
+    "title": "Омӯзиш: Тақвими шамсӣ ва вақти нисбӣ",
+    "summary": "Тақвими ҳиҷрии шамсӣ (ҷалолӣ) тақвими офтобӣ мебошад. ParsiKit алгоритмҳои дақиқи астрономиро бидуни вобастагиҳои иловагӣ таъмин менамояд.",
+    "url": "/tg/docs/tutorials/datetime"
   },
   {
     "slug": "tutorials/models",
     "lang": "tg",
     "category": "tutorials",
-    "title": "Омӯзиши моделҳои объектгаро дар ParsiKit (Domain Models)",
-    "summary": "Дар баробари функсияҳои мустақил, ParsiKit маҷмӯаи синфҳои объектгароро дар модули parsikit.models пешниҳод кардааст, то барномасозон тавонанд бо додаҳо ба осонӣ кор кунанд.",
-    "url": "https://mrthugh.github.io/parsikit-website/tg/docs/tutorials/models"
+    "title": "Омӯзиш: Моделҳои объекти нигаронидашуда (Domain Models)",
+    "summary": "Китобхонаи ParsiKit моделҳои сохторёфтаи арзишманд (Value Objects) пешниҳод мекунад, ки сатрҳои хомро ба объектҳои санҷидашуда табдил медиҳанд.",
+    "url": "/tg/docs/tutorials/models"
   },
   {
     "slug": "tutorials/numbers_and_currency",
     "lang": "tg",
     "category": "tutorials",
-    "title": "Омӯзиши табдили ададҳо ба калимаҳо",
-    "summary": "Табдили рақамҳо ба калимаҳои хоно ва муҳосибаи воҳидҳои пулӣ.",
-    "url": "https://mrthugh.github.io/parsikit-website/tg/docs/tutorials/numbers_and_currency"
+    "title": "Омӯзиш: Рақамҳо ва ҳисобҳои молиявӣ дар Python",
+    "summary": "Ин дастур табдили рақамҳо, адад ба калимаҳо, қолаббандии маблағҳо ва ҳисоби фоизҳои қарзро намоиш медиҳад.",
+    "url": "/tg/docs/tutorials/numbers_and_currency"
   },
   {
     "slug": "tutorials/text_processing",
     "lang": "tg",
     "category": "tutorials",
-    "title": "Омӯзиши поксозии матн ва нимафосилаҳо",
-    "summary": "Роҳнамои амалии стандартисозии матнҳо бо ParsiKit.",
-    "url": "https://mrthugh.github.io/parsikit-website/tg/docs/tutorials/text_processing"
+    "title": "Омӯзиш: Коркарди матн ва танзими нимафосилаҳо",
+    "summary": "Идораи дурусти матн дар нармафзорҳо ҳалли ихтилофи сафҳакалидҳо, нимафосилаҳо, эъроб ва рақамҳои омехтаро талаб мекунад.",
+    "url": "/tg/docs/tutorials/text_processing"
   },
   {
     "slug": "tutorials/validation",
     "lang": "tg",
     "category": "tutorials",
-    "title": "Омӯзиши санҷиши эътибори рақамҳо ва кортҳо",
-    "summary": "Тарзи санҷиши рақамҳои миллӣ ва кортҳои бонкӣ.",
-    "url": "https://mrthugh.github.io/parsikit-website/tg/docs/tutorials/validation"
+    "title": "Омӯзиш: Санҷиши эътибори рамзҳо ва ҳуҷҷатҳои расмӣ",
+    "summary": "Муҳаррикҳои санҷиши эътибори ParsiKit барои муайян кардани дурустии сохтори ҳуҷҷатҳо:",
+    "url": "/tg/docs/tutorials/validation"
+  },
+  {
+    "slug": "development/AUDIT_GUI_MASKING_3.3.4",
+    "lang": "en",
+    "category": "development",
+    "title": "Engineering Audit Report: GUI & Masking Systems (ParsiKit 3.3.4)",
+    "summary": "Target Release: 3.3.4 (from 3.3.3)",
+    "url": "/en/docs/development/AUDIT_GUI_MASKING_3.3.4"
+  },
+  {
+    "slug": "development/DOCUMENTATION_AUDIT_3.3.4",
+    "lang": "en",
+    "category": "development",
+    "title": "Documentation Synchronization Audit: ParsiKit 3.3.4 (Complete Inventory)",
+    "summary": "Scope: Complete repository-wide documentation audit and synchronization across all 5 READMEs (README.md, README.fa.md, README.fa-AF.md, README.tg.md, docs/README.md), CHANGELOG.md, scripts/validatedocs.py, examples/.py, ",
+    "url": "/en/docs/development/DOCUMENTATION_AUDIT_3.3.4"
+  },
+  {
+    "slug": "development/FINAL_REMEDIATION_REPORT_3.3.4",
+    "lang": "en",
+    "category": "development",
+    "title": "Final Remediation Report: ParsiKit 3.3.4 — GUI Integration, Masking Hardening & Complete Documentation Synchronization",
+    "summary": "Repository: MRThugh/ParsiKit",
+    "url": "/en/docs/development/FINAL_REMEDIATION_REPORT_3.3.4"
+  },
+  {
+    "slug": "development/GUI_MASKING_HARDENING_3.3.4",
+    "lang": "en",
+    "category": "development",
+    "title": "Engineering Hardening & Verification Report: ParsiKit 3.3.4 — GUI, Masking & 4-Language Docs",
+    "summary": "Scope: Completion, security hardening, real-widget harness expansion, benchmark improvement, and full four-language documentation synchronization (en, fa, fa-AF, tg) for ParsiKit 3.3.4 work on baseline 3.3.3.",
+    "url": "/en/docs/development/GUI_MASKING_HARDENING_3.3.4"
+  },
+  {
+    "slug": "development/GUI_MASKING_UPGRADE_3.3.4",
+    "lang": "en",
+    "category": "development",
+    "title": "Engineering Upgrade Report: ParsiKit 3.3.4 — GUI & Masking Systems",
+    "summary": "Scope: Deep engineering audit, upgrade, and hardening of parsikit/gui.py, text masking (parsikit/text.py), domain model exception/masking integration (parsikit/models.py), extraction masking helpers (parsikit/extraction/",
+    "url": "/en/docs/development/GUI_MASKING_UPGRADE_3.3.4"
+  },
+  {
+    "slug": "development/RELEASE_AUDIT_3.3.2",
+    "lang": "en",
+    "category": "development",
+    "title": "ParsiKit v3.3.2 — Final Release Readiness Audit Report",
+    "summary": "Package Name: parsikit",
+    "url": "/en/docs/development/RELEASE_AUDIT_3.3.2"
+  },
+  {
+    "slug": "development/RELEASE_AUDIT_3.3.4",
+    "lang": "en",
+    "category": "development",
+    "title": "ParsiKit v3.3.4 — Final Release Readiness Audit Report",
+    "summary": "Package Name: parsikit",
+    "url": "/en/docs/development/RELEASE_AUDIT_3.3.4"
   },
   {
     "slug": "development/architecture",
@@ -709,7 +861,7 @@
     "category": "development",
     "title": "ParsiKit Architecture & Technical Design",
     "summary": "Project Owner: Ali Kamrani (MRThugh)",
-    "url": "https://mrthugh.github.io/parsikit-website/en/docs/development/architecture"
+    "url": "/en/docs/development/architecture"
   },
   {
     "slug": "development/audit-3.3.1",
@@ -717,7 +869,7 @@
     "category": "development",
     "title": "ParsiKit v3.3.1 — Phase Zero Baseline Audit Report",
     "summary": "Author & Project Owner: Ali Kamrani (MRThugh)",
-    "url": "https://mrthugh.github.io/parsikit-website/en/docs/development/audit-3.3.1"
+    "url": "/en/docs/development/audit-3.3.1"
   },
   {
     "slug": "development/contributing",
@@ -725,7 +877,7 @@
     "category": "development",
     "title": "Contributing to ParsiKit",
     "summary": "Project Owner: Ali Kamrani (MRThugh)",
-    "url": "https://mrthugh.github.io/parsikit-website/en/docs/development/contributing"
+    "url": "/en/docs/development/contributing"
   },
   {
     "slug": "development/final-release-audit-3.3.1",
@@ -733,7 +885,7 @@
     "category": "development",
     "title": "ParsiKit v3.3.1 — Final Release Audit, Packaging & Quality Report",
     "summary": "Package Name: parsikit",
-    "url": "https://mrthugh.github.io/parsikit-website/en/docs/development/final-release-audit-3.3.1"
+    "url": "/en/docs/development/final-release-audit-3.3.1"
   },
   {
     "slug": "development/release-process",
@@ -741,14 +893,14 @@
     "category": "development",
     "title": "ParsiKit Release Process",
     "summary": "Author & Maintainer: Ali Kamrani (MRThugh)",
-    "url": "https://mrthugh.github.io/parsikit-website/en/docs/development/release-process"
+    "url": "/en/docs/development/release-process"
   },
   {
     "slug": "development/testing",
     "lang": "en",
     "category": "development",
     "title": "ParsiKit Testing Guide",
-    "summary": "Target Version: 3.3.1",
-    "url": "https://mrthugh.github.io/parsikit-website/en/docs/development/testing"
+    "summary": "Target Version: 3.3.4",
+    "url": "/en/docs/development/testing"
   }
 ]

@@ -68,12 +68,22 @@ Optimizes spacing around Persian and Latin punctuation marks with strict content
   - **Code & Filenames**: Preserves technical file extensions (e.g. `test.py`, `script.min.js`).
   - **Ellipses**: Preserves consecutive dots (`...`).
 
+### `smart_persian_spacing(text: str, preserve_urls: bool = True, preserve_quotes: bool = True) -> str`
+Applies contextual half-space (ZWNJ) normalization and spacing corrections around Persian prefixes (`می‌`, `نمی‌`, `بی‌`), suffixes (`‌ها`, `‌های`, `‌ترین`, `‌تر`, `‌ای`), punctuation marks, and quotation marks, with strict protection for URLs, email addresses, and quoted spans.
+
 ---
 
 ## Keyboard Layout & Collation
 
-### `correct_keyboard_layout(text: str) -> str`
-Translates Persian text accidentally typed while the system keyboard was set to English QWERTY into proper Persian characters (e.g. `"sghl"` → `"سلام"`).
+### `correct_keyboard_layout(text: str, to: Literal["persian", "english", "auto"] = "persian", preserve_mixed: bool = False) -> str`
+Translates text mistyped under the wrong keyboard layout between Persian and English QWERTY:
+- `to="persian"`: Converts English QWERTY keystrokes to Persian (e.g. `"sghl"` → `"سلام"`). Preserves already-correct Persian text.
+- `to="english"`: Converts Persian keystrokes to English QWERTY (e.g. `"اثممخ"` → `"hello"`).
+- `to="auto"`: Detects script dominance and converts to the opposite layout.
+- `preserve_mixed`: When `True`, avoids corrupting mixed alphanumeric codes or identifiers.
+
+### `expand_snippets(text: str, snippets: dict[str, str], word_boundary: bool = True) -> str`
+Replaces shorthand abbreviations and snippets with their expanded forms (e.g. `{"ق.ظ": "قبل از ظهر", "ب.ظ": "بعد از ظهر"}`). Uses regex word boundaries when `word_boundary=True`.
 
 ### `persian_sort_key(s: str) -> tuple[int, ...]`
 Generates a precomputed sorting key tuple respecting the official Persian alphabet collation order (`آابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی`), normalizing Arabic variants (`أ`, `إ`, `ٱ`, `ؤ`, `ئ`) into base Persian letters, placing ZWNJ before space, and ordering numbers before letters.
@@ -84,6 +94,9 @@ Sorts an iterable of strings using the optimized Persian collation key.
 ---
 
 ## Extraction & Conversion
+
+### `normalize_digits(text: str, to: Literal["persian", "english", "arabic"] = "persian") -> str`
+Converts all digits across Latin, Persian, and Arabic-Indic Unicode blocks to a single uniform numeral system: `"persian"` (`۰-۹`), `"english"` (`0-9`), or `"arabic"` (`٠-٩`).
 
 ### `words_to_number(text: str) -> int`
 High-performance parser converting Persian textual number expressions (e.g. `"سی و دو هزار و پانصد"`) into exact integers (`32500`). Supports negative numbers (`"منفی پنجاه"` → `-50`), compound scale multipliers (e.g. `"هزار میلیارد"` → `1000000000000`), and large magnitudes up to septillions.
@@ -107,15 +120,19 @@ Extracts and validates all 10-digit Iranian National Codes satisfying the offici
 
 ## Sensitive Data Masking
 
+All masking functions validate `mask_char` (must be a single non-whitespace, non-control, non-digit character; otherwise `ValueError` is raised), treat whitespace-only inputs as `""`, reject Unicode control/format characters (such as `\n`, `\r`, `\x00`, `\u200c`) before trimming, and apply conservative full masking when short or malformed inputs risk exposing sensitive characters.
+
+> **Security Scope:** Masking is designed for display and log redaction—not cryptographic encryption or irreversible anonymization.
+
 ### `mask_mobile(phone: str, mask_char: str = "*") -> str`
-Masks the middle digits of an Iranian mobile number (e.g. `"09123456789"` → `"0912***6789"`).
+Masks the middle digits of valid Iranian mobile numbers accepted by `is_valid_mobile` (`09...`, `+989...`, `00989...`, `989...`, or bare `9XXXXXXXXX`, normalizing to `"0912***6789"`). Short, overlong, control-character, or invalid numbers—including 10-digit `"0912345678"`—are conservatively full-masked (`"0912"` → `"****"`, `"0912345678"` → `"**********"`).
 
 ### `mask_card(card: str, mask_char: str = "*") -> str`
-Masks the middle digits of a 16-digit debit/credit card number (e.g. `"6037991122334455"` → `"6037-99**-****-4455"`).
+Masks the middle digits of a 16-digit debit/credit card number (e.g. `"6037991122334455"` → `"6037-99**-****-4455"`). Verifies 16-digit numeric structure (not Luhn checksum validation); inputs with other lengths, control characters, or non-separator characters are fully masked (`"6037"` → `"****"`).
 
 ### `mask_national_code(code: str, mask_char: str = "*") -> str`
-Masks the middle digits of a 10-digit National Code (e.g. `"7730123452"` → `"773-****45-2"`).
+Masks the middle digits of an 8–10 digit Iranian National Code, zero-padding to 10 digits (e.g. `"7730123452"` → `"773-****45-2"`, `"10123458"` → `"001-****45-8"`). Verifies 8–10 digit numeric structure (not modulo-11 checksum validation); shorter, overlong, or control-character inputs are fully masked (`"123456"` → `"******"`).
 
 ### `mask_email(email: str, mask_char: str = "*") -> str`
-Masks username characters in an email address (e.g. `"kamrani.exe@gmail.com"` → `"ka********e@gmail.com"`).
+Masks username characters in a structurally valid single-`@` email address while preserving valid multi-label/subdomains and Unicode IDN domains (e.g. `"kamrani.exe@gmail.com"` → `"ka********e@gmail.com"`, `"a@example.com"` → `"a*@example.com"`, `"علی@مثال.ایران"` → `"عل***ی@مثال.ایران"`). Performs structural local (`<= 64` chars) and domain-label (`<= 253` chars, labels `1..63` chars, alphabetic TLD `>= 2` chars, IDNA-valid) checks—not full RFC 5322 validation. Malformed `@` strings (such as `"user@"`, `"@domain"`, `"a@b@c.com"`, `"alice@bad..com"`, `"alice@bad!domain.com"`, `"alice@-bad.com"`, `"alice@bad-.com"`, `"alice@localhost"`, `"alice@1.2.3.4"`, internal whitespace, or control chars like `\n`/`\x00`) are masked as `"***@***"`. Plain `@`-less non-email strings without control chars are returned space-trimmed (`"not-an-email"`), while `@`-less strings with control chars are full-masked.
 

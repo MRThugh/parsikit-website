@@ -62,9 +62,32 @@ app.exec_()
 
 ---
 
+## ۳. قابلیت‌های پیشرفته تایپ هوشمند و حفظ نشانگر (Cursor Tracking)
+
+با استفاده از الگوریتم حفظ مکان‌نما، تبدیل شاخص‌های UTF-16 در Qt و نگهداری رویدادهای موجود با `add="+"` در Tkinter، نشانگر در زمان تایپ، حذف و جایگزینی در میانه متن پرش نمی‌کند.
+
+```python
+# فعال‌سازی میانبرهای متنی، اصلاح هوشمند نیم‌فاصله و ارقام فارسی
+parsikit.bind_persian_input(
+    entry,
+    input_type="text",
+    digit_style="persian",
+    smart_spacing=True,
+    snippets={"ق.ظ": "قبل از ظهر", "ب.ظ": "بعد از ظهر"},
+    enable_shortcuts=True
+)
+
+# آزادسازی و قطع اتصال ایمن تنها هندلرهای پارسی‌کیت
+parsikit.unbind_persian_input(entry)
+```
+
+---
+
 ## انواع فیلدهای پشتیبانی شده در `bind_persian_input`:
-- `"text"`: زیباسازی و استانداردسازی فاصله‌های متن فارسی
-- `"national_code"`: قالب ۳-۶-۱ کد ملی
-- `"card_number"`: قالب ۴ تکه‌ای شماره کارت بانکی
+- `"text"`: زیباسازی و استانداردسازی حروف و فاصله‌های متن فارسی (برای `tk.Entry`، `tk.Text`، `ctk.CTkEntry`، `ctk.CTkTextbox`، `QLineEdit`، `QTextEdit` و `QPlainTextEdit`)
+- `"national_code"`: قالب ۳-۶-۱ کد ملی (`XXX-XXXXXX-X`)
+- `"card_number"`: قالب ۴ تکه‌ای شماره کارت بانکی (`XXXX-XXXX-XXXX-XXXX`)
 - `"postal_code"`: قالب ۵-۵ کد پستی (`XXXXX-XXXXX`)
 - `"sheba"`: قالب استاندارد شماره شبا با پیشوند `IR` و فواصل ۴ تایی
+
+> **وابستگی‌های اختیاری و محیط بدون نمایشگر:** پارسی‌کیت فریم‌ورک‌های گرافیکی را همراه خود نصب نمی‌کند؛ بسته مورد نیاز (`tkinter`، `customtkinter`، `PySide6`، `PyQt6`) را جداگانه نصب کنید و برای اجرای تست‌های Qt در سرورهای بدون نمایشگر مقدار `QT_QPA_PLATFORM=offscreen` را تنظیم نمایید.

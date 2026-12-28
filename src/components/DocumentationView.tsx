@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { motion } from 'motion/react';
 import {
   BookOpen,
   ChevronRight,
   ChevronLeft,
+  ChevronDown,
   Menu,
   X,
-  Languages,
   Code2,
   Compass,
   FileText,
@@ -13,22 +14,36 @@ import {
   Share2,
   Check,
   AlertTriangle,
-  HelpCircle,
+  Search,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { ALL_DOCS } from '../data/docsManifest';
 import { getTranslations } from '../i18n/translations';
 import { renderMarkdownToHtml } from '../lib/markdown';
-import { LOCALES } from '../i18n/config';
+import { LOCALES, SUPPORTED_LANG_PREFIXES } from '../i18n/config';
 import { getDeploymentBasePath } from '../lib/seo';
+
+function copyTextFallback(text: string) {
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.setAttribute('readonly', '');
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+  textarea.select();
+  try {
+    document.execCommand('copy');
+  } finally {
+    document.body.removeChild(textarea);
+  }
+}
 
 export function DocumentationView() {
   const {
     lang,
-    activeDocSlug,
+    setLang,
     setActiveDocSlug,
     navigateToDoc,
-    toggleLang,
     isRtl,
     activeDoc,
     docResolution,
@@ -37,55 +52,114 @@ export function DocumentationView() {
   const [readingProgress, setReadingProgress] = useState(0);
   const [activeHeadingId, setActiveHeadingId] = useState<string>('');
   const [copiedLink, setCopiedLink] = useState(false);
+  const [sidebarFilter, setSidebarFilter] = useState('');
+  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({
+    'getting-started': true,
+    tutorials: true,
+    guides: true,
+    api: true,
+    development: false,
+  });
 
   const t = getTranslations(lang);
 
   // Current doc: use activeDoc from context or resolved doc
   const currentDoc = activeDoc || docResolution?.doc || ALL_DOCS[0];
 
-  const isFallback =
-    Boolean(docResolution && docResolution.status === 'fallback' && docResolution.resolvedLang && docResolution.resolvedLang !== lang);
+  const isFallback = Boolean(
+    docResolution &&
+      docResolution.status === 'fallback' &&
+      docResolution.resolvedLang &&
+      docResolution.resolvedLang !== lang
+  );
 
-  const contentLang = (isFallback && docResolution?.resolvedLang) ? docResolution.resolvedLang : lang;
+  const contentLang =
+    isFallback && docResolution?.resolvedLang ? docResolution.resolvedLang : lang;
   const contentLoc = LOCALES[contentLang] || LOCALES.en;
 
-  // Track reading progress & heading on scroll
+  // Reset sidebar filter when switching language
+  useEffect(() => {
+    setSidebarFilter('');
+  }, [lang]);
+
+  // Always expand the category group containing the active document
+  useEffect(() => {
+    setExpandedGroups((prev) =>
+      prev[currentDoc.category] ? prev : { ...prev, [currentDoc.category]: true }
+    );
+  }, [currentDoc.category]);
+
+  // Track reading progress & active heading on scroll
   useEffect(() => {
     const handleScroll = () => {
       const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
       if (totalHeight > 0) {
         const progress = Math.min(100, Math.max(0, (window.scrollY / totalHeight) * 100));
         setReadingProgress(progress);
+      } else {
+        setReadingProgress(0);
       }
 
-      // Check headings
-      const headingElements = document.querySelectorAll('h1[id], h2[id], h3[id]');
+      const headingElements = document.querySelectorAll(
+        '.markdown-body h1[id], .markdown-body h2[id], .markdown-body h3[id]'
+      );
       let currentId = '';
       for (const el of headingElements) {
         const top = el.getBoundingClientRect().top;
-        if (top <= 120) {
+        if (top <= 128) {
           currentId = el.id;
         }
       }
       if (currentId) setActiveHeadingId(currentId);
     };
 
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [currentDoc.slug, lang]);
 
   const getCategoryTitle = (catId: string) => {
     switch (catId) {
       case 'getting-started':
-        return lang === 'fa' ? 'شروع کار و مبانی' : lang === 'prs-af' ? 'آغاز کار و رهنمودها' : lang === 'tg' ? 'Оғози кор ва роҳнамоҳо' : 'Getting Started';
+        return lang === 'fa'
+          ? 'شروع کار و مبانی'
+          : lang === 'prs-af'
+          ? 'آغاز کار و رهنمودها'
+          : lang === 'tg'
+          ? 'Оғози кор ва роҳнамоҳо'
+          : 'Getting Started';
       case 'tutorials':
-        return lang === 'fa' ? 'آموزش‌های گام‌به‌گام' : lang === 'prs-af' ? 'آموزش‌های عملی' : lang === 'tg' ? 'Омӯзишҳои амалӣ' : 'Step-by-Step Tutorials';
+        return lang === 'fa'
+          ? 'آموزش‌های گام‌به‌گام'
+          : lang === 'prs-af'
+          ? 'آموزش‌های عملی'
+          : lang === 'tg'
+          ? 'Омӯзишҳои амалӣ'
+          : 'Tutorials';
       case 'guides':
-        return lang === 'fa' ? 'راهنماهای کاربردی' : lang === 'prs-af' ? 'رهنمودهای تخنیکی' : lang === 'tg' ? 'Роҳнамоҳои фаннӣ' : 'Practical Guides';
+        return lang === 'fa'
+          ? 'راهنماهای کاربردی'
+          : lang === 'prs-af'
+          ? 'رهنمودهای تخنیکی'
+          : lang === 'tg'
+          ? 'Роҳнамоҳои фаннӣ'
+          : 'Guides';
       case 'api':
-        return lang === 'fa' ? 'مرجع کامل توابع (API)' : lang === 'prs-af' ? 'مرجع توابع و ماژول‌ها (API)' : lang === 'tg' ? 'Феҳристи тавобеъ (API)' : 'API Reference';
+        return lang === 'fa'
+          ? 'مرجع کامل API'
+          : lang === 'prs-af'
+          ? 'مرجع توابع (API)'
+          : lang === 'tg'
+          ? 'Феҳристи тавобеъ (API)'
+          : 'API Reference';
       case 'development':
-        return lang === 'fa' ? 'معماری و توسعه' : lang === 'prs-af' ? 'معماری و انجنیری' : lang === 'tg' ? 'Меъморӣ ва таҳия' : 'Architecture & Engineering';
+        return lang === 'fa'
+          ? 'معماری و توسعه'
+          : lang === 'prs-af'
+          ? 'معماری و انجنیری'
+          : lang === 'tg'
+          ? 'Меъморӣ ва таҳия'
+          : 'Engineering';
       default:
         return catId;
     }
@@ -100,19 +174,68 @@ export function DocumentationView() {
   ];
 
   // Group docs by category for current language
-  const docsForLang = ALL_DOCS.filter(
-    (d) => d.lang === lang || (d.category === 'development' && d.lang === 'en')
+  const docsForLang = useMemo(
+    () =>
+      ALL_DOCS.filter(
+        (d) => d.lang === lang || (d.category === 'development' && d.lang === 'en')
+      ),
+    [lang]
   );
 
+  const filteredDocsForSidebar = useMemo(() => {
+    const q = sidebarFilter.trim().toLowerCase();
+    if (!q) return docsForLang;
+    return docsForLang.filter(
+      (d) =>
+        d.title.toLowerCase().includes(q) ||
+        d.slug.toLowerCase().includes(q) ||
+        d.summary.toLowerCase().includes(q)
+    );
+  }, [docsForLang, sidebarFilter]);
+
   // Calculate Previous and Next documents
-  const allDocsInOrder = docsForLang;
-  const currentIndex = allDocsInOrder.findIndex((d) => d.slug === currentDoc.slug);
-  const prevDoc = currentIndex > 0 ? allDocsInOrder[currentIndex - 1] : null;
-  const nextDoc = currentIndex < allDocsInOrder.length - 1 ? allDocsInOrder[currentIndex + 1] : null;
+  const currentIndex = docsForLang.findIndex((d) => d.slug === currentDoc.slug);
+  const prevDoc = currentIndex > 0 ? docsForLang[currentIndex - 1] : null;
+  const nextDoc =
+    currentIndex >= 0 && currentIndex < docsForLang.length - 1
+      ? docsForLang[currentIndex + 1]
+      : null;
+
+  // Keyboard shortcuts: '[' previous doc, ']' next doc
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (e.key === '[' && prevDoc) {
+        e.preventDefault();
+        setActiveDocSlug(prevDoc.slug);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (e.key === ']' && nextDoc) {
+        e.preventDefault();
+        setActiveDocSlug(nextDoc.slug);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [prevDoc, nextDoc, setActiveDocSlug]);
 
   const handleShare = () => {
     const url = window.location.href;
-    navigator.clipboard.writeText(url);
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(url).catch(() => copyTextFallback(url));
+    } else {
+      copyTextFallback(url);
+    }
     setCopiedLink(true);
     setTimeout(() => setCopiedLink(false), 2000);
   };
@@ -120,29 +243,60 @@ export function DocumentationView() {
   const scrollToHeading = (id: string) => {
     const el = document.getElementById(id);
     if (el) {
-      const topOffset = el.getBoundingClientRect().top + window.pageYOffset - 90;
+      const topOffset = el.getBoundingClientRect().top + window.scrollY - 92;
       window.scrollTo({ top: topOffset, behavior: 'smooth' });
+      setActiveHeadingId(id);
     }
   };
 
-  // Render markdown with complete GFM syntax, tables, and link transformations
   const renderedHtml = useMemo(
     () => renderMarkdownToHtml(currentDoc.content, currentDoc.slug, lang),
     [currentDoc.content, currentDoc.slug, lang]
   );
 
+  const copiedButtonLabel =
+    lang === 'fa' || lang === 'prs-af' ? 'کپی شد' : lang === 'tg' ? 'Нусха шуд' : 'Copied';
+
   const handleArticleClick = (e: React.MouseEvent<HTMLElement>) => {
-    const target = (e.target as HTMLElement).closest('a');
+    const rawTarget = e.target as HTMLElement;
+
+    // 1. Delegated copy button handler for rendered Markdown code blocks
+    const copyBtn = rawTarget.closest<HTMLButtonElement>('button[data-pk-copy="true"]');
+    if (copyBtn) {
+      e.preventDefault();
+      const wrap = copyBtn.closest('.pk-code-wrap');
+      const codeEl = wrap?.querySelector('pre code');
+      const codeText = codeEl?.textContent || '';
+      if (!codeText) return;
+
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(codeText).catch(() => copyTextFallback(codeText));
+      } else {
+        copyTextFallback(codeText);
+      }
+
+      if (!copyBtn.dataset.originalLabel) {
+        copyBtn.dataset.originalLabel = copyBtn.textContent || 'Copy';
+      }
+      copyBtn.setAttribute('data-copied', 'true');
+      copyBtn.textContent = copiedButtonLabel;
+      window.setTimeout(() => {
+        copyBtn.removeAttribute('data-copied');
+        copyBtn.textContent = copyBtn.dataset.originalLabel || 'Copy';
+      }, 1800);
+      return;
+    }
+
+    // 2. Delegated link navigation inside rendered Markdown
+    const target = rawTarget.closest('a');
     if (!target) return;
     const href = target.getAttribute('href');
     if (!href) return;
 
-    // External links use standard browser navigation
     if (href.startsWith('http://') || href.startsWith('https://') || href.startsWith('mailto:')) {
       return;
     }
 
-    // In-page hash anchor link
     if (href.startsWith('#')) {
       e.preventDefault();
       const headingId = href.slice(1);
@@ -150,7 +304,6 @@ export function DocumentationView() {
       return;
     }
 
-    // Internal document link with optional hash anchor and query
     e.preventDefault();
     const hashIdx = href.indexOf('#');
     const pathAndQuery = hashIdx !== -1 ? href.slice(0, hashIdx) : href;
@@ -174,30 +327,44 @@ export function DocumentationView() {
 
     navigateToDoc(cleanSlug, lang, { query: queryPart, hash: hashPart });
     if (hashPart) {
-      setTimeout(() => scrollToHeading(hashPart), 50);
+      setTimeout(() => scrollToHeading(hashPart), 60);
     }
   };
+
+  const filterPlaceholder =
+    lang === 'fa'
+      ? 'فیلتر مستندات...'
+      : lang === 'prs-af'
+      ? 'فلتر رهنمودها...'
+      : lang === 'tg'
+      ? 'Филтри ҳуҷҷатҳо...'
+      : 'Filter docs...';
 
   return (
     <div className="relative min-h-screen">
       {/* Reading Progress Indicator */}
-      <div className="fixed top-16 left-0 right-0 z-30 h-0.5 bg-[#DCD5C6]/60 dark:bg-[#30443D]/60">
+      <div
+        className="fixed top-16 inset-x-0 z-30 h-0.5 bg-[var(--border)]/50 pointer-events-none"
+        aria-hidden="true"
+      >
         <div
-          className="h-full bg-[#176B65] dark:bg-[#69C5B7] transition-all duration-150"
+          className="h-full bg-gradient-to-r from-[var(--primary)] to-[var(--accent)] transition-[width] duration-150 ease-out"
           style={{ width: `${readingProgress}%` }}
         />
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
-        {/* Mobile Sidebar Toggle Button */}
-        <div className="lg:hidden mb-6 flex items-center justify-between p-3 rounded-xl bg-[#EFE9DB]/70 dark:bg-[#182A26] border border-[#DCD5C6] dark:border-[#30443D]">
-          <div className="flex items-center gap-2 text-xs font-medium text-[#202D29] dark:text-[#F0F3EC]">
-            <BookOpen className="w-4 h-4 text-[#176B65] dark:text-[#69C5B7]" />
-            <span className="truncate max-w-[200px]">{currentDoc.title}</span>
+        {/* Mobile Sidebar Toggle Bar */}
+        <div className="lg:hidden mb-6 flex items-center justify-between gap-3 p-3 rounded-xl bg-[var(--surface)] border border-[var(--border)]">
+          <div className="flex items-center gap-2 text-xs font-medium text-[var(--text-primary)] min-w-0">
+            <BookOpen className="w-4 h-4 text-[var(--primary)] shrink-0" />
+            <span className="truncate">{currentDoc.title}</span>
           </div>
           <button
+            type="button"
             onClick={() => setMobileSidebarOpen(!mobileSidebarOpen)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-[#20352F] border border-[#DCD5C6] dark:border-[#30443D] text-[#202D29] dark:text-[#F0F3EC] cursor-pointer min-h-[36px]"
+            aria-expanded={mobileSidebarOpen}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--surface-elevated)] border border-[var(--border)] text-[var(--text-primary)] cursor-pointer shrink-0 min-h-[36px]"
           >
             {mobileSidebarOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             <span>{t.docs.tableOfContents}</span>
@@ -205,110 +372,174 @@ export function DocumentationView() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Desktop Left Sidebar: Doc Tree grouped by Category */}
+          {/* Left / Start Sidebar: Doc Tree grouped by Category */}
           <aside
-            className={`lg:col-span-3 lg:sticky lg:top-24 max-h-[calc(100vh-8rem)] overflow-y-auto space-y-6 ${
+            className={`lg:col-span-3 lg:sticky lg:top-24 max-h-[calc(100vh-8rem)] overflow-y-auto pe-2 ${
               mobileSidebarOpen ? 'block' : 'hidden lg:block'
             }`}
           >
-            <nav className="space-y-6 text-sm" aria-label="Documentation Navigation">
+            {/* Quick Sidebar Filter */}
+            <div className="relative mb-5">
+              <Search className="w-3.5 h-3.5 text-[var(--text-muted)] absolute top-1/2 -translate-y-1/2 start-3 pointer-events-none" />
+              <input
+                type="search"
+                value={sidebarFilter}
+                onChange={(e) => setSidebarFilter(e.target.value)}
+                placeholder={filterPlaceholder}
+                aria-label={filterPlaceholder}
+                className="pk-input-lab w-full h-9 ps-8 pe-3 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+              />
+            </div>
+
+            <nav className="space-y-4 text-sm" aria-label={t.nav.docs}>
               {categories.map((cat) => {
                 const Icon = cat.icon;
-                const catDocs = docsForLang.filter((d) => d.category === cat.id);
+                const catDocs = filteredDocsForSidebar.filter((d) => d.category === cat.id);
                 if (catDocs.length === 0) return null;
 
-                return (
-                  <div key={cat.id} className="space-y-2">
-                    <div className="flex items-center gap-2 text-xs font-bold font-mono uppercase tracking-wider text-[#202D29] dark:text-[#F0F3EC] px-2 py-1">
-                      <Icon className="w-3.5 h-3.5 text-[#176B65] dark:text-[#69C5B7]" />
-                      <span>{cat.name}</span>
-                    </div>
+                const isFiltering = sidebarFilter.trim().length > 0;
+                const isExpanded = isFiltering || Boolean(expandedGroups[cat.id]);
 
-                    <ul className="space-y-1">
-                      {catDocs.map((doc) => {
-                        const isActive = currentDoc.slug === doc.slug;
-                        return (
-                          <li key={doc.id}>
-                            <button
-                              onClick={() => {
-                                setActiveDocSlug(doc.slug);
-                                setMobileSidebarOpen(false);
-                                window.scrollTo({ top: 0, behavior: 'smooth' });
-                              }}
-                              className={`w-full text-left rtl:text-right px-2.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer block truncate min-h-[38px] ${
-                                isActive
-                                  ? 'bg-[#176B65]/10 dark:bg-[#69C5B7]/15 text-[#176B65] dark:text-[#69C5B7] font-bold'
-                                  : 'text-[#596760] dark:text-[#B1C0B8] hover:text-[#202D29] dark:hover:text-[#F0F3EC] hover:bg-[#EFE9DB]/60 dark:hover:bg-[#182A26]'
-                              }`}
-                            >
-                              {doc.title}
-                            </button>
-                          </li>
-                        );
-                      })}
-                    </ul>
+                return (
+                  <div key={cat.id} className="space-y-1.5">
+                    <button
+                      type="button"
+                      aria-expanded={isExpanded}
+                      onClick={() =>
+                        setExpandedGroups((prev) => ({ ...prev, [cat.id]: !prev[cat.id] }))
+                      }
+                      className="w-full flex items-center justify-between gap-2 text-[11px] font-semibold font-mono uppercase tracking-wider text-[var(--text-muted)] hover:text-[var(--text-primary)] px-2 py-1.5 rounded-lg hover:bg-[var(--background-secondary)]/60 transition-colors cursor-pointer"
+                    >
+                      <span className="flex items-center gap-2 min-w-0">
+                        <Icon className="w-3.5 h-3.5 text-[var(--primary)] shrink-0" />
+                        <span className="truncate">{cat.name}</span>
+                      </span>
+                      <span className="flex items-center gap-1.5 shrink-0">
+                        <span className="text-[10px] font-mono tabular-nums opacity-70">
+                          {catDocs.length}
+                        </span>
+                        <ChevronDown
+                          className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                            isExpanded ? 'rotate-0' : '-rotate-90 rtl:rotate-90'
+                          }`}
+                        />
+                      </span>
+                    </button>
+
+                    {isExpanded && (
+                      <ul className="space-y-0.5 border-s border-[var(--border)] ms-3.5 ps-2.5">
+                        {catDocs.map((doc) => {
+                          const isActive = currentDoc.slug === doc.slug;
+                          return (
+                            <li key={doc.id}>
+                              <button
+                                type="button"
+                                aria-current={isActive ? 'page' : undefined}
+                                onClick={() => {
+                                  setActiveDocSlug(doc.slug);
+                                  setMobileSidebarOpen(false);
+                                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                                }}
+                                className={`w-full text-start px-2.5 py-2 rounded-lg text-xs transition-colors cursor-pointer block truncate min-h-[36px] ${
+                                  isActive
+                                    ? 'bg-[var(--primary-surface)] text-[var(--primary)] font-semibold'
+                                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--background-secondary)]/70 font-medium'
+                                }`}
+                              >
+                                {doc.title}
+                              </button>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
                   </div>
                 );
               })}
+
+              {filteredDocsForSidebar.length === 0 && (
+                <p className="text-xs text-[var(--text-muted)] px-2 py-4">
+                  {t.search.noResults}
+                </p>
+              )}
             </nav>
           </aside>
 
-          {/* Main Content Area */}
-          <main className="lg:col-span-6 xl:col-span-7 bg-white dark:bg-[#182A26] rounded-2xl border border-[#DCD5C6] dark:border-[#30443D] p-6 sm:p-10 shadow-sm">
+          {/* Main Documentation Article */}
+          <main className="lg:col-span-6 xl:col-span-7 bg-[var(--surface)] rounded-2xl border border-[var(--border)] p-6 sm:p-9 lg:p-10 min-w-0">
             {/* Breadcrumb Navigation */}
-            <div className="flex items-center gap-2 text-xs text-[#596760] dark:text-[#B1C0B8] mb-6 flex-wrap">
+            <nav
+              aria-label="Breadcrumb"
+              className="flex items-center gap-1.5 text-xs text-[var(--text-muted)] mb-5 flex-wrap"
+            >
               <button
+                type="button"
                 onClick={() => setActiveDocSlug('index')}
-                className="hover:text-[#176B65] dark:hover:text-[#69C5B7] transition-colors"
+                className="hover:text-[var(--primary)] transition-colors cursor-pointer"
               >
                 {t.nav.docs}
               </button>
-              <ChevronRight className="w-3 h-3 rtl:rotate-180" />
-              <span className="capitalize">{getCategoryTitle(currentDoc.category)}</span>
-              <ChevronRight className="w-3 h-3 rtl:rotate-180" />
-              <span className="text-[#202D29] dark:text-[#F0F3EC] font-semibold">
+              <ChevronRight className="w-3 h-3 rtl:rotate-180 shrink-0" />
+              <span>{getCategoryTitle(currentDoc.category)}</span>
+              <ChevronRight className="w-3 h-3 rtl:rotate-180 shrink-0" />
+              <span className="text-[var(--text-primary)] font-medium">
                 {currentDoc.title}
               </span>
-            </div>
+            </nav>
 
-            {/* Language Counterpart & Actions Bar */}
-            <div className="flex items-center justify-between pb-6 mb-8 border-b border-[var(--border)] flex-wrap gap-4">
-              <div className="flex items-center gap-2">
-                {currentDoc.counterpartSlug && (
-                  <button
-                    onClick={toggleLang}
-                    className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-[var(--text-secondary)] bg-[var(--surface-elevated)] border border-[var(--border)] hover:border-[var(--primary)] hover:text-[var(--primary)] transition-colors cursor-pointer min-h-[44px]"
-                  >
-                    <Languages className="w-3.5 h-3.5 text-[var(--primary)]" />
-                    <span>
-                      {isRtl ? 'Read in English / Тоҷикӣ' : 'مطالعه به فارسی و دری'}
-                    </span>
-                  </button>
+            {/* Inline 4-Language Switcher & Share Action */}
+            <div className="flex items-center justify-between pb-5 mb-8 border-b border-[var(--border)] flex-wrap gap-3">
+              <div
+                className="flex items-center gap-1 flex-wrap"
+                role="group"
+                aria-label={isRtl ? 'انتخاب زبان' : lang === 'tg' ? 'Интихоби забон' : 'Select language'}
+              >
+                {SUPPORTED_LANG_PREFIXES.map((code) => {
+                  const loc = LOCALES[code];
+                  const active = lang === code;
+                  return (
+                    <button
+                      key={code}
+                      type="button"
+                      onClick={() => setLang(code)}
+                      aria-pressed={active}
+                      className={`px-2.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer min-h-[34px] ${
+                        active
+                          ? 'bg-[var(--primary-surface)] text-[var(--primary)] font-semibold border border-[var(--primary)]/25'
+                          : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--background-secondary)]/70 border border-transparent'
+                      }`}
+                    >
+                      {loc.nameNative}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={handleShare}
+                className="px-2.5 py-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--background-secondary)]/70 text-xs flex items-center gap-1.5 cursor-pointer min-h-[34px] transition-colors shrink-0"
+                title={t.docs.shareLink}
+                aria-label={t.docs.shareLink}
+              >
+                {copiedLink ? (
+                  <Check className="w-3.5 h-3.5 text-[var(--success)]" />
+                ) : (
+                  <Share2 className="w-3.5 h-3.5" />
                 )}
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={handleShare}
-                  className="p-2 rounded-xl text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--primary-surface)] text-xs flex items-center gap-1.5 cursor-pointer min-h-[44px] transition-colors"
-                  title={t.docs.shareLink}
-                  aria-label={t.docs.shareLink}
-                >
-                  {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Share2 className="w-3.5 h-3.5" />}
-                  <span>{copiedLink ? t.docs.linkCopied : t.docs.shareLink}</span>
-                </button>
-              </div>
+                <span>{copiedLink ? t.docs.linkCopied : t.docs.shareLink}</span>
+              </button>
             </div>
 
-            {/* Explicit Missing-Translation / Fallback Notice Banner */}
+            {/* Explicit Missing-Translation / Fallback Notice */}
             {isFallback && (
               <div
-                className="mb-8 p-4 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-900 dark:text-amber-200 text-xs sm:text-sm flex items-start gap-3"
+                className="mb-8 p-4 rounded-xl border border-amber-500/30 bg-[var(--warning-surface)] text-[var(--text-primary)] text-xs sm:text-sm flex items-start gap-3"
                 role="status"
               >
-                <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                <AlertTriangle className="w-4 h-4 text-[var(--warning)] shrink-0 mt-0.5" />
                 <div className="space-y-1">
-                  <p className="font-bold">
+                  <p className="font-semibold">
                     {lang === 'fa'
                       ? 'ترجمه فارسی این سند موجود نیست'
                       : lang === 'prs-af'
@@ -317,9 +548,9 @@ export function DocumentationView() {
                       ? 'Тарҷумаи тоҷикии ин ҳуҷҷат мавҷуд нест'
                       : 'Translation unavailable in requested language'}
                   </p>
-                  <p className="text-amber-800 dark:text-amber-300/90 leading-relaxed text-xs">
+                  <p className="text-[var(--text-secondary)] leading-relaxed text-xs">
                     {lang === 'fa'
-                      ? `این سند فنی تخصصی در حال حاضر به زبان اصلی (${contentLoc.nameNative}) نمایش داده می‌شود و ساختار متن بر اساس زبان اصلی تنظیم شده است.`
+                      ? `این سند فنی تخصصی در حال حاضر به زبان اصلی (${contentLoc.nameNative}) نمایش داده می‌شود و جهت نمایش بر اساس زبان اصلی تنظیم شده است.`
                       : lang === 'prs-af'
                       ? `این سند تخنیکی فعلاً به لسان اصلی (${contentLoc.nameNative}) نمایش داده می‌شود.`
                       : lang === 'tg'
@@ -330,77 +561,97 @@ export function DocumentationView() {
               </div>
             )}
 
-            {/* Document Markdown Body with Accurate Language and Direction */}
-            <article
+            {/* Document Markdown Body */}
+            <motion.article
+              key={currentDoc.id}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
               onClick={handleArticleClick}
               dir={contentLoc.direction}
               lang={contentLoc.locale}
-              className="prose prose-stone dark:prose-invert max-w-none prose-headings:scroll-mt-24 markdown-body"
+              className="max-w-none markdown-body"
               dangerouslySetInnerHTML={{ __html: renderedHtml }}
             />
 
-            {/* Next / Previous Document Navigation */}
-            <div className="mt-12 pt-8 border-t border-[#DCD5C6] dark:border-[#30443D] grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {/* Previous / Next Document Navigation */}
+            <div className="mt-12 pt-8 border-t border-[var(--border)] grid grid-cols-1 sm:grid-cols-2 gap-3">
               {prevDoc ? (
                 <button
+                  type="button"
                   onClick={() => {
                     setActiveDocSlug(prevDoc.slug);
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className="p-4 rounded-xl border border-[#DCD5C6] dark:border-[#30443D] hover:border-[#176B65] dark:hover:border-[#69C5B7] text-left rtl:text-right transition-all hover:bg-[#EFE9DB]/40 dark:hover:bg-[#20352F] cursor-pointer flex flex-col justify-between min-h-[72px]"
+                  className="p-4 rounded-xl border border-[var(--border)] hover:border-[var(--primary)]/60 hover:bg-[var(--surface-elevated)] text-start transition-colors cursor-pointer flex flex-col justify-between min-h-[72px]"
                 >
-                  <span className="text-xs text-[#7A8C85] dark:text-[#788E84] mb-1 flex items-center gap-1">
-                    {isRtl ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
+                  <span className="text-xs text-[var(--text-muted)] mb-1 flex items-center gap-1">
+                    {isRtl ? (
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    ) : (
+                      <ChevronLeft className="w-3.5 h-3.5" />
+                    )}
                     <span>{t.docs.prevDoc}</span>
                   </span>
-                  <span className="text-sm font-semibold text-[#202D29] dark:text-[#F0F3EC]">
+                  <span className="text-sm font-semibold text-[var(--text-primary)]">
                     {prevDoc.title}
                   </span>
                 </button>
-              ) : <div />}
+              ) : (
+                <div />
+              )}
 
               {nextDoc ? (
                 <button
+                  type="button"
                   onClick={() => {
                     setActiveDocSlug(nextDoc.slug);
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className="p-4 rounded-xl border border-[#DCD5C6] dark:border-[#30443D] hover:border-[#176B65] dark:hover:border-[#69C5B7] text-right rtl:text-left transition-all hover:bg-[#EFE9DB]/40 dark:hover:bg-[#20352F] cursor-pointer flex flex-col justify-between min-h-[72px]"
+                  className="p-4 rounded-xl border border-[var(--border)] hover:border-[var(--primary)]/60 hover:bg-[var(--surface-elevated)] text-end transition-colors cursor-pointer flex flex-col justify-between min-h-[72px]"
                 >
-                  <span className="text-xs text-[#7A8C85] dark:text-[#788E84] mb-1 flex items-center justify-end rtl:justify-start gap-1">
+                  <span className="text-xs text-[var(--text-muted)] mb-1 flex items-center justify-end gap-1">
                     <span>{t.docs.nextDoc}</span>
-                    {isRtl ? <ChevronLeft className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
+                    {isRtl ? (
+                      <ChevronLeft className="w-3.5 h-3.5" />
+                    ) : (
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    )}
                   </span>
-                  <span className="text-sm font-semibold text-[#202D29] dark:text-[#F0F3EC]">
+                  <span className="text-sm font-semibold text-[var(--text-primary)]">
                     {nextDoc.title}
                   </span>
                 </button>
-              ) : <div />}
+              ) : (
+                <div />
+              )}
             </div>
           </main>
 
-          {/* Desktop Right Sidebar (In-Page Table of Contents) */}
+          {/* Right / End Sidebar: In-Page Table of Contents */}
           <aside className="hidden lg:col-span-3 xl:col-span-2 lg:sticky lg:top-24 lg:block space-y-3">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#202D29] dark:text-[#F0F3EC] block">
+            <span className="text-[11px] font-semibold font-mono uppercase tracking-wider text-[var(--text-muted)] block">
               {t.docs.onThisPage}
             </span>
 
             {currentDoc.headings.length === 0 ? (
-              <span className="text-xs text-[#7A8C85] dark:text-[#788E84] italic">
+              <span className="text-xs text-[var(--text-muted)]">
                 {isRtl ? 'سرتیتر دیگری موجود نیست' : 'No sections'}
               </span>
             ) : (
-              <ul className="space-y-1.5 text-xs text-[#596760] dark:text-[#B1C0B8] border-l rtl:border-l-0 rtl:border-r border-[#DCD5C6] dark:border-[#30443D] pl-3 rtl:pl-0 rtl:pr-3">
+              <ul className="space-y-1 text-xs text-[var(--text-secondary)] border-s border-[var(--border)] ps-3">
                 {currentDoc.headings.map((h) => {
                   const isActive = activeHeadingId === h.id;
                   return (
-                    <li key={h.id} style={{ paddingLeft: `${(h.level - 1) * 8}px` }}>
+                    <li
+                      key={h.id}
+                      style={{ paddingInlineStart: `${Math.max(0, h.level - 1) * 10}px` }}
+                    >
                       <button
+                        type="button"
                         onClick={() => scrollToHeading(h.id)}
-                        className={`text-left rtl:text-right hover:text-[#176B65] dark:hover:text-[#69C5B7] transition-colors cursor-pointer truncate max-w-full block py-1 ${
-                          isActive
-                            ? 'text-[#176B65] dark:text-[#69C5B7] font-semibold'
-                            : ''
+                        className={`text-start hover:text-[var(--primary)] transition-colors cursor-pointer truncate max-w-full block py-1 ${
+                          isActive ? 'text-[var(--primary)] font-semibold' : ''
                         }`}
                       >
                         {h.text}

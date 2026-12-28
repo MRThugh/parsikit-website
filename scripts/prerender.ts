@@ -15,6 +15,7 @@ import {
   OFFICIAL_AUTHOR,
 } from '../src/config/site';
 import { buildWebManifest } from '../src/lib/manifest';
+import { escapeHtml } from '../src/lib/markdown';
 
 export function renderHtmlTemplate(
   baseHtml: string,
@@ -39,12 +40,12 @@ export function renderHtmlTemplate(
   html = html.replace(/<html[^>]*>/, `<html lang="${loc.locale}" dir="${loc.direction}">`);
 
   // Replace title
-  html = html.replace(/<title>.*?<\/title>/, `<title>${meta.title}</title>`);
+  html = html.replace(/<title>.*?<\/title>/, `<title>${escapeHtml(meta.title)}</title>`);
 
   // Replace meta description
   html = html.replace(
     /<meta name="description" content=".*?" \/>/,
-    `<meta name="description" content="${meta.description.replace(/"/g, '&quot;')}" />`
+    `<meta name="description" content="${escapeHtml(meta.description)}" />`
   );
 
   // Google Search Console Verification Meta Tag: Strictly rendered on homepage
@@ -316,7 +317,7 @@ export function renderHtmlTemplate(
                 <span class="text-xs font-mono uppercase tracking-widest text-[#126E68] dark:text-[#52C5BE] font-bold">
                   v${REPO_METADATA.version} • ${activeDoc.category}
                 </span>
-                <p class="text-stone-600 dark:text-stone-300 mt-2 text-base leading-relaxed">${activeDoc.summary}</p>
+                <p class="text-stone-600 dark:text-stone-300 mt-2 text-base leading-relaxed">${escapeHtml(activeDoc.summary)}</p>
               </div>
               <div class="markdown-body">
                 ${renderedBody}
@@ -350,17 +351,17 @@ export function renderHtmlTemplate(
 
         <main class="flex-1 max-w-6xl mx-auto px-4 py-16">
           <div class="text-center mb-16">
-            <span class="px-3 py-1 rounded-full text-xs font-mono bg-[#126E68]/10 text-[#126E68] dark:bg-[#126E68]/30 dark:text-[#52C5BE] font-bold">
-              v${REPO_METADATA.version} • Pure Python 3.10+ • Zero Dependencies
-            </span>
-            <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight mt-6 mb-6 text-stone-900 dark:text-white leading-tight">
+            <p class="text-xs font-mono text-[#14635D] dark:text-[#66C4B6] font-medium">
+              v${REPO_METADATA.version} · Python ${REPO_METADATA.pythonRequirement} · Pure Python · Zero Dependencies · MIT
+            </p>
+            <h1 class="text-4xl sm:text-6xl font-bold tracking-tight mt-5 mb-6 text-[#1B2622] dark:text-[#F0F4EE] leading-tight">
               ${meta.title}
             </h1>
-            <p class="text-lg sm:text-xl text-stone-600 dark:text-stone-300 max-w-3xl mx-auto mb-8 leading-relaxed">
+            <p class="text-lg sm:text-xl text-[#4E5E57] dark:text-[#B4C4BC] max-w-3xl mx-auto mb-8 leading-relaxed">
               ${meta.description}
             </p>
-            <div class="inline-flex items-center gap-3 p-4 bg-stone-900 text-stone-100 dark:bg-black/60 rounded-xl font-mono text-sm shadow-lg border border-stone-800" dir="ltr">
-              <span class="text-amber-400">$</span>
+            <div class="inline-flex items-center gap-3 px-4 py-3 bg-[#0F1B18] text-[#E6EFEA] rounded-xl font-mono text-sm border border-[#243832]" dir="ltr">
+              <span class="text-[#66C4B6]">$</span>
               <span>pip install parsikit</span>
             </div>
           </div>
@@ -472,14 +473,17 @@ export function renderHtmlTemplate(
   } else if (route === 'changelog') {
     const releaseListHtml = RELEASES_DATA.map(
       (r) => `
-      <div class="p-6 rounded-2xl border border-stone-200 dark:border-white/10 bg-white/60 dark:bg-stone-900/40 mb-6">
+      <div class="p-6 rounded-2xl border border-[#DBD4C6] dark:border-[#283C36] bg-white dark:bg-[#142420] mb-6">
         <div class="flex items-center justify-between mb-4">
-          <span class="text-lg font-bold text-stone-900 dark:text-white">v${r.version}</span>
-          <time class="text-xs font-mono text-stone-500">${r.date}</time>
+          <span class="text-lg font-bold text-[#1B2622] dark:text-[#F0F4EE]">v${escapeHtml(r.version)}</span>
+          <time class="text-xs font-mono text-[#667770]">${escapeHtml(r.date)}</time>
         </div>
-        ${r.fixed.length > 0 ? `<h3 class="font-bold text-xs uppercase text-amber-600 mb-2">${t.changelog.fixed}</h3><ul class="list-disc ps-5 text-sm space-y-1 mb-4">${r.fixed.map((f) => `<li>${f}</li>`).join('')}</ul>` : ''}
-        ${r.added.length > 0 ? `<h3 class="font-bold text-xs uppercase text-emerald-600 mb-2">${t.changelog.added}</h3><ul class="list-disc ps-5 text-sm space-y-1 mb-4">${r.added.map((a) => `<li>${a}</li>`).join('')}</ul>` : ''}
-        ${r.changed.length > 0 ? `<h3 class="font-bold text-xs uppercase text-blue-600 mb-2">${t.changelog.changed}</h3><ul class="list-disc ps-5 text-sm space-y-1">${r.changed.map((c) => `<li>${c}</li>`).join('')}</ul>` : ''}
+        ${r.security && r.security.length > 0 ? `<h3 class="font-bold text-xs uppercase text-rose-700 dark:text-rose-400 mb-2">Security</h3><ul class="list-disc ps-5 text-sm space-y-1 mb-4">${r.security.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}</ul>` : ''}
+        ${r.fixed.length > 0 ? `<h3 class="font-bold text-xs uppercase text-amber-700 dark:text-amber-400 mb-2">${escapeHtml(t.changelog.fixed)}</h3><ul class="list-disc ps-5 text-sm space-y-1 mb-4">${r.fixed.map((f) => `<li>${escapeHtml(f)}</li>`).join('')}</ul>` : ''}
+        ${r.added.length > 0 ? `<h3 class="font-bold text-xs uppercase text-emerald-700 dark:text-emerald-400 mb-2">${escapeHtml(t.changelog.added)}</h3><ul class="list-disc ps-5 text-sm space-y-1 mb-4">${r.added.map((a) => `<li>${escapeHtml(a)}</li>`).join('')}</ul>` : ''}
+        ${r.changed.length > 0 ? `<h3 class="font-bold text-xs uppercase text-sky-700 dark:text-sky-400 mb-2">${escapeHtml(t.changelog.changed)}</h3><ul class="list-disc ps-5 text-sm space-y-1 mb-4">${r.changed.map((c) => `<li>${escapeHtml(c)}</li>`).join('')}</ul>` : ''}
+        ${r.documentation && r.documentation.length > 0 ? `<h3 class="font-bold text-xs uppercase text-[#14635D] dark:text-[#66C4B6] mb-2">Documentation</h3><ul class="list-disc ps-5 text-sm space-y-1 mb-4">${r.documentation.map((d) => `<li>${escapeHtml(d)}</li>`).join('')}</ul>` : ''}
+        ${r.packaging && r.packaging.length > 0 ? `<h3 class="font-bold text-xs uppercase text-[#667770] mb-2">Packaging</h3><ul class="list-disc ps-5 text-sm space-y-1">${r.packaging.map((p) => `<li>${escapeHtml(p)}</li>`).join('')}</ul>` : ''}
       </div>
     `
     ).join('\n');

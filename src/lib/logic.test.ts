@@ -1,5 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import path from 'node:path';
+import fs from 'node:fs';
+import os from 'node:os';
+import crypto from 'node:crypto';
 import {
   toPersianDigits,
   toEnglishDigits,
@@ -27,9 +31,26 @@ import { parseRoutePath, buildRoutePath, checkLegacyRedirect, VALID_LANGS } from
 import { computePageMetadata, BASE_SITE_URL, GOOGLE_SITE_VERIFICATION_TOKEN } from './seo';
 import { ALL_DOCS } from '../data/docsManifest';
 import { REPO_METADATA } from '../data/repoMetadata';
+import { RELEASES_DATA } from '../data/changelogData';
 import { parsePyprojectData } from '../../scripts/build-docs-manifest';
 import { renderMarkdownToHtml } from '../../scripts/render-markdown';
-import { escapeHtml, isDangerousScheme, isSafeUrl, classifyUrl, resolveRelativeDocLink } from './markdown';
+import {
+  mapUpstreamPath,
+  normalizeVersionTag,
+  computeDocParity,
+  validateStagedRepoData,
+  promoteStagedDir,
+  downloadWithConcurrency,
+  MANAGED_MANIFEST_FILENAME,
+} from '../../scripts/sync-upstream';
+import {
+  escapeHtml,
+  sanitizeHtml,
+  isDangerousScheme,
+  isSafeUrl,
+  classifyUrl,
+  resolveRelativeDocLink,
+} from './markdown';
 import { LOCALES, SUPPORTED_LANG_PREFIXES, DEFAULT_LANG_PREFIX } from '../i18n/config';
 import { TRANSLATIONS } from '../i18n/translations';
 
@@ -251,7 +272,7 @@ test('search: documentation queries across multilingual datasets', () => {
 test('repoMetadata & TOML parsing: smol-toml verified extraction', () => {
   const tomlData = parsePyprojectData();
   assert.equal(tomlData.name, 'parsikit');
-  assert.equal(tomlData.version, '3.3.1');
+  assert.equal(tomlData.version, '3.3.4');
   assert.equal(tomlData.author, 'Ali Kamrani');
   assert.equal(tomlData.license, 'MIT');
   assert.equal(tomlData.pythonRequirement, '>=3.10');
@@ -259,8 +280,8 @@ test('repoMetadata & TOML parsing: smol-toml verified extraction', () => {
   assert.equal(REPO_METADATA.author, 'Ali Kamrani');
   assert.equal(REPO_METADATA.name, 'parsikit');
   assert.equal(REPO_METADATA.license, 'MIT');
-  assert.equal(REPO_METADATA.version, '3.3.1');
-  assert.ok(REPO_METADATA.totalDocs >= 50);
+  assert.equal(REPO_METADATA.version, '3.3.4');
+  assert.equal(REPO_METADATA.totalDocs, 113);
 });
 
 test('markdown pipeline: marked renders headings with IDs and escapes untrusted HTML', () => {
@@ -272,22 +293,25 @@ test('markdown pipeline: marked renders headings with IDs and escapes untrusted 
   assert.ok(html.includes('print('));
 });
 
-test('docs parity: exactly 22 docs in all 4 languages (88 total + 6 dev = 94 total)', () => {
+test('docs parity: exactly 25 docs in all 4 languages (100 localized + 13 dev = 113 total)', () => {
   const faDocs = ALL_DOCS.filter((d: any) => d.lang === 'fa');
   const enDocs = ALL_DOCS.filter((d: any) => d.lang === 'en' && d.category !== 'development');
   const prsDocs = ALL_DOCS.filter((d: any) => d.lang === 'prs-af');
   const tgDocs = ALL_DOCS.filter((d: any) => d.lang === 'tg');
   const devDocs = ALL_DOCS.filter((d: any) => d.category === 'development');
 
-  assert.equal(faDocs.length, 22, 'Fa docs must be 22');
-  assert.equal(enDocs.length, 22, 'En docs must be 22');
-  assert.equal(prsDocs.length, 22, 'Prs docs must be 22');
-  assert.equal(tgDocs.length, 22, 'Tg docs must be 22');
-  assert.equal(devDocs.length, 6, 'Dev docs must be 6');
-  assert.equal(ALL_DOCS.length, 94, 'Total docs must be 94');
+  assert.equal(faDocs.length, 25, 'Fa docs must be 25');
+  assert.equal(enDocs.length, 25, 'En docs must be 25');
+  assert.equal(prsDocs.length, 25, 'Prs docs must be 25');
+  assert.equal(tgDocs.length, 25, 'Tg docs must be 25');
+  assert.equal(devDocs.length, 13, 'Dev docs must be 13');
+  assert.equal(ALL_DOCS.length, 113, 'Total docs must be 113');
 
-  // Verify the 5 previously missing slugs now exist in all 4 languages
-  const previouslyMissing = [
+  // Verify v3.3.4 new & previously missing slugs exist in all 4 languages
+  const requiredSlugs = [
+    'api/calendar',
+    'api/extraction',
+    'tutorials/calendar',
     'api/dev_and_gui',
     'api/reshaper',
     'guides/web_backends',
@@ -295,7 +319,7 @@ test('docs parity: exactly 22 docs in all 4 languages (88 total + 6 dev = 94 tot
     'tutorials/models',
   ];
 
-  for (const slug of previouslyMissing) {
+  for (const slug of requiredSlugs) {
     assert.ok(faDocs.some((d: any) => d.slug === slug), `fa missing ${slug}`);
     assert.ok(enDocs.some((d: any) => d.slug === slug), `en missing ${slug}`);
     assert.ok(prsDocs.some((d: any) => d.slug === slug), `prs-af missing ${slug}`);
@@ -511,4 +535,211 @@ test('router & 404: not-found route detection and noindex SEO metadata', () => {
   assert.equal(metaNotFoundFa.robots, 'noindex, follow');
   assert.ok(metaNotFoundFa.title.includes('۴۰۴'));
 });
+
+test('regression: upstream sync maps fa-AF to prs-af and normalizes version tags', () => {
+  assert.equal(mapUpstreamPath('docs/fa-AF/api/calendar.md'), 'docs/prs-af/api/calendar.md');
+  assert.equal(mapUpstreamPath('docs/en/api/extraction.md'), 'docs/en/api/extraction.md');
+  assert.equal(mapUpstreamPath('README.fa-AF.md'), 'README.fa-AF.md');
+  assert.equal(normalizeVersionTag('v3.3.4'), '3.3.4');
+  assert.equal(normalizeVersionTag('3.3.4'), '3.3.4');
+
+  const parity = computeDocParity(path.resolve(process.cwd(), 'repo_data'));
+  assert.equal(parity.counts.en, 25);
+  assert.equal(parity.counts.fa, 25);
+  assert.equal(parity.counts['prs-af'], 25);
+  assert.equal(parity.counts.tg, 25);
+  assert.equal(parity.counts.development, 13);
+  assert.equal(parity.isComplete, true);
+  assert.ok(ALL_DOCS.some((d) => d.slug === `development/RELEASE_AUDIT_${REPO_METADATA.version}`));
+});
+
+test('regression: duplicate markdown heading IDs are deduplicated consistently', () => {
+  const html = renderMarkdownToHtml('## Parameters\n\nFirst\n\n## Parameters\n\nSecond');
+  assert.ok(html.includes('id="parameters"'));
+  assert.ok(html.includes('id="parameters-2"'));
+});
+
+test('regression: v3.3.4 calendar and extraction docs are indexed with clean snippets', () => {
+  const enCal = searchDocumentation('calendar', 'en');
+  assert.ok(enCal.some((r) => r.doc.slug === 'api/calendar' || r.doc.slug === 'tutorials/calendar'));
+  assert.ok(enCal[0].snippet.length > 0);
+
+  const faExtract = searchDocumentation('استخراج', 'fa');
+  assert.ok(faExtract.some((r) => r.doc.slug === 'api/extraction'));
+});
+
+test('regression: changelog parser captures dateless v3.3.4 release and security section', () => {
+  assert.equal(RELEASES_DATA[0].version, '3.3.4');
+  assert.ok(Array.isArray(RELEASES_DATA[0].security));
+  assert.ok((RELEASES_DATA[0].security?.length || 0) > 0);
+  assert.ok(RELEASES_DATA.length >= 8);
+});
+
+test('regression: subpath legacy /es redirect forwards basePath cleanly', () => {
+  const parsed = parseRoutePath('/parsikit-website/es/docs/api/calendar', '/parsikit-website');
+  assert.equal(parsed.isLegacyRedirect, true);
+  assert.equal(parsed.lang, 'en');
+  assert.equal(parsed.route, 'docs');
+  assert.equal(parsed.docSlug, 'api/calendar');
+  assert.equal(parsed.redirectTarget, '/en/docs/api/calendar');
+});
+
+test('security regression: sanitizeHtml enforces explicit allowlist and strips nested bypasses', () => {
+  const hostile = [
+    '<!-- hidden -->',
+    '<script>alert(1)</script>',
+    '<scr<script>ipt>alert(2)</scr</script>ipt>',
+    '<iframe src="https://evil.example">frame</iframe>',
+    '<svg onload="alert(3)"><circle r="5"></circle></svg>',
+    '<form action="https://evil.example"><input type="text" name="pw"></form>',
+    '<p style="color:red" onclick="alert(4)">Safe text</p>',
+    '<a href="javascript:alert(5)" target="_self">Bad link</a>',
+    '<img src="x" onerror="alert(6)" alt="pic">',
+    '<a href="https://github.com/MRThugh/ParsiKit" target="_blank">Repo</a>',
+    '<button type="submit" data-pk-copy="true" onclick="alert(7)" class="pk-copy-btn">Copy</button>',
+    '<input type="checkbox" checked disabled>',
+    '<input type="text" value="nope">',
+  ].join('\n');
+
+  const cleaned = sanitizeHtml(hostile);
+
+  assert.ok(!cleaned.includes('<script'));
+  assert.ok(!cleaned.includes('alert(1)'));
+  assert.ok(!cleaned.includes('<iframe'));
+  assert.ok(!cleaned.includes('<svg'));
+  assert.ok(!cleaned.includes('<form'));
+  assert.ok(!cleaned.includes('onclick'));
+  assert.ok(!cleaned.includes('onerror'));
+  assert.ok(!cleaned.includes('onload'));
+  assert.ok(!cleaned.includes('style='));
+  assert.ok(!cleaned.includes('javascript:'));
+  assert.ok(!cleaned.includes('type="text"'));
+  assert.ok(!cleaned.includes('type="submit"'));
+  assert.ok(!cleaned.includes('<!--'));
+
+  // Preserved safe markup & enforced attributes
+  assert.ok(cleaned.includes('<p>Safe text</p>'));
+  assert.ok(cleaned.includes('href="https://github.com/MRThugh/ParsiKit"'));
+  assert.ok(cleaned.includes('rel="noopener noreferrer"'));
+  assert.ok(cleaned.includes('<button type="button" data-pk-copy="true" class="pk-copy-btn">Copy</button>'));
+  assert.ok(cleaned.includes('<input type="checkbox" checked disabled />'));
+});
+
+test('sync regression: validateStagedRepoData hard-fails on incomplete locale parity', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pk-sync-parity-'));
+  try {
+    fs.writeFileSync(path.join(tmp, 'pyproject.toml'), '[project]\nname = "parsikit"\nversion = "3.3.4"\n');
+    fs.writeFileSync(path.join(tmp, 'CHANGELOG.md'), '## [3.3.4]\n');
+    fs.writeFileSync(path.join(tmp, 'LICENSE'), 'MIT\n');
+
+    for (const loc of ['fa', 'en', 'prs-af', 'tg']) {
+      fs.mkdirSync(path.join(tmp, 'docs', loc), { recursive: true });
+      fs.writeFileSync(path.join(tmp, 'docs', loc, 'index.md'), '# Home\n');
+    }
+    // Only add extra doc in en -> incomplete parity
+    fs.writeFileSync(path.join(tmp, 'docs', 'en', 'only-en.md'), '# Only EN\n');
+
+    assert.throws(() => validateStagedRepoData(tmp), /parity|missing/i);
+
+    // Complete parity passes
+    for (const loc of ['fa', 'prs-af', 'tg']) {
+      fs.writeFileSync(path.join(tmp, 'docs', loc, 'only-en.md'), '# Match\n');
+    }
+    const result = validateStagedRepoData(tmp);
+    assert.equal(result.parity.isComplete, true);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('sync regression: promoteStagedDir preserves unmanaged files and deletes stale managed files', () => {
+  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'pk-sync-promote-'));
+  const staged = path.join(tmpRoot, 'staged');
+  const target = path.join(tmpRoot, 'target');
+  try {
+    fs.mkdirSync(staged, { recursive: true });
+    fs.mkdirSync(target, { recursive: true });
+
+    // Existing website-owned file (NOT in manifest) + old upstream managed file
+    fs.writeFileSync(path.join(target, 'website-owned.txt'), 'keep me');
+    fs.writeFileSync(path.join(target, 'old-upstream.md'), 'remove me');
+    fs.writeFileSync(
+      path.join(target, MANAGED_MANIFEST_FILENAME),
+      JSON.stringify({ version: 1, managedFiles: ['old-upstream.md', 'shared.md'] }, null, 2)
+    );
+    fs.writeFileSync(path.join(target, 'shared.md'), 'v1');
+
+    // New staging has shared.md (updated) + new-upstream.md (added)
+    fs.writeFileSync(path.join(staged, 'shared.md'), 'v2');
+    fs.writeFileSync(path.join(staged, 'new-upstream.md'), 'added');
+
+    promoteStagedDir(staged, target);
+
+    assert.equal(fs.readFileSync(path.join(target, 'website-owned.txt'), 'utf-8'), 'keep me');
+    assert.equal(fs.existsSync(path.join(target, 'old-upstream.md')), false);
+    assert.equal(fs.readFileSync(path.join(target, 'shared.md'), 'utf-8'), 'v2');
+    assert.equal(fs.readFileSync(path.join(target, 'new-upstream.md'), 'utf-8'), 'added');
+
+    const manifest = JSON.parse(fs.readFileSync(path.join(target, MANAGED_MANIFEST_FILENAME), 'utf-8'));
+    assert.deepEqual(manifest.managedFiles.sort(), ['new-upstream.md', 'shared.md']);
+  } finally {
+    fs.rmSync(tmpRoot, { recursive: true, force: true });
+  }
+});
+
+test('sync regression: downloadWithConcurrency aborts peers and waits for settlement before throwing', async () => {
+  const settled: string[] = [];
+  let abortedSeen = false;
+  let launched = 0;
+
+  await assert.rejects(
+    downloadWithConcurrency(['fail', 'slow', 'never'], 2, async (item, signal) => {
+      launched++;
+      if (item === 'fail') {
+        await new Promise((r) => setTimeout(r, 10));
+        settled.push('fail');
+        throw new Error('boom');
+      }
+      if (item === 'slow') {
+        await new Promise((r) => setTimeout(r, 35));
+        if (signal.aborted) abortedSeen = true;
+        settled.push('slow');
+        return;
+      }
+      settled.push('never');
+    }),
+    /boom/
+  );
+
+  // 'slow' worker finished settling before promise rejected; 'never' was never launched after abort
+  assert.ok(settled.includes('slow'));
+  assert.equal(abortedSeen, true);
+  assert.equal(launched, 2);
+});
+
+test('brand asset integrity: public/assets/parsi-kit.svg is byte-for-byte identical to original attachment', () => {
+  const originalPath = path.resolve(
+    process.cwd(),
+    'public/assets/aistudio/Paste_December_28__2026_-_9_20PM_c01b4481'
+  );
+  const publicPath = path.resolve(process.cwd(), 'public/assets/parsi-kit.svg');
+  assert.ok(fs.existsSync(publicPath), 'public/assets/parsi-kit.svg must exist');
+
+  const originalHash = crypto.createHash('sha256').update(fs.readFileSync(originalPath)).digest('hex');
+  const publicHash = crypto.createHash('sha256').update(fs.readFileSync(publicPath)).digest('hex');
+  assert.equal(publicHash, 'c01b448163a135d920bc336602728627ab737f51784c5656ac6af7f75a83245b');
+  assert.equal(publicHash, originalHash);
+
+  const componentSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/InteractiveBrandMark.tsx'),
+    'utf-8'
+  );
+  assert.ok(componentSrc.includes('assets/parsi-kit.svg'));
+  const sandboxMatch = componentSrc.match(/sandbox="([^"]*)"/);
+  assert.ok(sandboxMatch, 'iframe must declare explicit sandbox attribute');
+  assert.equal(sandboxMatch[1], 'allow-scripts');
+  assert.ok(!componentSrc.includes('dangerouslySetInnerHTML'));
+  assert.ok(!componentSrc.includes('<svg'));
+});
+
 

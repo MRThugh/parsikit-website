@@ -1,5 +1,7 @@
 /**
  * Client-Side Search Engine for ParsiKit Documentation
+ * Memoizes normalized text corpus per manifest reference to avoid re-running
+ * Unicode normalization across 100+ docs on every keystroke.
  */
 
 import { ALL_DOCS, type DocEntry } from '../data/docsManifest';
@@ -15,74 +17,155 @@ export interface SearchResult {
   matchedHeadingId?: string;
 }
 
+interface IndexedDoc {
+  doc: DocEntry;
+  normTitle: string;
+  normSlug: string;
+  normSummary: string;
+  normHeadings: Array<{ norm: string; text: string; id: string }>;
+  plainContent: string;
+  normContent: string;
+}
+
+let cachedSourceRef: DocEntry[] | null = null;
+let cachedSourceLen = -1;
+let cachedIndex: IndexedDoc[] = [];
+
 function normalizeQuery(q: string): string {
   const { cleaned } = cleanText(q);
   return toEnglishDigits(cleaned).toLowerCase().trim();
+}
+
+function stripMarkdownNoise(raw: string): string {
+  return raw
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/!\[([^\]]*)\]\([^)]+\)/g, '$1')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/[#>*_`~|]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function getSearchIndex(): IndexedDoc[] {
+  if (cachedSourceRef === ALL_DOCS && cachedSourceLen === ALL_DOCS.length) {
+    return cachedIndex;
+  }
+
+  cachedIndex = ALL_DOCS.map((doc) => {
+    const plainContent = stripMarkdownNoise(doc.content);
+    return {
+      doc,
+      normTitle: normalizeQuery(doc.title),
+      normSlug: doc.slug.toLowerCase(),
+      normSummary: normalizeQuery(doc.summary),
+      normHeadings: doc.headings.map((h) => ({
+        norm: normalizeQuery(h.text),
+        text: h.text,
+        id: h.id,
+      })),
+      plainContent,
+      normContent: normalizeQuery(plainContent),
+    };
+  });
+  cachedSourceRef = ALL_DOCS;
+  cachedSourceLen = ALL_DOCS.length;
+  return cachedIndex;
+}
+
+function buildSnippet(plainContent: string, query: string, fallback: string): string {
+  const normPlain = plainContent.toLowerCase();
+  const idx = normPlain.indexOf(query.toLowerCase());
+  if (idx === -1) return fallback;
+
+  const start = Math.max(0, idx - 48);
+  const end = Math.min(plainContent.length, idx + query.length + 96);
+  const prefix = start > 0 ? '…' : '';
+  const suffix = end < plainContent.length ? '…' : '';
+  return `${prefix}${plainContent.slice(start, end).trim()}${suffix}`;
 }
 
 export function searchDocumentation(query: string, lang?: AppLang): SearchResult[] {
   const cleanQ = normalizeQuery(query);
   if (!cleanQ || cleanQ.length < 2) return [];
 
-  const terms = cleanQ.split(/\s+/).filter(Boolean);
+  const terms = cleanQ.split(/\s+/).filter((t) => t.length >= 2);
+  const index = getSearchIndex();
+  const candidates = lang
+    ? index.filter((entry) => entry.doc.lang === lang || (entry.doc.category === 'development' && entry.doc.lang === 'en'))
+    : index;
+
   const results: SearchResult[] = [];
 
-  const candidates = lang ? ALL_DOCS.filter((d) => d.lang === lang) : ALL_DOCS;
-
-  for (const doc of candidates) {
-    const normTitle = normalizeQuery(doc.title);
-    const normSummary = normalizeQuery(doc.summary);
-    const normContent = normalizeQuery(doc.content);
+  for (const entry of candidates) {
+    const { doc, normTitle, normSlug, normSummary, normHeadings, plainContent, normContent } = entry;
 
     let score = 0;
     let bestHeading: string | undefined;
     let bestHeadingId: string | undefined;
 
-    // Check title match
-    if (normTitle.includes(cleanQ)) {
+    // Slight preference for exact locale match over English-only engineering docs
+    const isExactLang = !lang || doc.lang === lang;
+
+    // Exact phrase title match
+    if (normTitle === cleanQ) {
+      score += 140;
+    } else if (normTitle.includes(cleanQ)) {
       score += 100;
     } else {
-      for (const t of terms) {
-        if (normTitle.includes(t)) score += 30;
+      let titleTermsMatched = 0;
+      for (const term of terms) {
+        if (normTitle.includes(term)) titleTermsMatched++;
+      }
+      score += titleTermsMatched * 30;
+    }
+
+    // Slug match
+    if (normSlug.includes(cleanQ)) {
+      score += 45;
+    } else {
+      for (const term of terms) {
+        if (normSlug.includes(term)) score += 15;
       }
     }
 
-    // Check slug match
-    if (doc.slug.toLowerCase().includes(cleanQ)) {
-      score += 40;
-    }
-
-    // Check headings
-    for (const h of doc.headings) {
-      const normH = normalizeQuery(h.text);
-      if (normH.includes(cleanQ)) {
-        score += 50;
+    // Heading match
+    for (const h of normHeadings) {
+      if (h.norm.includes(cleanQ)) {
+        score += 55;
         if (!bestHeading) {
           bestHeading = h.text;
           bestHeadingId = h.id;
         }
+      } else if (!bestHeading && terms.length > 1 && terms.every((t) => h.norm.includes(t))) {
+        score += 35;
+        bestHeading = h.text;
+        bestHeadingId = h.id;
       }
     }
 
-    // Check summary match
+    // Summary match
     if (normSummary.includes(cleanQ)) {
-      score += 25;
+      score += 28;
+    } else if (terms.length > 1 && terms.every((t) => normSummary.includes(t))) {
+      score += 18;
     }
 
-    // Check body content match
-    const contentIdx = normContent.indexOf(cleanQ);
-    if (contentIdx !== -1) {
-      score += 15;
+    // Body content match (exact phrase or all terms present)
+    const phraseMatch = normContent.includes(cleanQ);
+    let bodyMatched = false;
+    if (phraseMatch) {
+      score += 18;
+      bodyMatched = true;
+    } else if (terms.length > 1 && terms.every((t) => normContent.includes(t))) {
+      score += 10;
+      bodyMatched = true;
     }
 
     if (score > 0) {
-      // Build snippet
-      let snippet = doc.summary;
-      if (contentIdx !== -1) {
-        const start = Math.max(0, contentIdx - 40);
-        const end = Math.min(doc.content.length, contentIdx + cleanQ.length + 80);
-        snippet = (start > 0 ? '...' : '') + doc.content.slice(start, end).replace(/\n/g, ' ') + (end < doc.content.length ? '...' : '');
-      }
+      if (isExactLang) score += 8;
+      const snippet = bodyMatched
+        ? buildSnippet(plainContent, phraseMatch ? cleanQ : terms[0], doc.summary)
+        : doc.summary;
 
       results.push({
         doc,

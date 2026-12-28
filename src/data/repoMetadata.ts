@@ -15,12 +15,13 @@ export interface RepoMetadata {
   documentationUrl: string;
   pyPiUrl: string;
   totalDocs: number;
+  latestReleaseDate: string;
 }
 
 export const REPO_METADATA: RepoMetadata = {
   name: "parsikit",
-  version: "3.3.1",
-  description: "A production-grade pure Python library for Persian data infrastructure.",
+  version: "3.3.4",
+  description: "A production-grade pure Python library for Persian and regional data infrastructure.",
   author: "Ali Kamrani",
   authorEmail: "kamrani.exe@gmail.com",
   license: "MIT",
@@ -28,5 +29,6 @@ export const REPO_METADATA: RepoMetadata = {
   repository: "https://github.com/MRThugh/ParsiKit",
   documentationUrl: 'https://github.com/MRThugh/ParsiKit#readme',
   pyPiUrl: 'https://pypi.org/project/parsikit/',
-  totalDocs: 94,
+  totalDocs: 113,
+  latestReleaseDate: "",
 };

@@ -19,7 +19,7 @@ export function SearchModal() {
 
   useEffect(() => {
     if (isSearchOpen) {
-      setTimeout(() => inputRef.current?.focus(), 50);
+      setTimeout(() => inputRef.current?.focus(), 40);
       setQuery('');
       setResults([]);
       setSelectedIndex(0);
@@ -62,13 +62,13 @@ export function SearchModal() {
   const getCategoryIcon = (category: string) => {
     switch (category) {
       case 'api':
-        return <Code2 className="w-4 h-4 text-[#176B65] dark:text-[#69C5B7]" />;
+        return <Code2 className="w-4 h-4 text-[var(--primary)] shrink-0" />;
       case 'tutorials':
-        return <BookOpen className="w-4 h-4 text-[#B68A3D] dark:text-[#D6B36A]" />;
+        return <BookOpen className="w-4 h-4 text-[var(--accent)] shrink-0" />;
       case 'guides':
-        return <Compass className="w-4 h-4 text-sky-600 dark:text-sky-400" />;
+        return <Compass className="w-4 h-4 text-[var(--text-secondary)] shrink-0" />;
       default:
-        return <FileText className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />;
+        return <FileText className="w-4 h-4 text-[var(--success)] shrink-0" />;
     }
   };
 
@@ -85,7 +85,7 @@ export function SearchModal() {
           initial="hidden"
           animate="visible"
           exit="exit"
-          className="fixed inset-0 z-50 flex items-start justify-center pt-12 md:pt-20 px-4 bg-[#050A09]/65 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-start justify-center pt-12 md:pt-20 px-4 bg-[var(--overlay)] backdrop-blur-sm"
           onClick={closeSearch}
         >
           <motion.div
@@ -94,39 +94,44 @@ export function SearchModal() {
             initial="hidden"
             animate="visible"
             exit="exit"
-            className="w-full max-w-2xl rounded-2xl bg-white dark:bg-[#182A26] border border-[#DCD5C6] dark:border-[#30443D] shadow-2xl overflow-hidden flex flex-col max-h-[82vh]"
+            className="w-full max-w-2xl rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-2xl overflow-hidden flex flex-col max-h-[82vh]"
             onClick={(e) => e.stopPropagation()}
             onKeyDown={handleKeyDown}
           >
             {/* Search Input Bar */}
-            <div className="flex items-center px-4 py-3.5 border-b border-[#DCD5C6] dark:border-[#30443D] gap-3">
-              <Search className="w-5 h-5 text-[#596760] dark:text-[#B1C0B8] shrink-0" />
+            <div className="flex items-center px-4 py-3 border-b border-[var(--border)] focus-within:border-[var(--primary)] focus-within:bg-[var(--surface-elevated)]/40 transition-colors gap-3">
+              <Search className="w-4 h-4 text-[var(--primary)] shrink-0" aria-hidden="true" />
               <input
                 ref={inputRef}
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t.search.placeholder}
-                className="flex-1 bg-transparent text-[#202D29] dark:text-[#F0F3EC] placeholder:text-[#7A8C85] dark:placeholder:text-[#788E84] text-sm md:text-base outline-none min-h-[44px]"
+                aria-label={t.search.title}
+                className="flex-1 bg-transparent text-[var(--text-primary)] placeholder:text-[var(--text-muted)] text-sm md:text-base outline-none min-h-[42px]"
               />
               {query && (
                 <button
+                  type="button"
                   onClick={() => setQuery('')}
-                  className="p-2 rounded-lg text-[#596760] dark:text-[#B1C0B8] hover:text-[#202D29] dark:hover:text-white cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
+                  className="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--background-secondary)] transition-colors cursor-pointer min-h-[38px] min-w-[38px] flex items-center justify-center"
                   aria-label="Clear search"
                 >
                   <X className="w-4 h-4" />
                 </button>
               )}
-              <kbd className="hidden sm:inline-block px-2 py-1 text-[11px] font-mono rounded bg-[#EFE9DB] dark:bg-[#20352F] border border-[#DCD5C6] dark:border-[#30443D] text-[#596760] dark:text-[#B1C0B8]">
+              <kbd className="hidden sm:inline-block px-2 py-0.5 text-[11px] font-mono rounded border border-[var(--border)] bg-[var(--surface-elevated)] text-[var(--text-muted)]">
                 ESC
               </kbd>
             </div>
 
             {/* Results List */}
-            <div className="flex-1 overflow-y-auto p-2 divide-y divide-[#DCD5C6]/40 dark:divide-[#30443D]/40">
+            <div
+              role="listbox"
+              className="flex-1 overflow-y-auto p-2 divide-y divide-[var(--border)]/50"
+            >
               {query.trim().length > 0 && results.length === 0 && (
-                <div className="p-8 text-center text-[#596760] dark:text-[#B1C0B8] text-sm">
+                <div className="p-8 text-center text-[var(--text-secondary)] text-sm">
                   <p>{t.search.noResults}</p>
                 </div>
               )}
@@ -136,34 +141,37 @@ export function SearchModal() {
                 return (
                   <button
                     key={item.doc.id + idx}
+                    type="button"
+                    role="option"
+                    aria-selected={isSelected}
                     onClick={() => handleSelect(item)}
                     onMouseEnter={() => setSelectedIndex(idx)}
-                    className={`w-full text-left rtl:text-right p-3.5 rounded-xl transition-all flex flex-col gap-1 cursor-pointer min-h-[44px] ${
+                    className={`w-full text-start p-3.5 rounded-xl transition-colors flex flex-col gap-1 cursor-pointer min-h-[44px] border ${
                       isSelected
-                        ? 'bg-[#176B65]/10 dark:bg-[#69C5B7]/15 border border-[#176B65]/30 dark:border-[#69C5B7]/30'
-                        : 'hover:bg-[#EFE9DB]/50 dark:hover:bg-[#20352F]/40 border border-transparent'
+                        ? 'bg-[var(--primary-surface)] border-[var(--primary)]/25'
+                        : 'hover:bg-[var(--surface-elevated)] border-transparent'
                     }`}
                   >
-                    <div className="flex items-center justify-between w-full">
-                      <div className="flex items-center gap-2">
+                    <div className="flex items-center justify-between w-full gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
                         {getCategoryIcon(item.doc.category)}
-                        <span className="font-semibold text-sm text-[#202D29] dark:text-[#F0F3EC]">
+                        <span className="font-semibold text-sm text-[var(--text-primary)] truncate">
                           {item.doc.title}
                         </span>
                       </div>
-                      <span className="text-[11px] text-[#7A8C85] dark:text-[#788E84] uppercase tracking-wider font-mono">
+                      <span className="text-[11px] text-[var(--text-muted)] uppercase tracking-wider font-mono shrink-0">
                         {item.doc.category}
                       </span>
                     </div>
 
                     {item.matchedHeading && (
-                      <div className="text-xs text-[#176B65] dark:text-[#69C5B7] font-medium flex items-center gap-1">
-                        <ChevronRight className="w-3 h-3 rtl:rotate-180" />
+                      <div className="text-xs text-[var(--primary)] font-medium flex items-center gap-1">
+                        <ChevronRight className="w-3 h-3 rtl:rotate-180 shrink-0" />
                         <span>{item.matchedHeading}</span>
                       </div>
                     )}
 
-                    <p className="text-xs text-[#596760] dark:text-[#B1C0B8] line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-[var(--text-secondary)] line-clamp-2 leading-relaxed">
                       {item.snippet}
                     </p>
                   </button>
@@ -171,8 +179,10 @@ export function SearchModal() {
               })}
 
               {!query.trim() && (
-                <div className="p-6 text-center text-xs text-[#7A8C85] dark:text-[#788E84] space-y-3">
-                  <p className="font-medium text-[#596760] dark:text-[#B1C0B8]">{isRtl ? 'موضوعات پیشنهادی:' : 'Suggested topics:'}</p>
+                <div className="p-6 text-center text-xs text-[var(--text-muted)] space-y-3">
+                  <p className="font-medium text-[var(--text-secondary)]">
+                    {isRtl ? 'موضوعات پیشنهادی:' : 'Suggested topics:'}
+                  </p>
                   <div className="flex flex-wrap justify-center gap-2">
                     {(isRtl
                       ? ['کد ملی', 'تذکره', 'نیم‌فاصله', 'کارت بانکی', 'تقویم جلالی', 'شماره تماس', 'تبدیل به تومان']
@@ -180,8 +190,9 @@ export function SearchModal() {
                     ).map((tag) => (
                       <button
                         key={tag}
+                        type="button"
                         onClick={() => setQuery(tag)}
-                        className="px-3 py-1.5 rounded-lg bg-[#EFE9DB] dark:bg-[#20352F] hover:bg-[#176B65]/15 dark:hover:bg-[#69C5B7]/15 text-[#202D29] dark:text-[#F0F3EC] transition-colors cursor-pointer min-h-[36px]"
+                        className="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] hover:border-[var(--primary)]/50 text-[var(--text-primary)] transition-colors cursor-pointer min-h-[34px]"
                       >
                         {tag}
                       </button>
@@ -192,13 +203,14 @@ export function SearchModal() {
             </div>
 
             {/* Footer shortcuts */}
-            <div className="px-4 py-2.5 border-t border-[#DCD5C6] dark:border-[#30443D] bg-[#EFE9DB]/40 dark:bg-[#12211E] flex items-center justify-between text-[11px] text-[#596760] dark:text-[#B1C0B8]">
+            <div className="px-4 py-2.5 border-t border-[var(--border)] bg-[var(--surface-elevated)] flex items-center justify-between text-[11px] text-[var(--text-muted)] gap-2 flex-wrap">
               <div className="flex items-center gap-3">
-                <span>{isRtl ? 'پیمایش با کلیدهای جهت‌نما' : 'Navigate with arrow keys'}</span>
-                <span>{isRtl ? 'انتخاب با اینتر' : 'Select with enter'}</span>
+                <span>{isRtl ? 'پیمایش با کلیدهای جهت‌نما' : 'Arrow keys to navigate'}</span>
+                <span>·</span>
+                <span>{isRtl ? 'انتخاب با اینتر' : 'Enter to open'}</span>
               </div>
-              <span className="font-mono text-[10px]">
-                {totalDocsCount} {isRtl ? 'سند در دسترس' : 'articles indexed'}
+              <span className="font-mono text-[10px] tabular-nums">
+                {totalDocsCount} {isRtl ? 'سند در دسترس' : 'docs indexed'}
               </span>
             </div>
           </motion.div>

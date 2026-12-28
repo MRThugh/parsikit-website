@@ -1,5 +1,5 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode, useMemo } from 'react';
-import { ALL_DOCS, type DocEntry } from '../data/docsManifest';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, ReactNode } from 'react';
+import { type DocEntry } from '../data/docsManifest';
 import {
   type PageRoute,
   type AppLang,
@@ -10,7 +10,23 @@ import {
   VALID_LANGS,
 } from '../lib/router';
 import { computePageMetadata, updateDocumentHead, getDeploymentBasePath } from '../lib/seo';
-import { LOCALES, isRtlPrefix } from '../i18n/config';
+import { isRtlPrefix } from '../i18n/config';
+
+function safeStorageGet(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function safeStorageSet(key: string, value: string): void {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // Ignore storage quota/security errors in restricted browsing contexts
+  }
+}
 
 interface AppContextType {
   lang: AppLang;
@@ -37,19 +53,17 @@ interface AppContextType {
 const AppContext = createContext<AppContextType | null>(null);
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  // Initial URL parsing
   const initial = useMemo(() => parseCurrentUrl(), []);
 
   const [lang, setLangState] = useState<AppLang>(initial.lang);
   const [route, setRouteState] = useState<PageRoute>(initial.route);
   const [activeDocSlug, setActiveDocSlugState] = useState<string>(initial.docSlug || 'index');
 
-  // Theme state: read safely from localStorage or system preference
   const [theme, setThemeState] = useState<'light' | 'dark'>(() => {
     if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('parsikit_theme');
+      const saved = safeStorageGet('parsikit_theme');
       if (saved === 'dark' || saved === 'light') return saved;
-      if (window.matchMedia('(prefers-color-scheme: dark)').matches) return 'dark';
+      if (window.matchMedia?.('(prefers-color-scheme: dark)').matches) return 'dark';
     }
     return 'light';
   });
@@ -58,7 +72,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const isRtl = useMemo(() => isRtlPrefix(lang), [lang]);
 
-  // Active doc lookup with explicit existence and missing-translation semantics
   const docResolution = useMemo<DocResolution | null>(() => {
     if (route !== 'docs') return null;
     return resolveDocument(lang, activeDocSlug);
@@ -69,25 +82,25 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return docResolution?.doc || null;
   }, [route, docResolution]);
 
-  // Sync document head, html dir, and SEO metadata
   useEffect(() => {
     const meta = computePageMetadata(lang, route, activeDoc);
     updateDocumentHead(meta, lang);
-    localStorage.setItem('parsikit_lang', lang);
+    safeStorageSet('parsikit_lang', lang);
   }, [lang, route, activeDoc]);
 
-  // Sync theme without clobbering body classes, plus update theme-color meta
   useEffect(() => {
     if (typeof document !== 'undefined') {
       document.documentElement.classList.toggle('dark', theme === 'dark');
       document.documentElement.setAttribute('data-theme', theme);
-      localStorage.setItem('parsikit_theme', theme);
+      safeStorageSet('parsikit_theme', theme);
 
-      // Dynamically update browser theme-color for mobile chrome & desktop status bars
-      const themeColor = theme === 'dark' ? '#0D1715' : '#F7F4EC';
+      const themeColor = theme === 'dark' ? '#0B1412' : '#F6F3EC';
       const metaTags = document.querySelectorAll('meta[name="theme-color"]');
       if (metaTags.length > 0) {
-        metaTags.forEach((t) => t.setAttribute('content', themeColor));
+        metaTags.forEach((tag) => {
+          tag.removeAttribute('media');
+          tag.setAttribute('content', themeColor);
+        });
       } else {
         const meta = document.createElement('meta');
         meta.setAttribute('name', 'theme-color');
@@ -97,111 +110,127 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, [theme]);
 
-  // Listen to popstate (browser back/forward buttons)
   useEffect(() => {
     const handlePopState = () => {
       const parsed = parseCurrentUrl();
       setLangState(parsed.lang);
       setRouteState(parsed.route);
-      if (parsed.docSlug) {
-        setActiveDocSlugState(parsed.docSlug);
-      }
+      setActiveDocSlugState(parsed.docSlug || 'index');
     };
 
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  // Programmatic navigation with query string & hash support
-  const navigate = (
-    newRoute: PageRoute,
-    docSlug?: string,
-    targetLang?: AppLang,
-    options?: { query?: string; hash?: string }
-  ) => {
-    const effectiveLang = targetLang || lang;
-    const effectiveSlug = docSlug || (newRoute === 'docs' ? activeDocSlug : undefined);
+  const navigate = useCallback(
+    (
+      newRoute: PageRoute,
+      docSlug?: string,
+      targetLang?: AppLang,
+      options?: { query?: string; hash?: string }
+    ) => {
+      const effectiveLang = targetLang || lang;
+      const effectiveSlug = docSlug || (newRoute === 'docs' ? activeDocSlug : undefined);
 
-    // Validate doc existence if navigating to docs
-    let finalRoute = newRoute;
-    if (newRoute === 'docs' && effectiveSlug) {
-      const res = resolveDocument(effectiveLang, effectiveSlug);
-      if (res.status === 'not-found') {
-        finalRoute = 'not-found';
+      let finalRoute = newRoute;
+      if (newRoute === 'docs' && effectiveSlug) {
+        const res = resolveDocument(effectiveLang, effectiveSlug);
+        if (res.status === 'not-found') {
+          finalRoute = 'not-found';
+        }
       }
-    }
 
-    const newPath = buildRoutePath(effectiveLang, finalRoute, effectiveSlug, options);
-    const fullBrowserPath = `${getDeploymentBasePath()}${newPath}`;
+      const newPath = buildRoutePath(effectiveLang, finalRoute, effectiveSlug, options);
+      const fullBrowserPath = `${getDeploymentBasePath()}${newPath}`;
 
-    if (
-      typeof window !== 'undefined' &&
-      window.location.pathname + window.location.search + window.location.hash !== fullBrowserPath
-    ) {
-      window.history.pushState(null, '', fullBrowserPath);
-    }
+      if (
+        typeof window !== 'undefined' &&
+        window.location.pathname + window.location.search + window.location.hash !== fullBrowserPath
+      ) {
+        window.history.pushState(null, '', fullBrowserPath);
+      }
 
-    if (targetLang && targetLang !== lang) {
-      setLangState(targetLang);
-    }
-    setRouteState(finalRoute);
-    if (effectiveSlug) {
-      setActiveDocSlugState(effectiveSlug);
-    }
-  };
+      if (targetLang && targetLang !== lang) {
+        setLangState(targetLang);
+      }
+      setRouteState(finalRoute);
+      if (effectiveSlug) {
+        setActiveDocSlugState(effectiveSlug);
+      }
+    },
+    [lang, activeDocSlug]
+  );
 
-  const setRoute = (newRoute: PageRoute) => {
-    navigate(newRoute, activeDocSlug, lang);
-  };
+  const setRoute = useCallback(
+    (newRoute: PageRoute) => {
+      navigate(newRoute, newRoute === 'docs' ? activeDocSlug : undefined, lang);
+    },
+    [navigate, activeDocSlug, lang]
+  );
 
-  const setActiveDocSlug = (slug: string) => {
-    navigate('docs', slug, lang);
-  };
+  const setActiveDocSlug = useCallback(
+    (slug: string) => {
+      navigate('docs', slug, lang);
+    },
+    [navigate, lang]
+  );
 
-  const navigateToDoc = (slug: string, targetLang?: AppLang, options?: { query?: string; hash?: string }) => {
-    navigate('docs', slug, targetLang || lang, options);
-    if (typeof window !== 'undefined') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  };
+  const navigateToDoc = useCallback(
+    (slug: string, targetLang?: AppLang, options?: { query?: string; hash?: string }) => {
+      navigate('docs', slug, targetLang || lang, options);
+      if (typeof window !== 'undefined' && !options?.hash) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    },
+    [navigate, lang]
+  );
 
-  const setLang = (newLang: AppLang) => {
-    if (newLang === lang) return;
-    let targetDocSlug = activeDocSlug;
-    if (route === 'docs') {
-      if (activeDoc?.counterparts?.[newLang]) {
+  const setLang = useCallback(
+    (newLang: AppLang) => {
+      if (newLang === lang) return;
+      let targetDocSlug = activeDocSlug;
+      if (route === 'docs' && activeDoc?.counterparts?.[newLang]) {
         targetDocSlug = activeDoc.counterparts[newLang]!;
-      } else {
-        // Translation not available in newLang; preserve slug so user sees the fallback banner
-        targetDocSlug = activeDocSlug;
       }
-    }
-    navigate(route, targetDocSlug, newLang);
-  };
+      const query = typeof window !== 'undefined' ? window.location.search.replace(/^\?/, '') : undefined;
+      const hash = typeof window !== 'undefined' ? window.location.hash.replace(/^#/, '') : undefined;
+      navigate(route, targetDocSlug, newLang, {
+        query: query || undefined,
+        hash: hash || undefined,
+      });
+    },
+    [lang, route, activeDocSlug, activeDoc, navigate]
+  );
 
-  const toggleLang = () => {
+  const toggleLang = useCallback(() => {
     const nextIdx = (VALID_LANGS.indexOf(lang) + 1) % VALID_LANGS.length;
     setLang(VALID_LANGS[nextIdx]);
-  };
+  }, [lang, setLang]);
 
-  const setTheme = (newTheme: 'light' | 'dark') => {
+  const setTheme = useCallback((newTheme: 'light' | 'dark') => {
     setThemeState(newTheme);
-  };
+  }, []);
 
-  const toggleTheme = () => {
-    setTheme(theme === 'light' ? 'dark' : 'light');
-  };
+  const toggleTheme = useCallback(() => {
+    setThemeState((prev) => (prev === 'light' ? 'dark' : 'light'));
+  }, []);
 
-  const openSearch = () => setIsSearchOpen(true);
-  const closeSearch = () => setIsSearchOpen(false);
+  const openSearch = useCallback(() => setIsSearchOpen(true), []);
+  const closeSearch = useCallback(() => setIsSearchOpen(false), []);
 
-  // Global keyboard shortcut: Cmd+K / Ctrl+K or / to open search
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setIsSearchOpen((prev) => !prev);
-      } else if (e.key === '/' && !['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName)) {
+        return;
+      }
+      const target = e.target as HTMLElement | null;
+      const isTypingTarget =
+        !target ||
+        ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) ||
+        target.isContentEditable;
+      if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !isTypingTarget) {
         e.preventDefault();
         setIsSearchOpen(true);
       }
@@ -210,33 +239,51 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  return (
-    <AppContext.Provider
-      value={{
-        lang,
-        setLang,
-        toggleLang,
-        isRtl,
-        theme,
-        setTheme,
-        toggleTheme,
-        route,
-        setRoute,
-        activeDocSlug,
-        setActiveDocSlug,
-        activeDoc,
-        docResolution,
-        navigateToDoc,
-        navigate,
-        isSearchOpen,
-        setIsSearchOpen,
-        openSearch,
-        closeSearch,
-      }}
-    >
-      {children}
-    </AppContext.Provider>
+  const value = useMemo<AppContextType>(
+    () => ({
+      lang,
+      setLang,
+      toggleLang,
+      isRtl,
+      theme,
+      setTheme,
+      toggleTheme,
+      route,
+      setRoute,
+      activeDocSlug,
+      setActiveDocSlug,
+      activeDoc,
+      docResolution,
+      navigateToDoc,
+      navigate,
+      isSearchOpen,
+      setIsSearchOpen,
+      openSearch,
+      closeSearch,
+    }),
+    [
+      lang,
+      setLang,
+      toggleLang,
+      isRtl,
+      theme,
+      setTheme,
+      toggleTheme,
+      route,
+      setRoute,
+      activeDocSlug,
+      setActiveDocSlug,
+      activeDoc,
+      docResolution,
+      navigateToDoc,
+      navigate,
+      isSearchOpen,
+      openSearch,
+      closeSearch,
+    ]
   );
+
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }
 
 export function useApp() {

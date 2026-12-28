@@ -1,55 +1,71 @@
-# Роҳнамои насб ва бакорандозии ParsiKit
+# Роҳнамои насб ва танзими ParsiKit
 
-Китобхонаи ParsiKit комилан бо забони холиси Python (Pure Python) навишта шудааст ва ҳеҷ гуна вобастагӣ ба китобхонаҳои берунаи C надорад. Аз ин рӯ, он дар ҳама гуна системаи омил (Linux, macOS, Windows) дар як лаҳза насб мегардад.
-
----
-
-## Талаботи система
-
-- Забони Python **3.10** ё болотар (Python 3.10, 3.11, 3.12, 3.13)
-- Бе ниёз ба компилятор ё абзорҳои изофӣ
+Китобхонаи ParsiKit ба забони барномасозии Python версияи **3.10** ё болотар ниёз дорад ва бидуни вобастагиҳои беруна (Zero External Dependencies) кор мекунад.
 
 ---
 
-## 1. Насби мустақим тавассути pip
+## 1. Насб тавассути PyPI
 
-Осонтарин роҳ барои насби нусхаи расмӣ аз PyPI:
+Роҳи осонтарини насби китобхона истифодаи менеҷери бастаҳои `pip` мебошад:
 
 ```bash
 pip install parsikit
 ```
 
-Ё бо истифода аз абзорҳои муосир:
-
+Барои навсозӣ ба версияи устувори охирин:
 ```bash
-# Бо Poetry
-poetry add parsikit
-
-# Бо uv
-uv add parsikit
+pip install --upgrade parsikit
 ```
 
 ---
 
-## 2. Насб аз манбаи лоиҳа (GitHub)
+## 2. Насб дар муҳитҳои маҷозӣ (Virtual Environments)
 
-Барои санҷиши нусхаи рушд аз GitHub:
+### Бо истифода аз маҷмӯаи расмии `venv`
+```bash
+python3 -m venv .venv
+source .venv/bin/activate  # Дар Windows: .venv\Scripts\activate
+pip install parsikit
+```
+
+### Бо истифода аз Poetry
+```bash
+poetry add parsikit
+```
+
+### Бо истифода аз uv
+```bash
+uv pip install parsikit
+```
+
+---
+
+## 3. Насб мустақиман аз рамзи ибтидоӣ (Source)
+
+Барои рушд, таҳия ё истифода аз тағйироти охирин дар шохаи асосии GitHub:
 
 ```bash
 git clone https://github.com/MRThugh/ParsiKit.git
 cd ParsiKit
-pip install .
+pip install -e .
 ```
 
 ---
 
-## 3. Санҷиши насб дар Python
+## 4. Бастаҳои ихтиёрӣ (Pydantic ва GUI)
 
-Барои итминон аз насби дуруст дар терминали худ санҷед:
+Ядрои ParsiKit бидуни вобастагиҳои ҳатмӣ кор мекунад. Дар сурати ниёз метавонед имконоти иловагиро насб намоед:
+- **Дастгирии Pydantic v2**: `pip install "parsikit[pydantic]"`
+- **Интегратсияи GUI (`parsikit.gui`)**: Китобхонаҳои мизи корӣ (`tkinter`, `customtkinter`, `PySide6`, `PyQt6`, `PySide2`, `PyQt5`) ихтиёрӣ буда, танҳо ҳангоми истифодаи интерфейсҳои графикӣ насб карда мешаванд.
 
-```python
-import parsikit
+---
 
-print(parsikit.__version__)
-# Натиҷа бояд '3.3.1' бошад
+## 5. Санҷиши дурустии насб
+
+Барои боварӣ ҳосил кардан аз дурустии насб, фармони зеринро дар консол иҷро намоед:
+
+```bash
+python3 -c "import parsikit; print('ParsiKit version:', parsikit.__version__)"
 ```
+
+Натиҷа бояд версияи `3.3.4`-ро нишон диҳад.

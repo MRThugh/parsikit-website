@@ -1,5 +1,6 @@
 import { marked } from 'marked';
 import { getDeploymentBasePath } from '../config/site';
+import { highlightCodeToHtml } from './highlight';
 
 export function escapeHtml(str: string): string {
   return str
@@ -235,18 +236,22 @@ export function resolveRelativeDocLink(
  */
 function createSecureRenderer(baseSlug?: string, lang?: string) {
   const renderer = new marked.Renderer();
+  const seenHeadingIds = new Map<string, number>();
 
   // 1. Sanitize raw HTML tags to prevent XSS injection
   renderer.html = function ({ text }) {
     return escapeHtml(text);
   };
 
-  // 2. Safe heading with anchor links
+  // 2. Safe heading with deterministic unique anchor IDs matching build-docs-manifest.ts
   renderer.heading = function ({ tokens, depth }) {
     const text = this.parser.parseInline(tokens);
     const plainText = text.replace(/<[^>]*>/g, '');
-    const id = slugify(plainText) || `heading-${depth}`;
-    return `<h${depth} id="${id}" class="scroll-mt-24 group">${text} <a href="#${id}" class="opacity-0 group-hover:opacity-100 text-stone-400 hover:text-stone-600 transition-opacity" aria-label="Link to section">#</a></h${depth}>\n`;
+    const baseId = slugify(plainText) || `heading-${depth}`;
+    const prevCount = seenHeadingIds.get(baseId) || 0;
+    const id = prevCount === 0 ? baseId : `${baseId}-${prevCount + 1}`;
+    seenHeadingIds.set(baseId, prevCount + 1);
+    return `<h${depth} id="${id}" class="scroll-mt-24 group">${text} <a href="#${id}" class="pk-heading-anchor" aria-label="Link to section">#</a></h${depth}>\n`;
   };
 
   // 3. Safe link with protocol allowlist & directory-aware relative resolution
@@ -261,11 +266,11 @@ function createSecureRenderer(baseSlug?: string, lang?: string) {
 
     if (classification.type === 'external') {
       const titleAttr = title ? ` title="${escapeHtml(title)}"` : '';
-      return `<a href="${escapeHtml(rawHref)}"${titleAttr} rel="noopener noreferrer" target="_blank" class="text-[#126E68] dark:text-[#52C5BE] underline hover:opacity-80 transition-opacity">${text}</a>`;
+      return `<a href="${escapeHtml(rawHref)}"${titleAttr} rel="noopener noreferrer" target="_blank" class="pk-doc-link">${text}</a>`;
     }
 
     if (classification.type === 'anchor') {
-      return `<a href="${escapeHtml(rawHref)}" class="text-[#126E68] dark:text-[#52C5BE] underline hover:opacity-80 transition-opacity">${text}</a>`;
+      return `<a href="${escapeHtml(rawHref)}" class="pk-doc-link">${text}</a>`;
     }
 
     const resolved = resolveRelativeDocLink(baseSlug, rawHref, lang);
@@ -274,7 +279,7 @@ function createSecureRenderer(baseSlug?: string, lang?: string) {
     }
 
     const titleAttr = title ? ` title="${escapeHtml(title)}"` : '';
-    return `<a href="${escapeHtml(resolved)}"${titleAttr} class="text-[#126E68] dark:text-[#52C5BE] underline hover:opacity-80 transition-opacity">${text}</a>`;
+    return `<a href="${escapeHtml(resolved)}"${titleAttr} class="pk-doc-link">${text}</a>`;
   };
 
   // 4. Safe image renderer with scheme validation
@@ -286,22 +291,180 @@ function createSecureRenderer(baseSlug?: string, lang?: string) {
     }
     const titleAttr = title ? ` title="${escapeHtml(title)}"` : '';
     const altAttr = text ? ` alt="${escapeHtml(text)}"` : '';
-    return `<img src="${escapeHtml(rawHref)}"${altAttr}${titleAttr} class="rounded-xl max-w-full my-4" />`;
+    return `<img src="${escapeHtml(rawHref)}"${altAttr}${titleAttr} class="rounded-xl max-w-full my-5 border border-[var(--border)]" />`;
   };
 
-  // 5. Code block with LTR direction and escaping
+  // 5. Code block with LTR direction, syntax highlighting, language label, and copy button
   renderer.code = function ({ text, lang: codeLang }) {
-    const language = codeLang || 'text';
-    const escaped = escapeHtml(text);
-    return `<pre dir="ltr" class="p-4 rounded-xl bg-stone-900 text-stone-100 overflow-x-auto text-sm my-4 font-mono text-left"><code class="language-${escapeHtml(language)}">${escaped}</code></pre>\n`;
+    const language = (codeLang || 'text').trim();
+    const highlighted = highlightCodeToHtml(text, language);
+    const labelText = escapeHtml(language.toLowerCase());
+    return `<div class="pk-code-wrap" dir="ltr"><div class="pk-code-bar"><span class="pk-code-lang">${labelText}</span><button type="button" class="pk-copy-btn" data-pk-copy="true" aria-label="Copy code">Copy</button></div><pre dir="ltr" class="pk-code-pre"><code class="language-${labelText}">${highlighted}</code></pre></div>\n`;
   };
 
   // 6. Inline code with escaping
   renderer.codespan = function ({ text }) {
-    return `<code class="font-mono text-xs px-1.5 py-0.5 rounded bg-stone-100 dark:bg-white/10 text-[#126E68] dark:text-[#52C5BE]" dir="ltr">${escapeHtml(text)}</code>`;
+    return `<code class="pk-inline-code" dir="ltr">${escapeHtml(text)}</code>`;
   };
 
   return renderer;
+}
+
+const ALLOWED_HTML_TAGS = new Set([
+  'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+  'p', 'br', 'hr', 'blockquote',
+  'ul', 'ol', 'li',
+  'strong', 'b', 'em', 'i', 'del', 's', 'sup', 'sub', 'mark',
+  'pre', 'code', 'span', 'div', 'button',
+  'a', 'img',
+  'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td',
+  'input',
+]);
+
+const STRIP_CONTENT_TAGS = new Set([
+  'script', 'style', 'iframe', 'object', 'embed', 'svg', 'math',
+  'template', 'noscript', 'textarea', 'title', 'form', 'applet',
+]);
+
+const GLOBAL_ALLOWED_ATTRS = new Set(['class', 'dir', 'id', 'title', 'aria-label']);
+
+const TAG_ALLOWED_ATTRS: Record<string, Set<string>> = {
+  a: new Set(['href', 'rel', 'target']),
+  img: new Set(['src', 'alt', 'width', 'height', 'loading']),
+  button: new Set(['type', 'data-pk-copy']),
+  input: new Set(['type', 'checked', 'disabled']),
+  th: new Set(['align', 'colspan', 'rowspan', 'scope']),
+  td: new Set(['align', 'colspan', 'rowspan']),
+};
+
+const VOID_TAGS = new Set(['br', 'hr', 'img', 'input']);
+
+/**
+ * Explicit-allowlist HTML sanitizer applied as defense-in-depth over rendered Markdown HTML.
+ * - Drops dangerous embedded tags and their inner content (<script>, <iframe>, <svg>, <style>, etc.).
+ * - Strips unknown tags (keeping safe text content), all on* event handlers, style/srcdoc/formaction attrs.
+ * - Validates href/src URLs strictly through classifyUrl().
+ * - Locks <input> strictly to disabled checkboxes (GFM task lists).
+ */
+export function sanitizeHtml(html: string): string {
+  if (!html) return '';
+
+  // 1. Remove HTML comments completely
+  let out = html.replace(/<!--[\s\S]*?-->/g, '');
+
+  // 2. Remove dangerous tags along with their inner content (including unclosed trailing tags)
+  const dropPattern = Array.from(STRIP_CONTENT_TAGS).join('|');
+  const pairedDropRe = new RegExp(`<(${dropPattern})(?:\\s[^>]*)?>[\\s\\S]*?<\\/\\1\\s*>`, 'gi');
+  const selfOrOpenDropRe = new RegExp(`<\\/?(?:${dropPattern})(?:\\s[^>]*)?\\/?>`, 'gi');
+  // Repeat to catch nested dangerous tags like <scr<script>ipt>
+  let prev = '';
+  while (out !== prev) {
+    prev = out;
+    out = out.replace(pairedDropRe, '').replace(selfOrOpenDropRe, '');
+  }
+
+  // 3. Tokenize and rebuild only allowlisted tags and attributes
+  return out.replace(/<\/?([a-zA-Z][a-zA-Z0-9-]*)(\s[^<>]*?)?\s*(\/?)>/g, (match, rawTag, rawAttrs = '', selfClose) => {
+    const tag = String(rawTag).toLowerCase();
+    const isClosing = match.startsWith('</');
+
+    if (!ALLOWED_HTML_TAGS.has(tag)) {
+      return '';
+    }
+
+    if (isClosing) {
+      return VOID_TAGS.has(tag) ? '' : `</${tag}>`;
+    }
+
+    const allowedForTag = TAG_ALLOWED_ATTRS[tag];
+    const safeAttrs: string[] = [];
+    let isCheckbox = false;
+
+    const attrRe = /([a-zA-Z_:][a-zA-Z0-9_.:-]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+    let attrMatch: RegExpExecArray | null;
+    while ((attrMatch = attrRe.exec(rawAttrs)) !== null) {
+      const name = attrMatch[1].toLowerCase();
+      const rawVal = attrMatch[2] ?? attrMatch[3] ?? attrMatch[4] ?? '';
+
+      // Explicitly reject event handlers and inline style/code attributes
+      if (name.startsWith('on') || name === 'style' || name === 'srcdoc' || name === 'formaction' || name === 'xlink:href') {
+        continue;
+      }
+
+      if (!GLOBAL_ALLOWED_ATTRS.has(name) && !(allowedForTag && allowedForTag.has(name))) {
+        continue;
+      }
+
+      if (tag === 'input') {
+        if (name === 'type') {
+          if (rawVal.toLowerCase() !== 'checkbox') return '';
+          isCheckbox = true;
+          safeAttrs.push('type="checkbox"');
+          continue;
+        }
+        if (name === 'checked' || name === 'disabled') {
+          safeAttrs.push(name);
+          continue;
+        }
+        continue;
+      }
+
+      if (name === 'href' || name === 'src') {
+        const classification = classifyUrl(rawVal);
+        if (classification.type === 'unsafe') {
+          continue;
+        }
+        safeAttrs.push(`${name}="${escapeHtml(rawVal.trim())}"`);
+        continue;
+      }
+
+      if (name === 'target') {
+        if (rawVal === '_blank') {
+          safeAttrs.push('target="_blank"');
+        }
+        continue;
+      }
+
+      if (name === 'rel') {
+        safeAttrs.push('rel="noopener noreferrer"');
+        continue;
+      }
+
+      if (name === 'type' && tag === 'button') {
+        safeAttrs.push('type="button"');
+        continue;
+      }
+
+      if (name === 'data-pk-copy') {
+        if (rawVal === 'true') safeAttrs.push('data-pk-copy="true"');
+        continue;
+      }
+
+      // Already-escaped HTML entities from marked should not be double-escaped
+      const normalizedVal = rawVal.replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      safeAttrs.push(`${name}="${normalizedVal}"`);
+    }
+
+    if (tag === 'a') {
+      const hasTargetBlank = safeAttrs.includes('target="_blank"');
+      const hasRel = safeAttrs.some((a) => a.startsWith('rel='));
+      if (hasTargetBlank && !hasRel) {
+        safeAttrs.push('rel="noopener noreferrer"');
+      }
+    }
+
+    if (tag === 'input') {
+      if (!isCheckbox) return '';
+      if (!safeAttrs.includes('disabled')) safeAttrs.push('disabled');
+      return `<input ${safeAttrs.join(' ')} />`;
+    }
+
+    const attrStr = safeAttrs.length > 0 ? ` ${safeAttrs.join(' ')}` : '';
+    if (VOID_TAGS.has(tag)) {
+      return `<${tag}${attrStr}${selfClose ? ' /' : ''} />`.replace(' / />', ' />');
+    }
+    return `<${tag}${attrStr}>`;
+  });
 }
 
 export function renderMarkdownToHtml(markdown: string, baseSlug?: string, lang?: string): string {
@@ -313,12 +476,13 @@ export function renderMarkdownToHtml(markdown: string, baseSlug?: string, lang?:
       breaks: false,
     }) as string;
 
-    // Enhance tables with responsive overflow container
-    const cleanHtml = rawHtml
-      .replace(/<table>/g, '<div class="overflow-x-auto my-6 rounded-lg border border-stone-200 dark:border-white/10"><table class="min-w-full divide-y divide-stone-200 dark:divide-white/10 text-sm">')
+    // Enhance tables with responsive overflow container using semantic design tokens
+    const enhancedHtml = rawHtml
+      .replace(/<table>/g, '<div class="pk-table-wrap"><table class="pk-table">')
       .replace(/<\/table>/g, '</table></div>');
 
-    return cleanHtml;
+    // Defense-in-depth allowlist sanitization before DOM rendering
+    return sanitizeHtml(enhancedHtml);
   } catch (err) {
     console.error('Markdown rendering error:', err);
     return `<pre dir="ltr"><code>${escapeHtml(markdown)}</code></pre>`;

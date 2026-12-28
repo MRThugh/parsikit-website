@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "parsikit"
-version = "3.3.1"
-description = "A production-grade pure Python library for Persian data infrastructure."
+version = "3.3.4"
+description = "A production-grade pure Python library for Persian and regional data infrastructure."
 readme = "README.md"
 authors = [
     { name = "Ali Kamrani", email = "kamrani.exe@gmail.com" }
@@ -14,6 +14,10 @@ license = { text = "MIT" }
 requires-python = ">=3.10"
 classifiers = [
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Natural Language :: Persian",
@@ -21,6 +25,25 @@ classifiers = [
     "Topic :: Software Development :: Libraries :: Python Modules"
 ]
 
+[project.optional-dependencies]
+pydantic = ["pydantic>=2.0"]
+
+[project.urls]
+Homepage = "https://github.com/MRThugh/ParsiKit"
+Documentation = "https://mrthugh.github.io/parsikit-website/"
+Repository = "https://github.com/MRThugh/ParsiKit"
+Issues = "https://github.com/MRThugh/ParsiKit/issues"
+
+[tool.setuptools]
+include-package-data = true
+
 [tool.setuptools.packages.find]
 include = ["parsikit*"]
 exclude = ["tests*", "docs*", "examples*"]
+
+[tool.setuptools.package-data]
+"parsikit" = [
+    "calendar/datasets/*.json",
+    "calendar/datasets/*/*.json",
+    "calendar/locales/*.json",
+]

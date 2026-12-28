@@ -359,6 +359,15 @@ export function updateDocumentHead(meta: SeoMetadata, lang: AppLang) {
   syncAlternateLink('tg', meta.alternateTgUrl);
   syncAlternateLink('x-default', meta.alternateXDefaultUrl);
 
+  // Open Graph type
+  let ogType = document.querySelector('meta[property="og:type"]');
+  if (!ogType) {
+    ogType = document.createElement('meta');
+    ogType.setAttribute('property', 'og:type');
+    document.head.appendChild(ogType);
+  }
+  ogType.setAttribute('content', meta.schemaType === 'TechArticle' ? 'article' : 'website');
+
   // Remove deprecated Spanish alternate if lingering in DOM
   const lingeringEs = document.querySelector('link[rel="alternate"][hreflang="es"]');
   if (lingeringEs) lingeringEs.remove();

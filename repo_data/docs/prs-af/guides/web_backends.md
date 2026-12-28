@@ -1,76 +1,73 @@
-# رهنمود استفاده از پارسی‌کیت در سیستم‌های ویب و بک‌اند (FastAPI و Django)
+# رهنمود: سیستم‌های بک‌اند وب (FastAPI و Django)
 
-کتابخانه پارسی‌کیت به دلیل برخورداری از ساختار Duck-Typing و سازگاری بومی با اسکیماهای Pydantic v2، گزینه‌ای ایده‌آل برای تصفیه داده‌ها و اعتبارسنجی ورودی‌ها در سرویس‌های پایتون محسوب می‌شود.
+رهنمود نحوه‌ی اتصال و استفاده از ParsiKit در فریم‌ورک‌های وب مدرن پایتون:
 
 ---
 
-## ۱. ادغام در فریمورک FastAPI با Pydantic
+## ۱. استفاده در FastAPI
 
-مدل‌های دامنه‌ای پارسی‌کیت مستقیماً به حیث نوع فیلدها در اسکیماهای Pydantic قابل استفاده هستند:
+به دلیل پشتیبانی بومی مودل‌های دامنه از Pydantic v2، می‌توانید آن‌ها را مستقیماً به عنوان نوعیت فیلدها در اسکیماها یا پارامترهای روت‌ها استفاده نمایید:
 
 ```python
-from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+from fastapi import FastAPI
 import parsikit
+from pydantic import BaseModel
 
-app = FastAPI(title="سیستم تادیات و خدمات آنلاین")
+app = FastAPI(title="سامانه‌ی فروش و خدمات")
 
-class UserRegisterSchema(BaseModel):
-    name: str
+class CheckoutRequest(BaseModel):
+    customer_name: str
     national_code: parsikit.NationalCode
     mobile: parsikit.MobileNumber
-    card: parsikit.BankCard
+    sheba: parsikit.Sheba
 
-@app.post("/register")
-def register_user(payload: UserRegisterSchema):
-    # صحت تمام معلومات در لحظه دریافت تضمین شده است
+@app.post("/api/checkout")
+def checkout(payload: CheckoutRequest):
+    # صحت داده‌ها قبلاً به گونه‌ی کامل تصدیق گردیده است
     return {
         "status": "success",
-        "clean_national_code": payload.national_code.clean,
-        "masked_card": payload.card.masked,
-        "bank_name": payload.card.bank["name"] if payload.card.bank else None,
-        "mobile_international": payload.mobile.to_international(),
-        "operator": payload.mobile.operator,
+        "customer": parsikit.standardize_persian(payload.customer_name),
+        "national_code_masked": payload.national_code.masked,
+        "mobile": payload.mobile.to_national(),
+        "bank": payload.sheba.bank["name"] if payload.sheba.bank else None,
     }
 ```
 
-در صورت ارسال معلومات غیرمعیاری، FastAPI به شکل خودکار پاسخ خطای اعتبارسنجی HTTP 422 بازمی‌گرداند.
-
 ---
 
-## ۲. استفاده در فریمورک جنگو (Django Forms & Models)
+## ۲. استفاده در Django (مودل‌ها و فورم‌ها)
 
-در فارم‌های جنگو می‌توانید توابع بررسی صحت را در میتودهای `clean_<field>` فراخوانی نمایید:
+استفاده از توابع اعتبارسنجی در فیلدهای اختصاصی یا متد `clean`:
 
 ```python
-from django import forms
 from django.core.exceptions import ValidationError
+from django.db import models
 import parsikit
 
-class UserProfileForm(forms.Form):
-    national_code = forms.CharField(max_length=10)
-    mobile = forms.CharField(max_length=15)
+class NationalCodeField(models.CharField):
+    description = "شناسه ملی ۱۰ رقمی"
 
-    def clean_national_code(self):
-        code = self.cleaned_data["national_code"]
-        if not parsikit.is_valid_national_code(code):
-            raise ValidationError("نمبر هویت یا تذکره وارد شده معتبر نمی‌باشد.")
-        return parsikit.NationalCode(code).clean
+    def __init__(self, *args, **kwargs):
+        kwargs['max_length'] = 10
+        super().__init__(*args, **kwargs)
 
-    def clean_mobile(self):
-        phone = self.cleaned_data["mobile"]
-        if not parsikit.is_valid_mobile(phone):
-            raise ValidationError("شماره موبایل وارد شده صحیح نیست.")
-        return parsikit.normalize_mobile(phone, prefix="0")
+    def validate(self, value, model_instance):
+        super().validate(value, model_instance)
+        if not parsikit.is_valid_national_code(value):
+            raise ValidationError(
+                "کود شناسه واردشده معتبر نمی‌باشد.",
+                code="invalid_national_code"
+            )
 ```
 
 ---
 
-## ۳. تصفیه متون پیش از ذخیره‌سازی در پایگاه داده
+## ۳. میدل‌ویر معیارسازی جستجو در دیتابیس
 
-قبل از ثبت توضیحات، نام‌ها یا آدرس‌ها در دیتابیس، استفاده از تابع `clean_text` جستجوی دقیق و بدون نقص را تضمین می‌کند:
+جهت انطباق دقیق عبارات جستجو شده با رکوردهای پایگاه داده:
 
 ```python
-cleaned_title = parsikit.clean_text(user_input_title)
+def normalize_search_query(user_query: str) -> str:
+    clean = parsikit.standardize_persian(user_query, strip_diacritics_opt=True)
+    return clean
 ```
-این پروسه حروف عربی «ي» و «ك» را پاکسازی نموده و نیم‌فاصله‌های معیاری را در متن جایگزین می‌سازد.

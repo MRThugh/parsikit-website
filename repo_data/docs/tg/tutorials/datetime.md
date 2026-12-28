@@ -1,26 +1,71 @@
-# Омӯзиши тақвими нуҷумии ҳиҷрии шамсӣ
+# Омӯзиш: Тақвими шамсӣ ва вақти нисбӣ
 
-Тарзи табдили таърих ва муҳосибаи соли кабиса бо ParsiKit.
+Тақвими ҳиҷрии шамсӣ (ҷалолӣ) тақвими офтобӣ мебошад. ParsiKit алгоритмҳои дақиқи астрономиро бидуни вобастагиҳои иловагӣ таъмин менамояд.
 
 ---
 
-## 1. Табдили таърихи мелодӣ ба ҳиҷрии шамсӣ
+## 1. Табдили санаи милодӣ ба шамсӣ
 
 ```python
 import parsikit
 
-jy, jm, jd = parsikit.gregorian_to_jalali(2026, 10, 21)
-print(f"Сана: {jy}/{jm:02d}/{jd:02d}")
-# Натиҷа: 1405/07/29
+# Табдили санаи милодӣ (сол, моҳ, рӯз)
+jy, jm, jd = parsikit.gregorian_to_jalali(2026, 7, 6)
+print(f"Санаи шамсӣ: {jy}/{jm:02d}/{jd:02d}")
+# Натиҷа: Санаи шамсӣ: 1405/04/15
+
+# Номи моҳ
+month_name = parsikit.get_jalali_month_name(jm)
+print(f"{jd} {month_name} {jy}")
+# Натиҷа: 15 تیر 1405
 ```
 
 ---
 
-## 2. Ҳисоби соли кабиса
+## 2. Табдили санаи шамсӣ ба милодӣ
 
 ```python
 import parsikit
 
-print("1403 кабиса аст?", parsikit.is_jalali_leap(1403))  # True
-print("1404 кабиса аст?", parsikit.is_jalali_leap(1404))  # False
+gy, gm, gd = parsikit.jalali_to_gregorian(1405, 4, 15)
+print(f"Санаи милодӣ: {gy}-{gm:02d}-{gd:02d}")
+# Натиҷа: Санаи милодӣ: 2026-07-06
+```
+
+---
+
+## 3. Муайян кардани соли кабиса
+
+Дар тақвими шамсӣ, солҳои оддӣ 365 рӯз ва солҳои кабиса 366 рӯз мебошанд:
+
+```python
+import parsikit
+
+print(parsikit.is_jalali_leap(1399))  # True
+print(parsikit.is_jalali_leap(1400))  # False
+print(parsikit.is_jalali_leap(1403))  # True
+print(parsikit.is_jalali_leap(1404))  # False
+```
+
+---
+
+## 4. Ифодаи вақти нисбӣ бо сухани табиӣ
+
+Табдили сонияҳо ё объекти вақт ба ибораи фаҳмо:
+
+```python
+import datetime
+import parsikit
+
+# 5 дақиқа пеш
+print(parsikit.humanize_relative_time(-300))
+# Натиҷа: ۵ دقیقه پیش
+
+# 3 соат пеш
+print(parsikit.humanize_relative_time(-10800))
+# Натиҷа: ۳ ساعت پیش
+
+# Пас аз фардо
+print(parsikit.humanize_relative_time(2 * 86400))
+# Натиҷа: پس‌فردا
 ```
