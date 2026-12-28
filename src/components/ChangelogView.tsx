@@ -102,7 +102,7 @@ export function ChangelogView() {
               items: release.removed || [],
               label: sectionLabels.removed,
               icon: Trash2,
-              color: 'text-[var(--danger)]',
+              color: 'text-[var(--error)]',
             },
           ].filter((s) => s.items.length > 0);
 

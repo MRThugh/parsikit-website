@@ -7,7 +7,7 @@ import { LOCALES, SUPPORTED_LANG_PREFIXES } from '../i18n/config';
 import { hasVerifiedSiteUrl } from '../config/site';
 
 export function Footer() {
-  const { lang, setLang, setRoute, navigateToDoc } = useApp();
+  const { lang, setLang, setRoute, navigateToDoc, isSearchOpen } = useApp();
   const t = getTranslations(lang);
 
   const scrollToTop = () => {
@@ -15,7 +15,10 @@ export function Footer() {
   };
 
   return (
-    <footer className="border-t border-[var(--border)] bg-[var(--background)] text-[var(--text-secondary)]">
+    <footer
+      className="border-t border-[var(--border)] bg-[var(--background)] text-[var(--text-secondary)]"
+      inert={isSearchOpen || undefined}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 mb-12">
           {/* Brand Column */}
@@ -199,7 +202,7 @@ export function Footer() {
                       type="button"
                       onClick={() => setLang(code)}
                       aria-current={isCurrent ? 'true' : undefined}
-                      className={`cursor-pointer transition-colors py-0.5 ${
+                      className={`cursor-pointer transition-colors py-1.5 px-1 min-h-[36px] inline-flex items-center ${
                         isCurrent
                           ? 'text-[var(--primary)] font-semibold underline underline-offset-4'
                           : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -221,11 +224,11 @@ export function Footer() {
           <button
             type="button"
             onClick={scrollToTop}
-            className="inline-flex items-center gap-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer min-h-[36px]"
+            className="inline-flex items-center gap-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer min-h-[44px] px-2 rounded-lg hover:bg-[var(--background-secondary)]"
             aria-label={t.footer.backToTop}
           >
             <span>{t.footer.backToTop}</span>
-            <ArrowUp className="w-3.5 h-3.5" />
+            <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
         </div>
       </div>

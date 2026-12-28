@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { motion } from 'motion/react';
 import {
   BookOpen,
@@ -13,6 +13,7 @@ import {
   Layers,
   Share2,
   Check,
+  AlertCircle,
   AlertTriangle,
   Search,
 } from 'lucide-react';
@@ -22,21 +23,7 @@ import { getTranslations } from '../i18n/translations';
 import { renderMarkdownToHtml } from '../lib/markdown';
 import { LOCALES, SUPPORTED_LANG_PREFIXES } from '../i18n/config';
 import { getDeploymentBasePath } from '../lib/seo';
-
-function copyTextFallback(text: string) {
-  const textarea = document.createElement('textarea');
-  textarea.value = text;
-  textarea.setAttribute('readonly', '');
-  textarea.style.position = 'fixed';
-  textarea.style.opacity = '0';
-  document.body.appendChild(textarea);
-  textarea.select();
-  try {
-    document.execCommand('copy');
-  } finally {
-    document.body.removeChild(textarea);
-  }
-}
+import { copyTextToClipboard, useCopyFeedback } from '../lib/clipboard';
 
 export function DocumentationView() {
   const {
@@ -51,7 +38,9 @@ export function DocumentationView() {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [readingProgress, setReadingProgress] = useState(0);
   const [activeHeadingId, setActiveHeadingId] = useState<string>('');
-  const [copiedLink, setCopiedLink] = useState(false);
+  const { status: shareStatus, copy: copyShareLink } = useCopyFeedback(2000);
+  const copyTimersRef = useRef<Set<number>>(new Set());
+  const hashTimerRef = useRef<number | null>(null);
   const [sidebarFilter, setSidebarFilter] = useState('');
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({
     'getting-started': true,
@@ -62,6 +51,30 @@ export function DocumentationView() {
   });
 
   const t = getTranslations(lang);
+
+  useEffect(() => {
+    const timers = copyTimersRef.current;
+    return () => {
+      timers.forEach((id) => window.clearTimeout(id));
+      timers.clear();
+      if (hashTimerRef.current !== null) {
+        window.clearTimeout(hashTimerRef.current);
+        hashTimerRef.current = null;
+      }
+    };
+  }, []);
+
+  // Close mobile sidebar on Escape
+  useEffect(() => {
+    if (!mobileSidebarOpen) return;
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMobileSidebarOpen(false);
+      }
+    };
+    document.addEventListener('keydown', onEsc);
+    return () => document.removeEventListener('keydown', onEsc);
+  }, [mobileSidebarOpen]);
 
   // Current doc: use activeDoc from context or resolved doc
   const currentDoc = activeDoc || docResolution?.doc || ALL_DOCS[0];
@@ -110,7 +123,7 @@ export function DocumentationView() {
           currentId = el.id;
         }
       }
-      if (currentId) setActiveHeadingId(currentId);
+      setActiveHeadingId(currentId);
     };
 
     handleScroll();
@@ -230,14 +243,7 @@ export function DocumentationView() {
   }, [prevDoc, nextDoc, setActiveDocSlug]);
 
   const handleShare = () => {
-    const url = window.location.href;
-    if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(url).catch(() => copyTextFallback(url));
-    } else {
-      copyTextFallback(url);
-    }
-    setCopiedLink(true);
-    setTimeout(() => setCopiedLink(false), 2000);
+    void copyShareLink(window.location.href);
   };
 
   const scrollToHeading = (id: string) => {
@@ -256,6 +262,8 @@ export function DocumentationView() {
 
   const copiedButtonLabel =
     lang === 'fa' || lang === 'prs-af' ? 'کپی شد' : lang === 'tg' ? 'Нусха шуд' : 'Copied';
+  const copyErrorLabel =
+    lang === 'fa' || lang === 'prs-af' ? 'خطا در کپی' : lang === 'tg' ? 'Хатои нусха' : 'Copy failed';
 
   const handleArticleClick = (e: React.MouseEvent<HTMLElement>) => {
     const rawTarget = e.target as HTMLElement;
@@ -269,21 +277,30 @@ export function DocumentationView() {
       const codeText = codeEl?.textContent || '';
       if (!codeText) return;
 
-      if (navigator.clipboard?.writeText) {
-        navigator.clipboard.writeText(codeText).catch(() => copyTextFallback(codeText));
-      } else {
-        copyTextFallback(codeText);
-      }
-
       if (!copyBtn.dataset.originalLabel) {
         copyBtn.dataset.originalLabel = copyBtn.textContent || 'Copy';
       }
-      copyBtn.setAttribute('data-copied', 'true');
-      copyBtn.textContent = copiedButtonLabel;
-      window.setTimeout(() => {
+
+      void copyTextToClipboard(codeText).then((ok) => {
+        if (!copyBtn.isConnected) return;
         copyBtn.removeAttribute('data-copied');
-        copyBtn.textContent = copyBtn.dataset.originalLabel || 'Copy';
-      }, 1800);
+        copyBtn.removeAttribute('data-copy-error');
+        if (ok) {
+          copyBtn.setAttribute('data-copied', 'true');
+          copyBtn.textContent = copiedButtonLabel;
+        } else {
+          copyBtn.setAttribute('data-copy-error', 'true');
+          copyBtn.textContent = copyErrorLabel;
+        }
+        const timerId = window.setTimeout(() => {
+          copyTimersRef.current.delete(timerId);
+          if (!copyBtn.isConnected) return;
+          copyBtn.removeAttribute('data-copied');
+          copyBtn.removeAttribute('data-copy-error');
+          copyBtn.textContent = copyBtn.dataset.originalLabel || 'Copy';
+        }, 1800);
+        copyTimersRef.current.add(timerId);
+      });
       return;
     }
 
@@ -327,7 +344,13 @@ export function DocumentationView() {
 
     navigateToDoc(cleanSlug, lang, { query: queryPart, hash: hashPart });
     if (hashPart) {
-      setTimeout(() => scrollToHeading(hashPart), 60);
+      if (hashTimerRef.current !== null) {
+        window.clearTimeout(hashTimerRef.current);
+      }
+      hashTimerRef.current = window.setTimeout(() => {
+        hashTimerRef.current = null;
+        scrollToHeading(hashPart);
+      }, 60);
     }
   };
 
@@ -364,14 +387,14 @@ export function DocumentationView() {
             type="button"
             onClick={() => setMobileSidebarOpen(!mobileSidebarOpen)}
             aria-expanded={mobileSidebarOpen}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--surface-elevated)] border border-[var(--border)] text-[var(--text-primary)] cursor-pointer shrink-0 min-h-[36px]"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-[var(--surface-elevated)] border border-[var(--border)] text-[var(--text-primary)] cursor-pointer shrink-0 min-h-[44px]"
           >
             {mobileSidebarOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             <span>{t.docs.tableOfContents}</span>
           </button>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           {/* Left / Start Sidebar: Doc Tree grouped by Category */}
           <aside
             className={`lg:col-span-3 lg:sticky lg:top-24 max-h-[calc(100vh-8rem)] overflow-y-auto pe-2 ${
@@ -380,14 +403,14 @@ export function DocumentationView() {
           >
             {/* Quick Sidebar Filter */}
             <div className="relative mb-5">
-              <Search className="w-3.5 h-3.5 text-[var(--text-muted)] absolute top-1/2 -translate-y-1/2 start-3 pointer-events-none" />
+              <Search className="w-3.5 h-3.5 text-[var(--text-muted)] absolute top-1/2 -translate-y-1/2 start-3 pointer-events-none" aria-hidden="true" />
               <input
                 type="search"
                 value={sidebarFilter}
                 onChange={(e) => setSidebarFilter(e.target.value)}
                 placeholder={filterPlaceholder}
                 aria-label={filterPlaceholder}
-                className="pk-input-lab w-full h-9 ps-8 pe-3 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+                className="pk-input-lab w-full min-h-[44px] ps-9 pe-3 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
               />
             </div>
 
@@ -465,8 +488,8 @@ export function DocumentationView() {
             </nav>
           </aside>
 
-          {/* Main Documentation Article */}
-          <main className="lg:col-span-6 xl:col-span-7 bg-[var(--surface)] rounded-2xl border border-[var(--border)] p-6 sm:p-9 lg:p-10 min-w-0">
+          {/* Main Documentation Article Container (single <main> landmark lives in App.tsx) */}
+          <div className="lg:col-span-6 xl:col-span-7 bg-[var(--surface)] rounded-2xl border border-[var(--border)] p-5 sm:p-8 lg:p-10 min-w-0">
             {/* Breadcrumb Navigation */}
             <nav
               aria-label="Breadcrumb"
@@ -503,7 +526,7 @@ export function DocumentationView() {
                       type="button"
                       onClick={() => setLang(code)}
                       aria-pressed={active}
-                      className={`px-2.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer min-h-[34px] ${
+                      className={`px-3 py-1.5 rounded-lg text-xs transition-colors cursor-pointer min-h-[40px] ${
                         active
                           ? 'bg-[var(--primary-surface)] text-[var(--primary)] font-semibold border border-[var(--primary)]/25'
                           : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--background-secondary)]/70 border border-transparent'
@@ -518,23 +541,38 @@ export function DocumentationView() {
               <button
                 type="button"
                 onClick={handleShare}
-                className="px-2.5 py-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--background-secondary)]/70 text-xs flex items-center gap-1.5 cursor-pointer min-h-[34px] transition-colors shrink-0"
+                aria-live="polite"
+                className={`px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer min-h-[40px] transition-colors shrink-0 ${
+                  shareStatus === 'copied'
+                    ? 'text-[var(--success)] bg-[var(--success-surface)]'
+                    : shareStatus === 'error'
+                    ? 'text-[var(--error)] bg-[var(--error-surface)]'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--background-secondary)]/70'
+                }`}
                 title={t.docs.shareLink}
                 aria-label={t.docs.shareLink}
               >
-                {copiedLink ? (
-                  <Check className="w-3.5 h-3.5 text-[var(--success)]" />
+                {shareStatus === 'copied' ? (
+                  <Check className="w-3.5 h-3.5 pk-copy-pop" aria-hidden="true" />
+                ) : shareStatus === 'error' ? (
+                  <AlertCircle className="w-3.5 h-3.5 pk-copy-pop" aria-hidden="true" />
                 ) : (
-                  <Share2 className="w-3.5 h-3.5" />
+                  <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
                 )}
-                <span>{copiedLink ? t.docs.linkCopied : t.docs.shareLink}</span>
+                <span>
+                  {shareStatus === 'copied'
+                    ? t.docs.linkCopied
+                    : shareStatus === 'error'
+                    ? copyErrorLabel
+                    : t.docs.shareLink}
+                </span>
               </button>
             </div>
 
             {/* Explicit Missing-Translation / Fallback Notice */}
             {isFallback && (
               <div
-                className="mb-8 p-4 rounded-xl border border-amber-500/30 bg-[var(--warning-surface)] text-[var(--text-primary)] text-xs sm:text-sm flex items-start gap-3"
+                className="mb-8 p-4 rounded-xl border border-[var(--warning)]/30 bg-[var(--warning-surface)] text-[var(--text-primary)] text-xs sm:text-sm flex items-start gap-3"
                 role="status"
               >
                 <AlertTriangle className="w-4 h-4 text-[var(--warning)] shrink-0 mt-0.5" />
@@ -626,7 +664,7 @@ export function DocumentationView() {
                 <div />
               )}
             </div>
-          </main>
+          </div>
 
           {/* Right / End Sidebar: In-Page Table of Contents */}
           <aside className="hidden lg:col-span-3 xl:col-span-2 lg:sticky lg:top-24 lg:block space-y-3">

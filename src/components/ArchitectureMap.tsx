@@ -247,9 +247,9 @@ export function ArchitectureMap() {
                       type="button"
                       onClick={() => setSelectedId(mod.id)}
                       aria-pressed={isSelected}
-                      className={`px-3 py-2 rounded-lg font-mono text-xs border transition-transform transition-colors duration-150 cursor-pointer hover:-translate-y-0.5 ${
+                      className={`px-3 py-2 min-h-[38px] rounded-lg font-mono text-xs border transition-[transform,color,background-color,border-color] duration-150 cursor-pointer hover:-translate-y-0.5 active:scale-[0.98] ${
                         isSelected
-                          ? 'bg-[var(--primary)] text-white dark:text-[#0B1412] border-[var(--primary)] font-semibold'
+                          ? 'bg-[var(--primary)] text-[var(--primary-contrast)] border-[var(--primary)] font-semibold'
                           : isDependency
                           ? 'bg-[var(--accent-surface)] text-[var(--text-primary)] border-[var(--accent)]/60'
                           : isDependent

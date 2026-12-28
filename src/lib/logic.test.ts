@@ -28,6 +28,9 @@ import {
 } from './jalali';
 import { searchDocumentation } from './search';
 import { parseRoutePath, buildRoutePath, checkLegacyRedirect, VALID_LANGS } from './router';
+import { copyTextToClipboard } from './clipboard';
+import { getSearchShortcutLabel } from './motion';
+import { SEMANTIC_PALETTES } from '../styles/designTokens';
 import { computePageMetadata, BASE_SITE_URL, GOOGLE_SITE_VERIFICATION_TOKEN } from './seo';
 import { ALL_DOCS } from '../data/docsManifest';
 import { REPO_METADATA } from '../data/repoMetadata';
@@ -741,5 +744,183 @@ test('brand asset integrity: public/assets/parsi-kit.svg is byte-for-byte identi
   assert.ok(!componentSrc.includes('dangerouslySetInnerHTML'));
   assert.ok(!componentSrc.includes('<svg'));
 });
+
+test('clipboard regression: returns false when empty or when Clipboard API and fallback both fail', async () => {
+  assert.equal(await copyTextToClipboard(''), false);
+
+  const origWindow = globalThis.window;
+  const origNavigator = globalThis.navigator;
+  const origDocument = globalThis.document;
+
+  try {
+    // 1. Clipboard API success returns true
+    Object.defineProperty(globalThis, 'window', {
+      value: { isSecureContext: true },
+      configurable: true,
+    });
+    Object.defineProperty(globalThis, 'navigator', {
+      value: { clipboard: { writeText: async () => {} } },
+      configurable: true,
+    });
+    Object.defineProperty(globalThis, 'document', {
+      value: undefined,
+      configurable: true,
+    });
+    assert.equal(await copyTextToClipboard('pip install parsikit'), true);
+
+    // 2. Clipboard API rejects + execCommand returns false => MUST return false (no fake success)
+    const mockTextarea = {
+      value: '',
+      style: {} as Record<string, string>,
+      parentNode: { removeChild: () => {} },
+      setAttribute: () => {},
+      focus: () => {},
+      select: () => {},
+      setSelectionRange: () => {},
+    };
+    Object.defineProperty(globalThis, 'navigator', {
+      value: {
+        clipboard: {
+          writeText: async () => {
+            throw new Error('Permission denied');
+          },
+        },
+      },
+      configurable: true,
+    });
+    Object.defineProperty(globalThis, 'document', {
+      value: {
+        activeElement: null,
+        body: { appendChild: () => {} },
+        createElement: () => mockTextarea,
+        execCommand: () => false,
+      },
+      configurable: true,
+    });
+    assert.equal(await copyTextToClipboard('pip install parsikit'), false);
+
+    // 3. Clipboard API rejects + execCommand returns true => returns true
+    Object.defineProperty(globalThis, 'document', {
+      value: {
+        activeElement: null,
+        body: { appendChild: () => {} },
+        createElement: () => mockTextarea,
+        execCommand: () => true,
+      },
+      configurable: true,
+    });
+    assert.equal(await copyTextToClipboard('pip install parsikit'), true);
+
+    // 4. Missing both API and document => returns false
+    Object.defineProperty(globalThis, 'navigator', { value: {}, configurable: true });
+    Object.defineProperty(globalThis, 'document', { value: undefined, configurable: true });
+    assert.equal(await copyTextToClipboard('pip install parsikit'), false);
+  } finally {
+    Object.defineProperty(globalThis, 'window', { value: origWindow, configurable: true });
+    Object.defineProperty(globalThis, 'navigator', { value: origNavigator, configurable: true });
+    Object.defineProperty(globalThis, 'document', { value: origDocument, configurable: true });
+  }
+});
+
+test('motion regression: getSearchShortcutLabel adapts to OS platform', () => {
+  const origNavigator = globalThis.navigator;
+  try {
+    Object.defineProperty(globalThis, 'navigator', {
+      value: { platform: 'MacIntel', userAgent: 'Mozilla/5.0 (Macintosh)' },
+      configurable: true,
+    });
+    assert.equal(getSearchShortcutLabel(), '⌘K');
+
+    Object.defineProperty(globalThis, 'navigator', {
+      value: { platform: 'Win32', userAgent: 'Mozilla/5.0 (Windows NT 10.0)' },
+      configurable: true,
+    });
+    assert.equal(getSearchShortcutLabel(), 'Ctrl+K');
+
+    Object.defineProperty(globalThis, 'navigator', {
+      value: { platform: 'Linux x86_64', userAgent: 'Mozilla/5.0 (X11; Linux x86_64)' },
+      configurable: true,
+    });
+    assert.equal(getSearchShortcutLabel(), 'Ctrl+K');
+
+    Object.defineProperty(globalThis, 'navigator', { value: undefined, configurable: true });
+    assert.equal(getSearchShortcutLabel(), 'Ctrl+K');
+  } finally {
+    Object.defineProperty(globalThis, 'navigator', { value: origNavigator, configurable: true });
+  }
+});
+
+test('ui/a11y regression: single <main>, CopyButton, Header breakpoint, SearchModal focus trap, and token parity', () => {
+  const docsSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/DocumentationView.tsx'),
+    'utf-8'
+  );
+  const docsNoComments = docsSrc.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
+  assert.ok(!/<main\b/.test(docsNoComments), 'DocumentationView must not nest a second <main> landmark');
+  assert.ok(!docsSrc.includes('if (currentId) setActiveHeadingId(currentId)'), 'active heading must clear at top of document');
+  assert.ok(docsSrc.includes('copyTextToClipboard'), 'DocumentationView must use shared clipboard utility');
+
+  const copyBtnSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/ui/CopyButton.tsx'),
+    'utf-8'
+  );
+  assert.ok(!copyBtnSrc.includes('animate-in'), 'CopyButton must not rely on missing animate-in utility');
+  assert.ok(copyBtnSrc.includes('useCopyFeedback'), 'CopyButton must use shared useCopyFeedback hook');
+
+  const headerSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/Header.tsx'),
+    'utf-8'
+  );
+  assert.ok(headerSrc.includes('hidden lg:flex'), 'Header desktop nav must switch at lg: to prevent tablet crowding');
+  assert.ok(headerSrc.includes('getSearchShortcutLabel'), 'Header must display OS-aware shortcut label');
+  assert.ok(headerSrc.includes('inert={isSearchOpen'), 'Header must be inert while SearchModal is open');
+
+  const appSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/App.tsx'), 'utf-8');
+  assert.ok(appSrc.includes('inert={isSearchOpen'), 'Main content must be inert while SearchModal is open');
+
+  const footerSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/Footer.tsx'), 'utf-8');
+  assert.ok(footerSrc.includes('inert={isSearchOpen'), 'Footer must be inert while SearchModal is open');
+
+  const modalSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/SearchModal.tsx'),
+    'utf-8'
+  );
+  assert.ok(modalSrc.includes('previouslyFocusedRef'), 'SearchModal must restore focus on close');
+  assert.ok(modalSrc.includes("overflow = 'hidden'"), 'SearchModal must lock background scroll');
+  assert.ok(modalSrc.includes("e.key === 'Tab'"), 'SearchModal must trap Tab focus');
+  assert.ok(modalSrc.includes('clearTimeout'), 'SearchModal must clean up focus timer');
+
+  const changelogSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/ChangelogView.tsx'),
+    'utf-8'
+  );
+  assert.ok(!changelogSrc.includes('var(--danger)'), 'ChangelogView must use defined --error token instead of --danger');
+
+  const cssSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/index.css'), 'utf-8');
+  const expectedCssVars = [
+    '--primary-contrast',
+    '--code-background',
+    '--code-border',
+    '--code-text',
+    '--code-muted',
+    '--code-accent',
+    '--code-success',
+    '--code-error',
+    '--cta-panel-bg',
+    '--cta-panel-border',
+    '--cta-panel-text',
+    '--cta-panel-muted',
+    '--cta-panel-accent',
+    '--error',
+  ];
+  for (const v of expectedCssVars) {
+    assert.ok(cssSrc.includes(`${v}:`), `src/index.css must define ${v}`);
+  }
+  assert.equal(SEMANTIC_PALETTES.light.primaryContrast, '#FFFFFF');
+  assert.equal(SEMANTIC_PALETTES.dark.primaryContrast, '#0B1412');
+  assert.ok(cssSrc.includes('.pk-copy-pop'));
+  assert.ok(cssSrc.includes('[aria-invalid="true"]'));
+});
+
 
 

@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import {
   Copy,
   Check,
+  AlertCircle,
   ArrowRight,
   ArrowLeft,
   Github,
@@ -14,33 +15,28 @@ import { getTranslations } from '../i18n/translations';
 import { Button } from './ui/Button';
 import { CodeBlock } from './CodeBlock';
 import { InteractiveBrandMark } from './InteractiveBrandMark';
+import { useCopyFeedback } from '../lib/clipboard';
+import { MOTION_TRANSITIONS, panelSwitchVariants } from '../lib/motion';
 
 type HeroTab = 'calendar' | 'extraction' | 'text' | 'validation' | 'currency' | 'models';
 
 export function Hero() {
   const { lang, setRoute, navigateToDoc, isRtl } = useApp();
-  const [copiedInstall, setCopiedInstall] = useState(false);
+  const { status: installCopyStatus, copy: copyInstall } = useCopyFeedback(1800);
   const [activeTab, setActiveTab] = useState<HeroTab>('calendar');
 
   const t = getTranslations(lang);
+  const copiedInstall = installCopyStatus === 'copied';
+  const copyErrorInstall = installCopyStatus === 'error';
+  const copyErrorLabel =
+    lang === 'fa' || lang === 'prs-af'
+      ? 'خطا در کپی'
+      : lang === 'tg'
+      ? 'Хатои нусха'
+      : 'Copy failed';
 
-  const copyInstallCommand = async () => {
-    try {
-      await navigator.clipboard.writeText('pip install parsikit');
-      setCopiedInstall(true);
-      setTimeout(() => setCopiedInstall(false), 1800);
-    } catch {
-      const ta = document.createElement('textarea');
-      ta.value = 'pip install parsikit';
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      setCopiedInstall(true);
-      setTimeout(() => setCopiedInstall(false), 1800);
-    }
+  const copyInstallCommand = () => {
+    void copyInstall('pip install parsikit');
   };
 
   // All snippets verified directly against ParsiKit v3.3.4 docs and examples/
@@ -228,25 +224,37 @@ print(card.masked)   # '6037-99**-****-4455'`,
             </div>
 
             {/* Illuminated Install Command Strip */}
-            <div className="pk-install-strip w-full max-w-md flex items-center justify-between gap-3 ps-4 pe-2 py-2 rounded-lg bg-[#0F1B18] border border-[#243832] text-[#E6EFEA]">
-              <div className="flex items-center gap-2.5 font-mono text-sm overflow-x-auto" dir="ltr">
-                <span className="text-[#66C4B6] select-none">$</span>
+            <div className="pk-install-strip w-full max-w-md flex items-center justify-between gap-2 sm:gap-3 ps-4 pe-1.5 py-1.5 rounded-lg bg-[var(--code-background)] border border-[var(--code-border)] text-[var(--code-text)]">
+              <div className="flex items-center gap-2.5 font-mono text-sm overflow-x-auto min-w-0" dir="ltr">
+                <span className="text-[var(--code-prompt)] select-none">$</span>
                 <span className="select-all whitespace-nowrap">pip install parsikit</span>
               </div>
               <button
                 type="button"
                 onClick={copyInstallCommand}
-                aria-label={copiedInstall ? t.hero.copied : t.hero.copyCmd}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs text-[#B4C4BC] hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+                aria-label={copiedInstall ? t.hero.copied : copyErrorInstall ? copyErrorLabel : t.hero.copyCmd}
+                aria-live="polite"
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 min-h-[38px] min-w-[44px] rounded-md text-xs transition-[color,background-color,transform] duration-150 active:scale-[0.97] cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--code-prompt)] ${
+                  copiedInstall
+                    ? 'text-[var(--code-success)] bg-[var(--code-surface-subtle)]'
+                    : copyErrorInstall
+                    ? 'text-[var(--code-error)] bg-[var(--code-surface-subtle)]'
+                    : 'text-[var(--code-muted)] hover:text-[var(--code-text)] hover:bg-[var(--code-surface-subtle)]'
+                }`}
               >
                 {copiedInstall ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-[#76D6A0]" />
-                    <span className="text-[#76D6A0]">{t.hero.copied}</span>
+                    <Check className="w-3.5 h-3.5 pk-copy-pop" aria-hidden="true" />
+                    <span>{t.hero.copied}</span>
+                  </>
+                ) : copyErrorInstall ? (
+                  <>
+                    <AlertCircle className="w-3.5 h-3.5 pk-copy-pop" aria-hidden="true" />
+                    <span>{copyErrorLabel}</span>
                   </>
                 ) : (
                   <>
-                    <Copy className="w-3.5 h-3.5" />
+                    <Copy className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>{t.hero.copyCmd}</span>
                   </>
                 )}
@@ -304,7 +312,7 @@ print(card.masked)   # '6037-99**-****-4455'`,
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`relative px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer min-h-[32px] ${
+                    className={`relative px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer min-h-[38px] ${
                       isActive
                         ? 'text-[var(--text-primary)] font-semibold'
                         : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -314,7 +322,7 @@ print(card.masked)   # '6037-99**-****-4455'`,
                       <motion.span
                         layoutId="heroCodeTabPill"
                         className="absolute inset-0 rounded-md bg-[var(--surface)] border border-[var(--border)]"
-                        transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                        transition={MOTION_TRANSITIONS.spring}
                       />
                     )}
                     <span className="relative z-10">{tab.label}</span>
@@ -327,10 +335,10 @@ print(card.masked)   # '6037-99**-****-4455'`,
           <AnimatePresence mode="wait">
             <motion.div
               key={activeTab}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.16 }}
+              variants={panelSwitchVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
             >
               <CodeBlock
                 title={activeSnippet.title}

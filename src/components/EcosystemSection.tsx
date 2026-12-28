@@ -442,7 +442,7 @@ print(f"{jd} {month_name} {jy} | leap={parsikit.is_jalali_leap(jy)}")`,
                 <button
                   type="button"
                   onClick={() => setRoute('changelog')}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white dark:text-[#0B1412] text-sm font-medium transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-contrast)] text-sm font-medium transition-colors cursor-pointer"
                 >
                   <History className="w-4 h-4" />
                   <span>

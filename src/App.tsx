@@ -48,7 +48,7 @@ function ViewLoader() {
 }
 
 function MainContent() {
-  const { route, lang, setRoute, navigateToDoc, isRtl } = useApp();
+  const { route, lang, setRoute, navigateToDoc, isRtl, isSearchOpen } = useApp();
 
   const getFaqTitle = (idx: number) => {
     switch (idx) {
@@ -138,7 +138,7 @@ function MainContent() {
       <Header />
       <SearchModal />
 
-      <main id="main-content" className="flex-1">
+      <main id="main-content" className="flex-1" inert={isSearchOpen || undefined}>
         {route === 'home' && (
           <>
             <Hero />
@@ -195,7 +195,7 @@ function MainContent() {
             {/* Focused Quickstart CTA Band */}
             <section className="py-16 md:py-20 border-t border-[var(--border)] bg-[var(--background-secondary)]/45">
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="rounded-2xl border border-[#243832] bg-[#0F1B18] text-[#F0F4EE] p-8 sm:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+                <div className="rounded-2xl border border-[var(--cta-panel-border)] bg-[var(--cta-panel-bg)] text-[var(--cta-panel-text)] p-6 sm:p-10 lg:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
                   <div className="max-w-2xl space-y-3">
                     <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
                       {isRtl
@@ -204,7 +204,7 @@ function MainContent() {
                         ? 'Оғози кор бо ParsiKit дар чанд дақиқа'
                         : 'Get started with ParsiKit in minutes'}
                     </h2>
-                    <p className="text-sm sm:text-base text-[#B4C4BC] leading-relaxed">
+                    <p className="text-sm sm:text-base text-[var(--cta-panel-muted)] leading-relaxed">
                       {isRtl
                         ? 'راهنمای نصب و شروع سریع را برای FastAPI، Django و اسکریپت‌های پردازش داده مطالعه کنید.'
                         : lang === 'tg'
@@ -218,7 +218,7 @@ function MainContent() {
                       variant="primary"
                       size="md"
                       onClick={() => navigateToDoc('quickstart')}
-                      className="bg-[#66C4B6] hover:bg-[#88D6CA] text-[#0B1412] dark:bg-[#66C4B6] dark:text-[#0B1412]"
+                      className="bg-[var(--cta-panel-accent)] hover:bg-[var(--cta-panel-accent-hover)] text-[var(--cta-panel-accent-contrast)] dark:bg-[var(--cta-panel-accent)] dark:text-[var(--cta-panel-accent-contrast)]"
                     >
                       {isRtl ? 'راهنمای شروع سریع' : lang === 'tg' ? 'Роҳнамои оғоз' : 'Read Quickstart'}
                     </Button>
@@ -226,7 +226,7 @@ function MainContent() {
                       variant="secondary"
                       size="md"
                       onClick={() => navigateToDoc('installation')}
-                      className="bg-transparent hover:bg-white/10 text-[#F0F4EE] border-[#304A42] hover:border-[#66C4B6]"
+                      className="bg-transparent hover:bg-white/10 text-[var(--cta-panel-text)] border-[var(--cta-panel-secondary-border)] hover:border-[var(--cta-panel-accent)]"
                     >
                       {isRtl ? 'راهنمای نصب' : lang === 'tg' ? 'Дастури насб' : 'Installation'}
                     </Button>

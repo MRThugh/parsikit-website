@@ -154,9 +154,10 @@ export function NotFoundView() {
               key={l}
               type="button"
               onClick={() => setLang(l)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer border ${
+              aria-pressed={lang === l}
+              className={`px-3.5 py-2 min-h-[40px] rounded-lg text-xs font-medium transition-colors cursor-pointer border ${
                 lang === l
-                  ? 'bg-[var(--primary)] text-white dark:text-[#0B1412] border-[var(--primary)]'
+                  ? 'bg-[var(--primary)] text-[var(--primary-contrast)] border-[var(--primary)]'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--surface)] border-[var(--border)] hover:border-[var(--primary)]'
               }`}
             >

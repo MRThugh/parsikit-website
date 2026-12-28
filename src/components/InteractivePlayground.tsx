@@ -10,9 +10,11 @@ import {
   XCircle,
   Copy,
   Check,
+  AlertCircle,
   Info,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { useCopyFeedback } from '../lib/clipboard';
 import {
   toPersianDigits,
   numberToWords,
@@ -72,14 +74,12 @@ export function InteractivePlayground() {
   const [mobileInput, setMobileInput] = useState('09121234567');
   const mobileOperator = detectMobileOperator(mobileInput);
 
-  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const { status: copyStatus, copiedKey, copy } = useCopyFeedback(1800);
   const copyText = (val: string, key: string) => {
-    if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(val).catch(() => {});
-    }
-    setCopiedKey(key);
-    setTimeout(() => setCopiedKey(null), 1800);
+    void copy(val, key);
   };
+  const copyErrorLabel =
+    lang === 'fa' || lang === 'prs-af' ? 'خطا در کپی' : lang === 'tg' ? 'Хатои нусха' : 'Copy failed';
 
   const tools = [
     { id: 'text' as const, name: t.playground.tools.text.name, icon: Sparkles },
@@ -184,15 +184,32 @@ export function InteractivePlayground() {
                 <button
                   type="button"
                   onClick={() => copyText(textResult.cleaned, 'text')}
-                  className="text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-1.5 cursor-pointer min-h-[32px] px-2 py-1 rounded-lg hover:bg-[var(--background-secondary)]"
+                  aria-live="polite"
+                  className={`text-xs flex items-center gap-1.5 cursor-pointer min-h-[38px] min-w-[44px] px-2.5 py-1.5 rounded-lg transition-colors ${
+                    copiedKey === 'text' && copyStatus === 'copied'
+                      ? 'text-[var(--success)] bg-[var(--success-surface)]'
+                      : copiedKey === 'text' && copyStatus === 'error'
+                      ? 'text-[var(--error)] bg-[var(--error-surface)]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--background-secondary)]'
+                  }`}
                 >
-                  {copiedKey === 'text' ? (
-                    <Check className="w-3.5 h-3.5 text-[var(--success)]" />
+                  {copiedKey === 'text' && copyStatus === 'copied' ? (
+                    <Check className="w-3.5 h-3.5 pk-copy-pop" aria-hidden="true" />
+                  ) : copiedKey === 'text' && copyStatus === 'error' ? (
+                    <AlertCircle className="w-3.5 h-3.5 pk-copy-pop" aria-hidden="true" />
                   ) : (
-                    <Copy className="w-3.5 h-3.5" />
+                    <Copy className="w-3.5 h-3.5" aria-hidden="true" />
                   )}
                   <span>
-                    {copiedKey === 'text' ? (isRtl ? 'کپی شد' : 'Copied') : isRtl ? 'کپی' : 'Copy'}
+                    {copiedKey === 'text' && copyStatus === 'copied'
+                      ? isRtl
+                        ? 'کپی شد'
+                        : 'Copied'
+                      : copiedKey === 'text' && copyStatus === 'error'
+                      ? copyErrorLabel
+                      : isRtl
+                      ? 'کپی'
+                      : 'Copy'}
                   </span>
                 </button>
               </div>
@@ -239,6 +256,7 @@ export function InteractivePlayground() {
                 value={nationalCodeInput}
                 onChange={(e) => setNationalCodeInput(e.target.value)}
                 dir="ltr"
+                aria-invalid={nationalCodeInput.length > 0 && !isNationalCodeValid}
                 className={`${inputClass} text-base font-mono tracking-wider`}
                 placeholder="0010123458"
               />
@@ -321,6 +339,7 @@ export function InteractivePlayground() {
                 value={cardInput}
                 onChange={(e) => setCardInput(e.target.value)}
                 dir="ltr"
+                aria-invalid={cardInput.length > 0 && !isCardValid}
                 className={`${inputClass} text-base font-mono tracking-wider`}
                 placeholder="6037991122334455"
               />
@@ -353,9 +372,9 @@ export function InteractivePlayground() {
               </div>
             </div>
 
-            <div className="p-6 rounded-2xl bg-[#0F1B18] border border-[#243832] text-[#F0F4EE]">
-              <div className="flex items-center justify-between mb-8">
-                <span className="font-semibold text-sm tracking-wide">
+            <div className="p-5 sm:p-6 rounded-2xl bg-[var(--code-background)] border border-[var(--code-border)] text-[var(--code-text)]">
+              <div className="flex items-center justify-between gap-2 mb-8">
+                <span className="font-semibold text-sm tracking-wide truncate">
                   {detectedBank
                     ? isRtl
                       ? detectedBank.nameFa
@@ -364,36 +383,36 @@ export function InteractivePlayground() {
                     ? 'شبکه شتاب ایران'
                     : 'Shetab Banking Network'}
                 </span>
-                <span className="font-mono text-xs text-[#8AD7CB]" dir="ltr">
+                <span className="font-mono text-xs text-[var(--code-accent)] shrink-0" dir="ltr">
                   BIN {cardInput.replace(/\D/g, '').slice(0, 6) || '------'}
                 </span>
               </div>
 
               <div
-                className="font-mono text-xl sm:text-2xl tracking-widest text-center mb-8 tabular-nums"
+                className="font-mono text-lg sm:text-2xl tracking-wider sm:tracking-widest text-center mb-8 tabular-nums overflow-x-auto"
                 dir="ltr"
               >
                 {cardInput.match(/.{1,4}/g)?.join('  ') || cardInput}
               </div>
 
-              <div className="flex items-center justify-between text-xs text-[#B4C4BC] flex-wrap gap-3 pt-4 border-t border-[#243832]">
+              <div className="flex items-center justify-between text-xs text-[var(--code-muted)] flex-wrap gap-3 pt-4 border-t border-[var(--code-border)]">
                 <div>
-                  <span className="block text-[#849B91] mb-0.5">
+                  <span className="block text-[var(--code-muted)] mb-0.5">
                     {isRtl ? 'ماسک امنیتی PII' : 'Safe Masked View'}
                   </span>
-                  <span className="font-mono font-medium text-[#F0F4EE]" dir="ltr">
+                  <span className="font-mono font-medium text-[var(--code-text)]" dir="ltr">
                     {maskCard(cardInput)}
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5 font-semibold">
                   {isCardValid ? (
-                    <span className="text-[#76D6A0] flex items-center gap-1.5">
-                      <CheckCircle2 className="w-4 h-4" />
+                    <span className="text-[var(--code-success)] flex items-center gap-1.5">
+                      <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
                       {t.playground.tools.bankCard.validMsg}
                     </span>
                   ) : (
-                    <span className="text-[#FF8983] flex items-center gap-1.5">
-                      <XCircle className="w-4 h-4" />
+                    <span className="text-[var(--code-error)] flex items-center gap-1.5">
+                      <XCircle className="w-4 h-4" aria-hidden="true" />
                       {t.playground.tools.bankCard.invalidMsg}
                     </span>
                   )}
@@ -473,7 +492,7 @@ export function InteractivePlayground() {
         {/* Tool 5: Jalali Calendar */}
         {activeTool === 'calendar' && (
           <div className="max-w-2xl mx-auto flex flex-col gap-6">
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 min-[380px]:grid-cols-3 gap-3">
               <div>
                 <label
                   htmlFor="cal-year-input"
