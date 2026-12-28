@@ -1,11 +1,10 @@
-import React, { useState, useEffect, useRef, useId } from 'react';
+import React, { useState, useEffect, useRef, useId, useMemo } from 'react';
 import { Search, X, BookOpen, ChevronRight, FileText, Code2, Compass } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useApp } from '../context/AppContext';
-import { searchDocumentation, type SearchResult } from '../lib/search';
+import { searchDocumentation, getSearchableDocsForLang, type SearchResult } from '../lib/search';
 import { modalOverlayVariants, modalPanelVariants } from '../lib/motion';
 import { getTranslations } from '../i18n/translations';
-import { ALL_DOCS } from '../data/docsManifest';
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -23,6 +22,7 @@ export function SearchModal() {
   const titleId = useId();
 
   const t = getTranslations(lang);
+  const searchableDocsCount = useMemo(() => getSearchableDocsForLang(lang).length, [lang]);
 
   // Lock body scroll, store/restore trigger focus, and manage initial focus safely
   useEffect(() => {
@@ -125,7 +125,7 @@ export function SearchModal() {
   };
 
   const handleSelect = (item: SearchResult) => {
-    navigateToDoc(item.doc.slug, item.doc.lang);
+    navigateToDoc(item.doc.slug, item.doc.lang, item.matchedHeadingId ? { hash: item.matchedHeadingId } : undefined);
     closeSearch();
   };
 
@@ -142,8 +142,19 @@ export function SearchModal() {
     }
   };
 
-  const totalDocsCount = ALL_DOCS.filter((d) => d.lang === lang).length;
-  const activeOptionId = results[selectedIndex] ? `${listboxId}-opt-${selectedIndex}` : undefined;
+  const hasQuery = query.trim().length > 0;
+  const hasResults = results.length > 0;
+  const activeOptionId = hasResults && results[selectedIndex] ? `${listboxId}-opt-${selectedIndex}` : undefined;
+
+  const liveAnnouncement = !hasQuery
+    ? ''
+    : hasResults
+    ? isRtl
+      ? `${results.length} نتیجه یافت شد`
+      : lang === 'tg'
+      ? `${results.length} натиҷа ёфт шуд`
+      : `${results.length} result${results.length === 1 ? '' : 's'} found`
+    : t.search.noResults;
 
   return (
     <AnimatePresence>
@@ -156,7 +167,7 @@ export function SearchModal() {
           initial="hidden"
           animate="visible"
           exit="exit"
-          className="fixed inset-0 z-50 flex items-start justify-center pt-8 sm:pt-14 md:pt-20 px-3 sm:px-4 bg-[var(--overlay)] backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-start justify-center pt-3 sm:pt-10 md:pt-16 pb-3 [@media(max-height:520px)]:pt-2 [@media(max-height:520px)]:pb-2 px-3 sm:px-4 bg-[var(--overlay)] backdrop-blur-sm"
           onClick={closeSearch}
         >
           <motion.div
@@ -165,22 +176,26 @@ export function SearchModal() {
             initial="hidden"
             animate="visible"
             exit="exit"
-            className="w-full max-w-2xl rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-[var(--shadow-elevated)] overflow-hidden flex flex-col max-h-[85dvh]"
+            className="w-full max-w-2xl rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-[var(--shadow-elevated)] overflow-hidden flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-5rem)] [@media(max-height:520px)]:max-h-[calc(100dvh-1rem)]"
             onClick={(e) => e.stopPropagation()}
           >
             <h2 id={titleId} className="sr-only">
               {t.search.title}
             </h2>
 
+            <div className="sr-only" aria-live="polite" aria-atomic="true">
+              {liveAnnouncement}
+            </div>
+
             {/* Search Input Bar */}
-            <div className="flex items-center px-3 sm:px-4 py-2.5 border-b border-[var(--border)] focus-within:border-[var(--primary)] focus-within:bg-[var(--surface-elevated)]/40 transition-colors gap-2 sm:gap-3">
+            <div className="flex items-center px-3 sm:px-4 py-1.5 [@media(max-height:520px)]:py-1 border-b border-[var(--border)] focus-within:border-[var(--primary)] focus-within:bg-[var(--surface-elevated)]/40 transition-colors gap-1.5 sm:gap-2 shrink-0">
               <Search className="w-4 h-4 text-[var(--primary)] shrink-0" aria-hidden="true" />
               <input
                 ref={inputRef}
                 type="text"
                 role="combobox"
-                aria-expanded={results.length > 0}
-                aria-controls={listboxId}
+                aria-expanded={hasResults}
+                aria-controls={hasResults ? listboxId : undefined}
                 aria-activedescendant={activeOptionId}
                 aria-autocomplete="list"
                 value={query}
@@ -206,71 +221,76 @@ export function SearchModal() {
               <button
                 type="button"
                 onClick={closeSearch}
-                className="hidden sm:inline-flex items-center justify-center px-2 py-1 min-h-[32px] text-[11px] font-mono rounded border border-[var(--border)] bg-[var(--surface-elevated)] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer shrink-0"
+                className="inline-flex items-center justify-center px-2.5 min-h-[44px] min-w-[44px] text-[11px] font-mono rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer shrink-0"
                 aria-label="Close search"
               >
-                ESC
+                <span className="hidden sm:inline">ESC</span>
+                <X className="w-4 h-4 sm:hidden" aria-hidden="true" />
               </button>
             </div>
 
-            {/* Results List */}
-            <div
-              id={listboxId}
-              role="listbox"
-              aria-label={t.search.title}
-              className="flex-1 overflow-y-auto p-2 divide-y divide-[var(--border)]/50"
-            >
-              {query.trim().length > 0 && results.length === 0 && (
+            {/* Scrollable Body */}
+            <div className="flex-1 overflow-y-auto overscroll-contain p-2">
+              {hasResults && (
+                <div
+                  id={listboxId}
+                  role="listbox"
+                  aria-label={t.search.title}
+                  className="divide-y divide-[var(--border)]/50"
+                >
+                  {results.map((item, idx) => {
+                    const isSelected = idx === selectedIndex;
+                    return (
+                      <button
+                        key={item.doc.id + idx}
+                        id={`${listboxId}-opt-${idx}`}
+                        type="button"
+                        role="option"
+                        aria-selected={isSelected}
+                        onClick={() => handleSelect(item)}
+                        onMouseEnter={() => setSelectedIndex(idx)}
+                        className={`w-full text-start p-3.5 rounded-xl transition-colors flex flex-col gap-1 cursor-pointer min-h-[44px] border ${
+                          isSelected
+                            ? 'bg-[var(--primary-surface)] border-[var(--primary)]/25'
+                            : 'hover:bg-[var(--surface-elevated)] border-transparent'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between w-full gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            {getCategoryIcon(item.doc.category)}
+                            <span className="font-semibold text-sm text-[var(--text-primary)] truncate">
+                              {item.doc.title}
+                            </span>
+                          </div>
+                          <span className="text-[11px] text-[var(--text-muted)] uppercase tracking-wider font-mono shrink-0">
+                            {item.doc.category}
+                          </span>
+                        </div>
+
+                        {item.matchedHeading && (
+                          <div className="text-xs text-[var(--primary)] font-medium flex items-center gap-1">
+                            <ChevronRight className="w-3 h-3 rtl:rotate-180 shrink-0" aria-hidden="true" />
+                            <span>{item.matchedHeading}</span>
+                          </div>
+                        )}
+
+                        <p className="text-xs text-[var(--text-secondary)] line-clamp-2 leading-relaxed">
+                          {item.snippet}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {hasQuery && !hasResults && (
                 <div role="status" className="p-8 text-center text-[var(--text-secondary)] text-sm">
                   <p>{t.search.noResults}</p>
                 </div>
               )}
 
-              {results.map((item, idx) => {
-                const isSelected = idx === selectedIndex;
-                return (
-                  <button
-                    key={item.doc.id + idx}
-                    id={`${listboxId}-opt-${idx}`}
-                    type="button"
-                    role="option"
-                    aria-selected={isSelected}
-                    onClick={() => handleSelect(item)}
-                    onMouseEnter={() => setSelectedIndex(idx)}
-                    className={`w-full text-start p-3.5 rounded-xl transition-colors flex flex-col gap-1 cursor-pointer min-h-[44px] border ${
-                      isSelected
-                        ? 'bg-[var(--primary-surface)] border-[var(--primary)]/25'
-                        : 'hover:bg-[var(--surface-elevated)] border-transparent'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between w-full gap-2">
-                      <div className="flex items-center gap-2 min-w-0">
-                        {getCategoryIcon(item.doc.category)}
-                        <span className="font-semibold text-sm text-[var(--text-primary)] truncate">
-                          {item.doc.title}
-                        </span>
-                      </div>
-                      <span className="text-[11px] text-[var(--text-muted)] uppercase tracking-wider font-mono shrink-0">
-                        {item.doc.category}
-                      </span>
-                    </div>
-
-                    {item.matchedHeading && (
-                      <div className="text-xs text-[var(--primary)] font-medium flex items-center gap-1">
-                        <ChevronRight className="w-3 h-3 rtl:rotate-180 shrink-0" aria-hidden="true" />
-                        <span>{item.matchedHeading}</span>
-                      </div>
-                    )}
-
-                    <p className="text-xs text-[var(--text-secondary)] line-clamp-2 leading-relaxed">
-                      {item.snippet}
-                    </p>
-                  </button>
-                );
-              })}
-
-              {!query.trim() && (
-                <div className="p-5 sm:p-6 text-center text-xs text-[var(--text-muted)] space-y-3">
+              {!hasQuery && (
+                <div className="p-4 sm:p-6 [@media(max-height:520px)]:p-3 text-center text-xs text-[var(--text-muted)] space-y-3">
                   <p className="font-medium text-[var(--text-secondary)]">
                     {isRtl ? 'موضوعات پیشنهادی:' : 'Suggested topics:'}
                   </p>
@@ -286,7 +306,7 @@ export function SearchModal() {
                           setQuery(tag);
                           inputRef.current?.focus();
                         }}
-                        className="px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] hover:border-[var(--primary)]/50 text-[var(--text-primary)] transition-colors cursor-pointer min-h-[40px]"
+                        className="px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] hover:border-[var(--primary)]/50 text-[var(--text-primary)] transition-colors cursor-pointer min-h-[44px] min-w-[44px] inline-flex items-center justify-center"
                       >
                         {tag}
                       </button>
@@ -297,14 +317,14 @@ export function SearchModal() {
             </div>
 
             {/* Footer shortcuts */}
-            <div className="px-4 py-2.5 border-t border-[var(--border)] bg-[var(--surface-elevated)] flex items-center justify-between text-[11px] text-[var(--text-muted)] gap-2 flex-wrap">
-              <div className="flex items-center gap-3">
+            <div className="px-4 py-2 [@media(max-height:520px)]:py-1.5 border-t border-[var(--border)] bg-[var(--surface-elevated)] flex items-center justify-between text-[11px] text-[var(--text-muted)] gap-2 flex-wrap shrink-0">
+              <div className="flex items-center gap-3 [@media(max-height:520px)]:hidden">
                 <span>{isRtl ? 'پیمایش با کلیدهای جهت‌نما' : 'Arrow keys to navigate'}</span>
                 <span aria-hidden="true">·</span>
                 <span>{isRtl ? 'انتخاب با اینتر' : 'Enter to open'}</span>
               </div>
-              <span className="font-mono text-[10px] tabular-nums">
-                {totalDocsCount} {isRtl ? 'سند در دسترس' : 'docs indexed'}
+              <span className={`text-[11px] tabular-nums ${isRtl ? '' : 'font-mono text-[10px]'}`}>
+                {searchableDocsCount} {isRtl ? 'سند در دسترس' : 'docs indexed'}
               </span>
             </div>
           </motion.div>

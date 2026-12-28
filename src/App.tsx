@@ -169,7 +169,7 @@ function MainContent() {
                   <button
                     type="button"
                     onClick={() => setRoute('architecture')}
-                    className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--primary)] hover:underline cursor-pointer shrink-0"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-medium text-[var(--primary)] hover:underline cursor-pointer shrink-0"
                   >
                     <span>
                       {lang === 'fa' || lang === 'prs-af'

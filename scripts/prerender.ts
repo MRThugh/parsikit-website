@@ -16,6 +16,7 @@ import {
 } from '../src/config/site';
 import { buildWebManifest } from '../src/lib/manifest';
 import { escapeHtml } from '../src/lib/markdown';
+import { getSearchableDocsForLang } from '../src/lib/search';
 
 export function renderHtmlTemplate(
   baseHtml: string,
@@ -261,12 +262,12 @@ export function renderHtmlTemplate(
   if (activeDoc) {
     const renderedBody = renderMarkdownToHtml(activeDoc.content, activeDoc.slug, lang);
 
-    // Sidebar items for current language
-    const currentLangDocs = ALL_DOCS.filter((d) => d.lang === lang);
+    // Sidebar items for current language (shared rule with runtime)
+    const currentLangDocs = getSearchableDocsForLang(lang);
     const sidebarHtml = currentLangDocs
       .map((d) => {
         const isCurrent = d.slug === activeDoc.slug;
-        return `<li><a href="${basePath}/${lang}/docs/${d.slug}" class="${isCurrent ? 'font-bold text-[#126E68] dark:text-[#52C5BE]' : 'hover:underline'}">${d.title}</a></li>`;
+        return `<li><a href="${basePath}/${d.lang}/docs/${d.slug}" class="${isCurrent ? 'font-bold text-[#14635D] dark:text-[#66C4B6]' : 'hover:underline'}">${escapeHtml(d.title)}</a></li>`;
       })
       .join('\n');
 
@@ -274,10 +275,10 @@ export function renderHtmlTemplate(
     const tocHtml =
       activeDoc.headings.length > 0
         ? `<aside class="hidden lg:block w-64 shrink-0 text-sm">
-            <div class="sticky top-24 p-4 rounded-xl border border-stone-200 dark:border-white/10 bg-white/50 dark:bg-stone-900/40">
-              <h3 class="font-bold text-xs uppercase tracking-wider text-stone-500 mb-3">${t.docs.onThisPage}</h3>
-              <ul class="space-y-1.5 text-stone-600 dark:text-stone-300">
-                ${activeDoc.headings.map((h) => `<li class="${h.level === 3 ? (isRtl ? 'pr-4' : 'pl-4') : ''}"><a href="#${h.id}" class="hover:text-[#126E68] dark:hover:text-[#52C5BE] transition-colors">${h.text}</a></li>`).join('\n')}
+            <div class="sticky top-24 p-4 rounded-xl border border-[#DBD4C6] dark:border-[#283C36] bg-white dark:bg-[#142420]">
+              <h3 class="font-bold text-xs uppercase tracking-wider text-[#5F7069] dark:text-[#8FA59B] mb-3">${t.docs.onThisPage}</h3>
+              <ul class="space-y-1.5 text-[#4E5E57] dark:text-[#B4C4BC]">
+                ${activeDoc.headings.map((h) => `<li class="${h.level === 3 ? (isRtl ? 'pr-4' : 'pl-4') : ''}"><a href="#${h.id}" class="hover:text-[#14635D] dark:hover:text-[#66C4B6] transition-colors">${h.text}</a></li>`).join('\n')}
               </ul>
             </div>
           </aside>`
@@ -285,26 +286,26 @@ export function renderHtmlTemplate(
 
     rootContent = `
       <div class="min-h-screen flex flex-col">
-        <header class="sticky top-0 z-40 w-full border-b border-stone-200/80 dark:border-white/10 bg-[#FAF7F2]/80 dark:bg-[#0E1413]/80 backdrop-blur-md">
+        <header class="sticky top-0 z-40 w-full border-b border-[#DBD4C6] dark:border-[#283C36] bg-[#F6F3EC]/95 dark:bg-[#0B1412]/95 backdrop-blur-md">
           <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
-            <a href="${basePath}/${lang}" class="font-bold text-lg flex items-center gap-2 text-stone-900 dark:text-white">
-              <span class="w-8 h-8 rounded-lg bg-[#126E68] text-white flex items-center justify-center font-bold">P</span>
+            <a href="${basePath}/${lang}" class="font-bold text-lg flex items-center gap-2 text-[#1B2622] dark:text-[#F0F4EE]">
+              <span class="w-8 h-8 rounded-lg bg-[#14635D] text-white flex items-center justify-center font-bold">P</span>
               <span>ParsiKit</span>
             </a>
             <nav class="flex items-center gap-6 text-sm font-medium">
-              <a href="${basePath}/${lang}/docs/installation" class="text-[#126E68] dark:text-[#52C5BE]">${navLinks.docs}</a>
-              <a href="${basePath}/${lang}/playground" class="hover:text-[#126E68] dark:hover:text-[#52C5BE]">${navLinks.playground}</a>
-              <a href="${basePath}/${lang}/architecture" class="hover:text-[#126E68] dark:hover:text-[#52C5BE]">${navLinks.architecture}</a>
-              <a href="${basePath}/${lang}/changelog" class="hover:text-[#126E68] dark:hover:text-[#52C5BE]">${navLinks.changelog}</a>
-              <a href="${REPO_METADATA.repository}" target="_blank" rel="noopener noreferrer" class="hover:text-[#126E68]">GitHub</a>
+              <a href="${basePath}/${lang}/docs/installation" class="text-[#14635D] dark:text-[#66C4B6]">${navLinks.docs}</a>
+              <a href="${basePath}/${lang}/playground" class="hover:text-[#14635D] dark:hover:text-[#66C4B6]">${navLinks.playground}</a>
+              <a href="${basePath}/${lang}/architecture" class="hover:text-[#14635D] dark:hover:text-[#66C4B6]">${navLinks.architecture}</a>
+              <a href="${basePath}/${lang}/changelog" class="hover:text-[#14635D] dark:hover:text-[#66C4B6]">${navLinks.changelog}</a>
+              <a href="${REPO_METADATA.repository}" target="_blank" rel="noopener noreferrer" class="hover:text-[#14635D] dark:hover:text-[#66C4B6]">GitHub</a>
             </nav>
           </div>
         </header>
 
         <div class="max-w-7xl mx-auto px-4 py-8 flex gap-8 flex-1 w-full">
           <!-- Sidebar Navigation -->
-          <nav class="hidden md:block w-64 shrink-0 text-sm border-e border-stone-200 dark:border-white/10 pe-6">
-            <h2 class="font-bold text-xs uppercase tracking-wider text-stone-500 mb-4">${navLinks.docs}</h2>
+          <nav class="hidden md:block w-64 shrink-0 text-sm border-e border-[#DBD4C6] dark:border-[#283C36] pe-6">
+            <h2 class="font-bold text-xs uppercase tracking-wider text-[#5F7069] dark:text-[#8FA59B] mb-4">${navLinks.docs}</h2>
             <ul class="space-y-2">
               ${sidebarHtml}
             </ul>
@@ -312,12 +313,12 @@ export function renderHtmlTemplate(
 
           <!-- Main Rendered Markdown Article -->
           <main class="flex-1 min-w-0">
-            <article class="prose dark:prose-invert max-w-none">
-              <div class="mb-6 pb-6 border-b border-stone-200 dark:border-white/10">
-                <span class="text-xs font-mono uppercase tracking-widest text-[#126E68] dark:text-[#52C5BE] font-bold">
+            <article class="max-w-none">
+              <div class="mb-6 pb-6 border-b border-[#DBD4C6] dark:border-[#283C36]">
+                <span class="text-xs font-mono uppercase tracking-widest text-[#14635D] dark:text-[#66C4B6] font-bold">
                   v${REPO_METADATA.version} • ${activeDoc.category}
                 </span>
-                <p class="text-stone-600 dark:text-stone-300 mt-2 text-base leading-relaxed">${escapeHtml(activeDoc.summary)}</p>
+                <p class="text-[#4E5E57] dark:text-[#B4C4BC] mt-2 text-base leading-relaxed">${escapeHtml(activeDoc.summary)}</p>
               </div>
               <div class="markdown-body">
                 ${renderedBody}
@@ -329,7 +330,7 @@ export function renderHtmlTemplate(
           ${tocHtml}
         </div>
 
-        <footer class="p-6 border-t border-stone-200 dark:border-white/10 text-center text-sm text-stone-500 dark:text-stone-400">
+        <footer class="p-6 border-t border-[#DBD4C6] dark:border-[#283C36] text-center text-sm text-[#5F7069] dark:text-[#8FA59B]">
           <p>ParsiKit — Built by Ali Kamrani (<a href="https://github.com/MRThugh" class="underline">@MRThugh</a>). MIT License.</p>
         </footer>
       </div>`;
@@ -401,12 +402,12 @@ export function renderHtmlTemplate(
   } else if (route === 'playground') {
     rootContent = `
       <div class="min-h-screen flex flex-col">
-        <header class="p-6 border-b border-stone-200 dark:border-white/10">
+        <header class="p-6 border-b border-[#DBD4C6] dark:border-[#283C36]">
           <nav class="max-w-7xl mx-auto flex items-center justify-between">
-            <a href="${basePath}/${lang}" class="font-bold text-xl text-stone-900 dark:text-white">ParsiKit</a>
+            <a href="${basePath}/${lang}" class="font-bold text-xl text-[#1B2622] dark:text-[#F0F4EE]">ParsiKit</a>
             <div class="flex gap-6 text-sm font-medium">
               <a href="${basePath}/${lang}/docs/installation">${navLinks.docs}</a>
-              <a href="${basePath}/${lang}/playground" class="text-[#126E68]">${navLinks.playground}</a>
+              <a href="${basePath}/${lang}/playground" class="text-[#14635D] dark:text-[#66C4B6]">${navLinks.playground}</a>
               <a href="${basePath}/${lang}/architecture">${navLinks.architecture}</a>
               <a href="${basePath}/${lang}/changelog">${navLinks.changelog}</a>
             </div>
@@ -414,11 +415,11 @@ export function renderHtmlTemplate(
         </header>
 
         <main class="max-w-5xl mx-auto px-4 py-12 flex-1">
-          <h1 class="text-3xl font-extrabold mb-4 text-stone-900 dark:text-white">${meta.title}</h1>
-          <p class="text-stone-600 dark:text-stone-300 mb-8">${meta.description}</p>
-          <div class="p-8 rounded-2xl border border-stone-200 dark:border-white/10 bg-white/60 dark:bg-stone-900/40">
+          <h1 class="text-3xl font-extrabold mb-4 text-[#1B2622] dark:text-[#F0F4EE]">${meta.title}</h1>
+          <p class="text-[#4E5E57] dark:text-[#B4C4BC] mb-8">${meta.description}</p>
+          <div class="p-8 rounded-2xl border border-[#DBD4C6] dark:border-[#283C36] bg-white dark:bg-[#142420]">
             <h2 class="text-xl font-bold mb-4">${t.playground.runOnline}</h2>
-            <ul class="list-disc ps-6 space-y-2 text-stone-600 dark:text-stone-300 text-sm">
+            <ul class="list-disc ps-6 space-y-2 text-[#4E5E57] dark:text-[#B4C4BC] text-sm">
               <li>${t.playground.tools.text.name} — ${t.playground.tools.text.desc}</li>
               <li>${t.playground.tools.nationalCode.name} — ${t.playground.tools.nationalCode.desc}</li>
               <li>${t.playground.tools.bankCard.name} — ${t.playground.tools.bankCard.desc}</li>
@@ -428,45 +429,45 @@ export function renderHtmlTemplate(
           </div>
         </main>
 
-        <footer class="p-6 border-t border-stone-200 dark:border-white/10 text-center text-sm text-stone-500">
+        <footer class="p-6 border-t border-[#DBD4C6] dark:border-[#283C36] text-center text-sm text-[#5F7069] dark:text-[#8FA59B]">
           <p>${t.footer.copyright}</p>
         </footer>
       </div>`;
   } else if (route === 'architecture') {
     rootContent = `
       <div class="min-h-screen flex flex-col">
-        <header class="p-6 border-b border-stone-200 dark:border-white/10">
+        <header class="p-6 border-b border-[#DBD4C6] dark:border-[#283C36]">
           <nav class="max-w-7xl mx-auto flex items-center justify-between">
-            <a href="${basePath}/${lang}" class="font-bold text-xl text-stone-900 dark:text-white">ParsiKit</a>
+            <a href="${basePath}/${lang}" class="font-bold text-xl text-[#1B2622] dark:text-[#F0F4EE]">ParsiKit</a>
             <div class="flex gap-6 text-sm font-medium">
               <a href="${basePath}/${lang}/docs/installation">${navLinks.docs}</a>
               <a href="${basePath}/${lang}/playground">${navLinks.playground}</a>
-              <a href="${basePath}/${lang}/architecture" class="text-[#126E68]">${navLinks.architecture}</a>
+              <a href="${basePath}/${lang}/architecture" class="text-[#14635D] dark:text-[#66C4B6]">${navLinks.architecture}</a>
               <a href="${basePath}/${lang}/changelog">${navLinks.changelog}</a>
             </div>
           </nav>
         </header>
 
         <main class="max-w-4xl mx-auto px-4 py-12 flex-1">
-          <h1 class="text-3xl font-extrabold mb-4 text-stone-900 dark:text-white">${meta.title}</h1>
-          <p class="text-stone-600 dark:text-stone-300 mb-8">${meta.description}</p>
-          <div class="space-y-6 text-stone-700 dark:text-stone-300">
-            <div class="p-6 rounded-2xl border border-stone-200 dark:border-white/10 bg-white/60 dark:bg-stone-900/40">
-              <h2 class="text-xl font-bold mb-2 text-stone-900 dark:text-white">1. Zero External Runtime Dependencies</h2>
+          <h1 class="text-3xl font-extrabold mb-4 text-[#1B2622] dark:text-[#F0F4EE]">${meta.title}</h1>
+          <p class="text-[#4E5E57] dark:text-[#B4C4BC] mb-8">${meta.description}</p>
+          <div class="space-y-6 text-[#4E5E57] dark:text-[#B4C4BC]">
+            <div class="p-6 rounded-2xl border border-[#DBD4C6] dark:border-[#283C36] bg-white dark:bg-[#142420]">
+              <h2 class="text-xl font-bold mb-2 text-[#1B2622] dark:text-[#F0F4EE]">1. Zero External Runtime Dependencies</h2>
               <p class="text-sm">ParsiKit is built exclusively with Python standard library capabilities, preventing dependency hell and supply chain vulnerabilities.</p>
             </div>
-            <div class="p-6 rounded-2xl border border-stone-200 dark:border-white/10 bg-white/60 dark:bg-stone-900/40">
-              <h2 class="text-xl font-bold mb-2 text-stone-900 dark:text-white">2. Thread-Safe In-Memory Cache</h2>
+            <div class="p-6 rounded-2xl border border-[#DBD4C6] dark:border-[#283C36] bg-white dark:bg-[#142420]">
+              <h2 class="text-xl font-bold mb-2 text-[#1B2622] dark:text-[#F0F4EE]">2. Thread-Safe In-Memory Cache</h2>
               <p class="text-sm">High-frequency calculations such as number-to-words and astronomical calculations are backed by an internal thread-safe LRU cache.</p>
             </div>
-            <div class="p-6 rounded-2xl border border-stone-200 dark:border-white/10 bg-white/60 dark:bg-stone-900/40">
-              <h2 class="text-xl font-bold mb-2 text-stone-900 dark:text-white">3. Object-Oriented Domain Models</h2>
+            <div class="p-6 rounded-2xl border border-[#DBD4C6] dark:border-[#283C36] bg-white dark:bg-[#142420]">
+              <h2 class="text-xl font-bold mb-2 text-[#1B2622] dark:text-[#F0F4EE]">3. Object-Oriented Domain Models</h2>
               <p class="text-sm">Domain entities in <code>parsikit.models</code> integrate directly with Pydantic v2, FastAPI, and Django form validation pipelines.</p>
             </div>
           </div>
         </main>
 
-        <footer class="p-6 border-t border-stone-200 dark:border-white/10 text-center text-sm text-stone-500">
+        <footer class="p-6 border-t border-[#DBD4C6] dark:border-[#283C36] text-center text-sm text-[#5F7069] dark:text-[#8FA59B]">
           <p>${t.footer.copyright}</p>
         </footer>
       </div>`;
@@ -476,50 +477,50 @@ export function renderHtmlTemplate(
       <div class="p-6 rounded-2xl border border-[#DBD4C6] dark:border-[#283C36] bg-white dark:bg-[#142420] mb-6">
         <div class="flex items-center justify-between mb-4">
           <span class="text-lg font-bold text-[#1B2622] dark:text-[#F0F4EE]">v${escapeHtml(r.version)}</span>
-          <time class="text-xs font-mono text-[#667770]">${escapeHtml(r.date)}</time>
+          <time class="text-xs font-mono text-[#5F7069] dark:text-[#8FA59B]">${escapeHtml(r.date)}</time>
         </div>
-        ${r.security && r.security.length > 0 ? `<h3 class="font-bold text-xs uppercase text-rose-700 dark:text-rose-400 mb-2">Security</h3><ul class="list-disc ps-5 text-sm space-y-1 mb-4">${r.security.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}</ul>` : ''}
-        ${r.fixed.length > 0 ? `<h3 class="font-bold text-xs uppercase text-amber-700 dark:text-amber-400 mb-2">${escapeHtml(t.changelog.fixed)}</h3><ul class="list-disc ps-5 text-sm space-y-1 mb-4">${r.fixed.map((f) => `<li>${escapeHtml(f)}</li>`).join('')}</ul>` : ''}
-        ${r.added.length > 0 ? `<h3 class="font-bold text-xs uppercase text-emerald-700 dark:text-emerald-400 mb-2">${escapeHtml(t.changelog.added)}</h3><ul class="list-disc ps-5 text-sm space-y-1 mb-4">${r.added.map((a) => `<li>${escapeHtml(a)}</li>`).join('')}</ul>` : ''}
-        ${r.changed.length > 0 ? `<h3 class="font-bold text-xs uppercase text-sky-700 dark:text-sky-400 mb-2">${escapeHtml(t.changelog.changed)}</h3><ul class="list-disc ps-5 text-sm space-y-1 mb-4">${r.changed.map((c) => `<li>${escapeHtml(c)}</li>`).join('')}</ul>` : ''}
+        ${r.security && r.security.length > 0 ? `<h3 class="font-bold text-xs uppercase text-[#1F6841] dark:text-[#76D6A0] mb-2">Security</h3><ul class="list-disc ps-5 text-sm space-y-1 mb-4">${r.security.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}</ul>` : ''}
+        ${r.fixed.length > 0 ? `<h3 class="font-bold text-xs uppercase text-[#855810] dark:text-[#E6C078] mb-2">${escapeHtml(t.changelog.fixed)}</h3><ul class="list-disc ps-5 text-sm space-y-1 mb-4">${r.fixed.map((f) => `<li>${escapeHtml(f)}</li>`).join('')}</ul>` : ''}
+        ${r.added.length > 0 ? `<h3 class="font-bold text-xs uppercase text-[#14635D] dark:text-[#66C4B6] mb-2">${escapeHtml(t.changelog.added)}</h3><ul class="list-disc ps-5 text-sm space-y-1 mb-4">${r.added.map((a) => `<li>${escapeHtml(a)}</li>`).join('')}</ul>` : ''}
+        ${r.changed.length > 0 ? `<h3 class="font-bold text-xs uppercase text-[#9E742B] dark:text-[#D7B46A] mb-2">${escapeHtml(t.changelog.changed)}</h3><ul class="list-disc ps-5 text-sm space-y-1 mb-4">${r.changed.map((c) => `<li>${escapeHtml(c)}</li>`).join('')}</ul>` : ''}
         ${r.documentation && r.documentation.length > 0 ? `<h3 class="font-bold text-xs uppercase text-[#14635D] dark:text-[#66C4B6] mb-2">Documentation</h3><ul class="list-disc ps-5 text-sm space-y-1 mb-4">${r.documentation.map((d) => `<li>${escapeHtml(d)}</li>`).join('')}</ul>` : ''}
-        ${r.packaging && r.packaging.length > 0 ? `<h3 class="font-bold text-xs uppercase text-[#667770] mb-2">Packaging</h3><ul class="list-disc ps-5 text-sm space-y-1">${r.packaging.map((p) => `<li>${escapeHtml(p)}</li>`).join('')}</ul>` : ''}
+        ${r.packaging && r.packaging.length > 0 ? `<h3 class="font-bold text-xs uppercase text-[#5F7069] dark:text-[#8FA59B] mb-2">Packaging</h3><ul class="list-disc ps-5 text-sm space-y-1">${r.packaging.map((p) => `<li>${escapeHtml(p)}</li>`).join('')}</ul>` : ''}
       </div>
     `
     ).join('\n');
 
     rootContent = `
       <div class="min-h-screen flex flex-col">
-        <header class="p-6 border-b border-stone-200 dark:border-white/10">
+        <header class="p-6 border-b border-[#DBD4C6] dark:border-[#283C36]">
           <nav class="max-w-7xl mx-auto flex items-center justify-between">
-            <a href="${basePath}/${lang}" class="font-bold text-xl text-stone-900 dark:text-white">ParsiKit</a>
+            <a href="${basePath}/${lang}" class="font-bold text-xl text-[#1B2622] dark:text-[#F0F4EE]">ParsiKit</a>
             <div class="flex gap-6 text-sm font-medium">
               <a href="${basePath}/${lang}/docs/installation">${navLinks.docs}</a>
               <a href="${basePath}/${lang}/playground">${navLinks.playground}</a>
               <a href="${basePath}/${lang}/architecture">${navLinks.architecture}</a>
-              <a href="${basePath}/${lang}/changelog" class="text-[#126E68]">${navLinks.changelog}</a>
+              <a href="${basePath}/${lang}/changelog" class="text-[#14635D] dark:text-[#66C4B6]">${navLinks.changelog}</a>
             </div>
           </nav>
         </header>
 
         <main class="max-w-4xl mx-auto px-4 py-12 flex-1">
-          <h1 class="text-3xl font-extrabold mb-4 text-stone-900 dark:text-white">${meta.title}</h1>
-          <p class="text-stone-600 dark:text-stone-300 mb-8">${meta.description}</p>
+          <h1 class="text-3xl font-extrabold mb-4 text-[#1B2622] dark:text-[#F0F4EE]">${meta.title}</h1>
+          <p class="text-[#4E5E57] dark:text-[#B4C4BC] mb-8">${meta.description}</p>
           <div class="space-y-6">
             ${releaseListHtml}
           </div>
         </main>
 
-        <footer class="p-6 border-t border-stone-200 dark:border-white/10 text-center text-sm text-stone-500">
+        <footer class="p-6 border-t border-[#DBD4C6] dark:border-[#283C36] text-center text-sm text-[#5F7069] dark:text-[#8FA59B]">
           <p>${t.footer.copyright}</p>
         </footer>
       </div>`;
   } else if (route === 'not-found') {
     rootContent = `
       <div class="min-h-screen flex flex-col">
-        <header class="p-6 border-b border-stone-200 dark:border-white/10">
+        <header class="p-6 border-b border-[#DBD4C6] dark:border-[#283C36]">
           <nav class="max-w-7xl mx-auto flex items-center justify-between">
-            <a href="${basePath}/${lang}" class="font-bold text-xl text-stone-900 dark:text-white">ParsiKit</a>
+            <a href="${basePath}/${lang}" class="font-bold text-xl text-[#1B2622] dark:text-[#F0F4EE]">ParsiKit</a>
             <div class="flex gap-6 text-sm font-medium">
               <a href="${basePath}/${lang}/docs/installation">${navLinks.docs}</a>
               <a href="${basePath}/${lang}/playground">${navLinks.playground}</a>
@@ -530,16 +531,16 @@ export function renderHtmlTemplate(
         </header>
 
         <main class="max-w-xl mx-auto px-4 py-20 flex-1 flex flex-col items-center justify-center text-center">
-          <span class="font-mono text-7xl font-extrabold text-[#126E68] dark:text-[#52C5BE] mb-4">404</span>
-          <h1 class="text-3xl font-extrabold text-stone-900 dark:text-white mb-4">${meta.title}</h1>
-          <p class="text-stone-600 dark:text-stone-300 text-base mb-8">${meta.description}</p>
+          <span class="font-mono text-7xl font-extrabold text-[#14635D] dark:text-[#66C4B6] mb-4">404</span>
+          <h1 class="text-3xl font-extrabold text-[#1B2622] dark:text-[#F0F4EE] mb-4">${meta.title}</h1>
+          <p class="text-[#4E5E57] dark:text-[#B4C4BC] text-base mb-8">${meta.description}</p>
           <div class="flex flex-wrap gap-4 justify-center">
-            <a href="${basePath}/${lang}" class="px-6 py-3 rounded-xl bg-[#126E68] text-white font-medium hover:bg-[#0E5853] transition-colors">Return Home</a>
-            <a href="${basePath}/${lang}/docs/installation" class="px-6 py-3 rounded-xl border border-stone-300 dark:border-white/20 font-medium hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors">Browse Documentation</a>
+            <a href="${basePath}/${lang}" class="px-6 py-3 rounded-xl bg-[#14635D] text-white font-medium hover:bg-[#0E4D48] transition-colors">Return Home</a>
+            <a href="${basePath}/${lang}/docs/installation" class="px-6 py-3 rounded-xl border border-[#DBD4C6] dark:border-[#283C36] font-medium hover:bg-[#EDE8DC] dark:hover:bg-[#1B2E29] transition-colors">Browse Documentation</a>
           </div>
         </main>
 
-        <footer class="p-6 border-t border-stone-200 dark:border-white/10 text-center text-sm text-stone-500">
+        <footer class="p-6 border-t border-[#DBD4C6] dark:border-[#283C36] text-center text-sm text-[#5F7069] dark:text-[#8FA59B]">
           <p>${t.footer.copyright}</p>
         </footer>
       </div>`;

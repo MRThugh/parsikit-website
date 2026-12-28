@@ -26,7 +26,8 @@ import {
   gregorianToJalali,
   jalaliToGregorian,
 } from './jalali';
-import { searchDocumentation } from './search';
+import { searchDocumentation, getSearchableDocsForLang } from './search';
+import { buildWebManifest } from './manifest';
 import { parseRoutePath, buildRoutePath, checkLegacyRedirect, VALID_LANGS } from './router';
 import { copyTextToClipboard } from './clipboard';
 import { getSearchShortcutLabel } from './motion';
@@ -720,18 +721,12 @@ test('sync regression: downloadWithConcurrency aborts peers and waits for settle
   assert.equal(launched, 2);
 });
 
-test('brand asset integrity: public/assets/parsi-kit.svg is byte-for-byte identical to original attachment', () => {
-  const originalPath = path.resolve(
-    process.cwd(),
-    'public/assets/aistudio/Paste_December_28__2026_-_9_20PM_c01b4481'
-  );
+test('brand asset integrity: public/assets/parsi-kit.svg matches canonical SHA-256 and stays sandboxed', () => {
   const publicPath = path.resolve(process.cwd(), 'public/assets/parsi-kit.svg');
   assert.ok(fs.existsSync(publicPath), 'public/assets/parsi-kit.svg must exist');
 
-  const originalHash = crypto.createHash('sha256').update(fs.readFileSync(originalPath)).digest('hex');
   const publicHash = crypto.createHash('sha256').update(fs.readFileSync(publicPath)).digest('hex');
   assert.equal(publicHash, 'c01b448163a135d920bc336602728627ab737f51784c5656ac6af7f75a83245b');
-  assert.equal(publicHash, originalHash);
 
   const componentSrc = fs.readFileSync(
     path.resolve(process.cwd(), 'src/components/InteractiveBrandMark.tsx'),
@@ -920,6 +915,69 @@ test('ui/a11y regression: single <main>, CopyButton, Header breakpoint, SearchMo
   assert.equal(SEMANTIC_PALETTES.dark.primaryContrast, '#0B1412');
   assert.ok(cssSrc.includes('.pk-copy-pop'));
   assert.ok(cssSrc.includes('[aria-invalid="true"]'));
+});
+
+test('remediation regression: SearchModal ARIA, doc count parity, base-path assets, manifest tokens, overflow & race guards', () => {
+  // 1. Searchable doc count matches shared helper across all locales (25 localized + 13 EN dev docs = 38)
+  for (const lang of VALID_LANGS) {
+    const docs = getSearchableDocsForLang(lang);
+    assert.equal(docs.length, 38, `Expected 38 searchable docs for locale ${lang}`);
+  }
+
+  const searchModalSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/SearchModal.tsx'),
+    'utf-8'
+  );
+  assert.ok(searchModalSrc.includes('getSearchableDocsForLang'), 'SearchModal must use getSearchableDocsForLang');
+  assert.ok(searchModalSrc.includes('aria-live="polite"'), 'SearchModal must announce result count via polite live region');
+  assert.ok(
+    searchModalSrc.includes('aria-controls={hasResults ? listboxId : undefined}'),
+    'SearchModal combobox must only reference listbox when results exist'
+  );
+  assert.ok(
+    searchModalSrc.includes('hasResults && (') && searchModalSrc.includes('role="listbox"'),
+    'SearchModal must only mount role="listbox" when results exist'
+  );
+
+  const docsSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/DocumentationView.tsx'),
+    'utf-8'
+  );
+  assert.ok(docsSrc.includes('getSearchableDocsForLang'), 'DocumentationView must reuse getSearchableDocsForLang');
+  assert.ok(docsSrc.includes('WeakMap<HTMLButtonElement'), 'DocumentationView must guard delegated copy timers with WeakMap');
+
+  const prerenderSrc = fs.readFileSync(path.resolve(process.cwd(), 'scripts/prerender.ts'), 'utf-8');
+  assert.ok(prerenderSrc.includes('getSearchableDocsForLang'), 'prerender.ts must reuse getSearchableDocsForLang');
+
+  // 2. Clipboard hook monotonic request guard
+  const clipboardSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/lib/clipboard.ts'), 'utf-8');
+  assert.ok(clipboardSrc.includes('requestIdRef'), 'useCopyFeedback must guard against overlapping async copies');
+
+  // 3. index.html uses %BASE_URL% instead of hardcoded root-relative static asset paths
+  const indexHtml = fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf-8');
+  assert.ok(!/(?:href|src)="\/(?:favicon|apple-touch-icon|parsikit-logo|site\.webmanifest|fonts\/)/.test(indexHtml), 'index.html must not hardcode root-relative asset paths');
+  assert.ok(indexHtml.includes('%BASE_URL%fonts/Vazirmatn-Regular.woff2'), 'index.html must use %BASE_URL% for fonts');
+  assert.ok(indexHtml.includes('%BASE_URL%site.webmanifest'), 'index.html must use %BASE_URL% for webmanifest');
+
+  // 4. Web manifest colors match Persian Manuscript design tokens
+  const staticManifest = JSON.parse(
+    fs.readFileSync(path.resolve(process.cwd(), 'public/site.webmanifest'), 'utf-8')
+  );
+  const generatedManifest = buildWebManifest('');
+  assert.equal(staticManifest.background_color, SEMANTIC_PALETTES.light.background);
+  assert.equal(staticManifest.theme_color, SEMANTIC_PALETTES.light.primary);
+  assert.equal(generatedManifest.background_color, SEMANTIC_PALETTES.light.background);
+  assert.equal(generatedManifest.theme_color, SEMANTIC_PALETTES.light.primary);
+
+  // 5. Cross-platform clean script in package.json
+  const pkg = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'package.json'), 'utf-8'));
+  assert.equal(pkg.scripts.clean, 'node scripts/clean.mjs');
+  assert.ok(fs.existsSync(path.resolve(process.cwd(), 'scripts/clean.mjs')));
+
+  // 6. No overflow-x: clip hiding bugs on html/body and no nowrap override on inline code
+  const cssSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/index.css'), 'utf-8');
+  assert.ok(!cssSrc.includes('overflow-x: clip'), 'src/index.css must not mask overflow with overflow-x: clip');
+  assert.ok(!/\.pk-inline-code\s*\{[^}]*white-space:\s*nowrap/.test(cssSrc), '.pk-inline-code must wrap cleanly');
 });
 
 

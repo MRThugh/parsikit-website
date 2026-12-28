@@ -313,7 +313,7 @@ print(f"{jd} {month_name} {jy} | leap={parsikit.is_jalali_leap(jy)}")`,
               <button
                 type="button"
                 onClick={() => setRoute('architecture')}
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--primary)] hover:underline cursor-pointer shrink-0"
+                className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-medium text-[var(--primary)] hover:underline cursor-pointer shrink-0"
               >
                 <span>
                   {lang === 'fa'
@@ -456,7 +456,7 @@ print(f"{jd} {month_name} {jy} | leap={parsikit.is_jalali_leap(jy)}")`,
                 <button
                   type="button"
                   onClick={() => navigateToDoc(`development/RELEASE_AUDIT_${RELEASES_DATA[0].version}`)}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] hover:border-[var(--primary)] text-sm font-medium text-[var(--text-primary)] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] hover:border-[var(--primary)] text-sm font-medium text-[var(--text-primary)] transition-colors cursor-pointer"
                 >
                   <span>
                     {lang === 'fa' || lang === 'prs-af'
@@ -499,7 +499,7 @@ print(f"{jd} {month_name} {jy} | leap={parsikit.is_jalali_leap(jy)}")`,
                 href={REPO_METADATA.repository}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--border-strong)] text-sm font-medium text-[var(--text-primary)] transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--border-strong)] text-sm font-medium text-[var(--text-primary)] transition-colors"
               >
                 <Github className="w-4 h-4" />
                 <span>Repository</span>
@@ -507,7 +507,7 @@ print(f"{jd} {month_name} {jy} | leap={parsikit.is_jalali_leap(jy)}")`,
               <button
                 type="button"
                 onClick={() => navigateToDoc('development/contributing')}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--border-strong)] text-sm font-medium text-[var(--text-primary)] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--border-strong)] text-sm font-medium text-[var(--text-primary)] transition-colors cursor-pointer"
               >
                 <GitPullRequest className="w-4 h-4" />
                 <span>{lang === 'fa' ? 'مشارکت' : lang === 'prs-af' ? 'همکاری' : lang === 'tg' ? 'Ҳамкорӣ' : 'Contributing'}</span>
@@ -516,7 +516,7 @@ print(f"{jd} {month_name} {jy} | leap={parsikit.is_jalali_leap(jy)}")`,
                 href="https://opensource.org/licenses/MIT"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--border-strong)] text-sm font-medium text-[var(--text-primary)] transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--border-strong)] text-sm font-medium text-[var(--text-primary)] transition-colors"
               >
                 <Scale className="w-4 h-4" />
                 <span>MIT License</span>
@@ -524,7 +524,7 @@ print(f"{jd} {month_name} {jy} | leap={parsikit.is_jalali_leap(jy)}")`,
               <button
                 type="button"
                 onClick={() => navigateToDoc('index')}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--border-strong)] text-sm font-medium text-[var(--text-primary)] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--border-strong)] text-sm font-medium text-[var(--text-primary)] transition-colors cursor-pointer"
               >
                 <BookOpen className="w-4 h-4" />
                 <span>{lang === 'fa' ? 'مستندات' : lang === 'prs-af' ? 'اسناد' : lang === 'tg' ? 'Ҳуҷҷатҳо' : 'Docs'}</span>

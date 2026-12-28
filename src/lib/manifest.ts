@@ -31,8 +31,8 @@ export const DEFAULT_MANIFEST_TEMPLATE: Omit<WebManifest, 'start_url' | 'scope' 
   short_name: 'ParsiKit',
   description: 'Production-grade pure Python library for Persian data infrastructure by Ali Kamrani.',
   display: 'standalone',
-  background_color: '#FAF7F2',
-  theme_color: '#126E68',
+  background_color: '#F6F3EC',
+  theme_color: '#14635D',
 };
 
 export const DEFAULT_MANIFEST_ICONS: WebManifestIcon[] = [

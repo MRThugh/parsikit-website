@@ -11,13 +11,31 @@ export default defineConfig(() => {
   const normalizedBase = cleanBase.endsWith('/') ? cleanBase : `${cleanBase}/`;
   const cleanBasePath = cleanBase === '/' ? '' : cleanBase.replace(/\/+$/, '');
 
+  const rewritePublicFontBasePlugin = {
+    name: 'parsikit-rewrite-public-font-base',
+    apply: 'build' as const,
+    generateBundle(_options: unknown, bundle: Record<string, { type: string; source?: string | Uint8Array }>) {
+      if (!cleanBasePath) return;
+      for (const fileName of Object.keys(bundle)) {
+        if (!fileName.endsWith('.css')) continue;
+        const asset = bundle[fileName];
+        if (asset.type === 'asset' && typeof asset.source === 'string') {
+          asset.source = asset.source.replace(
+            /url\((['"]?)\/fonts\//g,
+            `url($1${cleanBasePath}/fonts/`
+          );
+        }
+      }
+    },
+  };
+
   return {
     base: normalizedBase,
     define: {
       'process.env.BASE_PATH': JSON.stringify(cleanBasePath),
       'process.env.VITE_BASE_PATH': JSON.stringify(cleanBasePath),
     },
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), rewritePublicFontBasePlugin],
     resolve: {
       alias: {
         '@': path.resolve(import.meta.dirname || '.', '.'),

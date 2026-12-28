@@ -112,7 +112,7 @@ export function InteractivePlayground() {
       <div
         role="tablist"
         aria-label={t.playground.title}
-        className="flex items-center gap-1 border-b border-[var(--border)] mb-8 overflow-x-auto pb-px"
+        className="flex items-center flex-wrap gap-0.5 border-b border-[var(--border)] mb-8 pb-px"
       >
         {tools.map((tool) => {
           const Icon = tool.icon;
@@ -124,13 +124,13 @@ export function InteractivePlayground() {
               role="tab"
               aria-selected={isActive}
               onClick={() => setActiveTool(tool.id)}
-              className={`flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-medium transition-colors shrink-0 cursor-pointer border-b-2 -mb-px min-h-[44px] ${
+              className={`flex items-center gap-1.5 px-2.5 py-2.5 text-xs font-medium transition-colors shrink-0 cursor-pointer border-b-2 -mb-px min-h-[44px] ${
                 isActive
                   ? 'border-[var(--primary)] text-[var(--primary)] font-semibold bg-[var(--primary-surface)]/50 rounded-t-lg'
                   : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-elevated)]/60 rounded-t-lg'
               }`}
             >
-              <Icon className="w-4 h-4 shrink-0" />
+              <Icon className="w-3.5 h-3.5 shrink-0" />
               <span>{tool.name}</span>
             </button>
           );
@@ -157,19 +157,19 @@ export function InteractivePlayground() {
                 className={`${inputClass} text-sm leading-relaxed`}
                 placeholder={isRtl ? 'متن خود را اینجا تایپ کنید...' : 'Type or paste text here...'}
               />
-              <div className="flex items-center gap-2 text-xs">
+              <div className="flex items-center gap-2 text-xs flex-wrap">
                 <button
                   type="button"
                   onClick={() => setTextInput('می خواهم كتاب ها و نوشته هایم را با كیفیت بالا منتشر كنم.')}
-                  className="text-[var(--primary)] hover:underline cursor-pointer min-h-[32px] font-medium"
+                  className="text-[var(--primary)] hover:underline cursor-pointer min-h-[44px] px-2 inline-flex items-center font-medium"
                 >
                   {isRtl ? 'بارگذاری نمونه ۱' : 'Load Sample 1'}
                 </button>
-                <span className="text-[var(--border-strong)]">·</span>
+                <span className="text-[var(--border-strong)]" aria-hidden="true">·</span>
                 <button
                   type="button"
                   onClick={() => setTextInput('آن ها نمی توانند با سرعت بیش تر حركت كنند')}
-                  className="text-[var(--primary)] hover:underline cursor-pointer min-h-[32px] font-medium"
+                  className="text-[var(--primary)] hover:underline cursor-pointer min-h-[44px] px-2 inline-flex items-center font-medium"
                 >
                   {isRtl ? 'بارگذاری نمونه ۲' : 'Load Sample 2'}
                 </button>
@@ -185,7 +185,7 @@ export function InteractivePlayground() {
                   type="button"
                   onClick={() => copyText(textResult.cleaned, 'text')}
                   aria-live="polite"
-                  className={`text-xs flex items-center gap-1.5 cursor-pointer min-h-[38px] min-w-[44px] px-2.5 py-1.5 rounded-lg transition-colors ${
+                  className={`text-xs flex items-center justify-center gap-1.5 cursor-pointer min-h-[44px] min-w-[44px] px-3 py-2 rounded-lg transition-colors ${
                     copiedKey === 'text' && copyStatus === 'copied'
                       ? 'text-[var(--success)] bg-[var(--success-surface)]'
                       : copiedKey === 'text' && copyStatus === 'error'
@@ -268,21 +268,21 @@ export function InteractivePlayground() {
                 <button
                   type="button"
                   onClick={() => setNationalCodeInput('0010123458')}
-                  className="text-[var(--primary)] hover:underline cursor-pointer font-mono py-1 font-medium"
+                  className="text-[var(--primary)] hover:underline cursor-pointer font-mono min-h-[44px] px-2 inline-flex items-center font-medium"
                 >
                   0010123458 ({isRtl ? 'معتبر' : 'Valid'})
                 </button>
                 <button
                   type="button"
                   onClick={() => setNationalCodeInput('0010350829')}
-                  className="text-[var(--primary)] hover:underline cursor-pointer font-mono py-1 font-medium"
+                  className="text-[var(--primary)] hover:underline cursor-pointer font-mono min-h-[44px] px-2 inline-flex items-center font-medium"
                 >
                   0010350829 ({isRtl ? 'معتبر' : 'Valid'})
                 </button>
                 <button
                   type="button"
                   onClick={() => setNationalCodeInput('1111111111')}
-                  className="text-[var(--error)] hover:underline cursor-pointer font-mono py-1 font-medium"
+                  className="text-[var(--error)] hover:underline cursor-pointer font-mono min-h-[44px] px-2 inline-flex items-center font-medium"
                 >
                   1111111111 ({isRtl ? 'نامعتبر' : 'Invalid'})
                 </button>
@@ -351,21 +351,21 @@ export function InteractivePlayground() {
                 <button
                   type="button"
                   onClick={() => setCardInput('6037991122334455')}
-                  className="text-[var(--primary)] hover:underline cursor-pointer font-mono py-1 font-medium"
+                  className="text-[var(--primary)] hover:underline cursor-pointer font-mono min-h-[44px] px-2 inline-flex items-center font-medium"
                 >
                   {isRtl ? 'بانک ملی' : 'Bank Melli'} (603799...)
                 </button>
                 <button
                   type="button"
                   onClick={() => setCardInput('6104331234567890')}
-                  className="text-[var(--primary)] hover:underline cursor-pointer font-mono py-1 font-medium"
+                  className="text-[var(--primary)] hover:underline cursor-pointer font-mono min-h-[44px] px-2 inline-flex items-center font-medium"
                 >
                   {isRtl ? 'بانک ملت' : 'Bank Mellat'} (610433...)
                 </button>
                 <button
                   type="button"
                   onClick={() => setCardInput('6219861011121314')}
-                  className="text-[var(--primary)] hover:underline cursor-pointer font-mono py-1 font-medium"
+                  className="text-[var(--primary)] hover:underline cursor-pointer font-mono min-h-[44px] px-2 inline-flex items-center font-medium"
                 >
                   {isRtl ? 'بانک سامان' : 'Saman Bank'} (621986...)
                 </button>
@@ -451,7 +451,7 @@ export function InteractivePlayground() {
                     key={num}
                     type="button"
                     onClick={() => setNumberInput(num)}
-                    className="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] hover:border-[var(--primary)]/50 text-[var(--text-primary)] font-mono transition-colors cursor-pointer min-h-[32px] tabular-nums"
+                    className="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] hover:border-[var(--primary)]/50 text-[var(--text-primary)] font-mono transition-colors cursor-pointer min-h-[44px] min-w-[44px] inline-flex items-center justify-center tabular-nums"
                   >
                     {num}
                   </button>
@@ -610,7 +610,7 @@ export function InteractivePlayground() {
                     key={m}
                     type="button"
                     onClick={() => setMobileInput(m)}
-                    className="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] hover:border-[var(--primary)]/50 text-[var(--text-primary)] font-mono transition-colors cursor-pointer min-h-[32px]"
+                    className="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] hover:border-[var(--primary)]/50 text-[var(--text-primary)] font-mono transition-colors cursor-pointer min-h-[44px] min-w-[44px] inline-flex items-center justify-center"
                   >
                     {m}
                   </button>

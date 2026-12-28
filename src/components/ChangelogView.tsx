@@ -4,8 +4,47 @@ import { useApp } from '../context/AppContext';
 import { RELEASES_DATA } from '../data/changelogData';
 import { getTranslations } from '../i18n/translations';
 
+function renderInlineMarkdown(text: string): React.ReactNode[] {
+  const parts: React.ReactNode[] = [];
+  const tokenRegex = /(\*\*[^*]+\*\*|`[^`]+`)/g;
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+  let key = 0;
+
+  while ((match = tokenRegex.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      parts.push(text.slice(lastIndex, match.index));
+    }
+    const token = match[0];
+    if (token.startsWith('**') && token.endsWith('**')) {
+      parts.push(
+        <strong key={key++} className="font-semibold text-[var(--text-primary)]">
+          {renderInlineMarkdown(token.slice(2, -2))}
+        </strong>
+      );
+    } else if (token.startsWith('`') && token.endsWith('`')) {
+      parts.push(
+        <code
+          key={key++}
+          dir="ltr"
+          className="pk-inline-code font-mono text-[0.9em] px-1.5 py-0.5 rounded bg-[var(--background-secondary)] text-[var(--text-primary)]"
+        >
+          {token.slice(1, -1)}
+        </code>
+      );
+    }
+    lastIndex = tokenRegex.lastIndex;
+  }
+
+  if (lastIndex < text.length) {
+    parts.push(text.slice(lastIndex));
+  }
+
+  return parts;
+}
+
 export function ChangelogView() {
-  const { lang } = useApp();
+  const { lang, isRtl } = useApp();
   const t = getTranslations(lang);
 
   const sectionLabels = {
@@ -39,7 +78,11 @@ export function ChangelogView() {
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20">
       {/* Header */}
       <div className="mb-12">
-        <div className="text-xs font-mono font-semibold text-[var(--primary)] uppercase tracking-wider mb-2">
+        <div
+          className={`text-xs font-semibold text-[var(--primary)] mb-2 ${
+            isRtl ? '' : 'font-mono uppercase tracking-wider'
+          }`}
+        >
           {t.changelog.title}
         </div>
         <h1 className="text-3xl sm:text-4xl font-bold text-[var(--text-primary)] tracking-tight mb-4">
@@ -123,7 +166,11 @@ export function ChangelogView() {
                     v{release.version}
                   </h2>
                   {isLatest && (
-                    <span className="text-xs font-mono text-[var(--success)] font-medium">
+                    <span
+                      className={`text-xs text-[var(--success)] font-medium ${
+                        isRtl ? '' : 'font-mono'
+                      }`}
+                    >
                       · {t.changelog.latestBadge}
                     </span>
                   )}
@@ -146,16 +193,20 @@ export function ChangelogView() {
                   return (
                     <div key={section.key}>
                       <div
-                        className={`flex items-center gap-2 text-xs font-semibold uppercase tracking-wider ${section.color} mb-3`}
+                        className={`flex items-center gap-2 text-xs font-semibold ${section.color} mb-3 ${
+                          isRtl ? '' : 'uppercase tracking-wider'
+                        }`}
                       >
-                        <Icon className="w-3.5 h-3.5" />
+                        <Icon className="w-3.5 h-3.5 shrink-0" />
                         <span>{section.label}</span>
                       </div>
-                      <ul className="space-y-2 text-xs sm:text-sm text-[var(--text-secondary)]">
+                      <ul className="space-y-2.5 text-xs sm:text-sm text-[var(--text-secondary)]">
                         {section.items.map((item, iIdx) => (
-                          <li key={iIdx} className="flex items-start gap-2.5">
-                            <span className={`${section.color} mt-0.5 select-none`}>•</span>
-                            <span className="leading-relaxed">{item}</span>
+                          <li key={iIdx} className="flex items-start gap-2.5 min-w-0" dir="ltr">
+                            <span className={`${section.color} mt-0.5 select-none shrink-0`}>•</span>
+                            <span className="leading-relaxed min-w-0 flex-1 break-words [overflow-wrap:anywhere] text-left">
+                              {renderInlineMarkdown(item)}
+                            </span>
                           </li>
                         ))}
                       </ul>

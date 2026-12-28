@@ -450,7 +450,7 @@ print(nc.formatted, mob.operator, card.masked)`,
                   <button
                     type="button"
                     onClick={() => navigateToDoc(current.docSlug)}
-                    className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--primary)] hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-medium text-[var(--primary)] hover:underline cursor-pointer"
                   >
                     <span>{readDocsText}</span>
                     {isRtl ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}

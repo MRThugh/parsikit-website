@@ -39,7 +39,7 @@ export function CopyButton({
       title={activeLabel}
       aria-live="polite"
       className={`group relative inline-flex items-center justify-center gap-1.5 rounded-lg border font-mono transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.97] cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${
-        isSmall ? 'px-2.5 py-1.5 text-[11px] min-h-[36px] min-w-[44px]' : 'px-3 py-2 text-xs min-h-[44px] min-w-[44px]'
+        isSmall ? 'px-2.5 py-1.5 text-[11px] min-h-[44px] min-w-[44px]' : 'px-3 py-2 text-xs min-h-[44px] min-w-[44px]'
       } ${
         isCopied
           ? 'bg-[var(--success-surface)] border-[var(--success)]/35 text-[var(--success)] font-semibold'

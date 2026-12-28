@@ -247,7 +247,7 @@ export function ArchitectureMap() {
                       type="button"
                       onClick={() => setSelectedId(mod.id)}
                       aria-pressed={isSelected}
-                      className={`px-3 py-2 min-h-[38px] rounded-lg font-mono text-xs border transition-[transform,color,background-color,border-color] duration-150 cursor-pointer hover:-translate-y-0.5 active:scale-[0.98] ${
+                      className={`px-3.5 py-2 min-h-[44px] min-w-[44px] rounded-lg font-mono text-xs border transition-[transform,color,background-color,border-color] duration-150 cursor-pointer hover:-translate-y-0.5 active:scale-[0.98] inline-flex items-center justify-center ${
                         isSelected
                           ? 'bg-[var(--primary)] text-[var(--primary-contrast)] border-[var(--primary)] font-semibold'
                           : isDependency
@@ -327,7 +327,7 @@ export function ArchitectureMap() {
                       key={dep}
                       type="button"
                       onClick={() => setSelectedId(dep)}
-                      className="font-mono text-[11px] text-[var(--accent)] hover:underline cursor-pointer"
+                      className="font-mono text-[11px] text-[var(--accent)] hover:underline cursor-pointer min-h-[44px] inline-flex items-center px-1.5"
                     >
                       parsikit.{dep}
                     </button>
@@ -347,7 +347,7 @@ export function ArchitectureMap() {
                       key={dep.id}
                       type="button"
                       onClick={() => setSelectedId(dep.id)}
-                      className="font-mono text-[11px] text-[var(--primary)] hover:underline cursor-pointer"
+                      className="font-mono text-[11px] text-[var(--primary)] hover:underline cursor-pointer min-h-[44px] inline-flex items-center px-1.5"
                     >
                       {dep.name}
                     </button>
@@ -359,7 +359,7 @@ export function ArchitectureMap() {
             <button
               type="button"
               onClick={() => navigateToDoc(selected.docSlug)}
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--primary)] hover:underline cursor-pointer pt-2"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--primary)] hover:underline cursor-pointer min-h-[44px] pt-1"
             >
               <span>
                 {lang === 'fa' || lang === 'prs-af'

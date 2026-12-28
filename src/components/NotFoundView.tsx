@@ -119,28 +119,28 @@ export function NotFoundView() {
             <button
               type="button"
               onClick={() => navigateToDoc('installation')}
-              className="p-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--primary)] hover:bg-[var(--primary-surface)] transition-colors text-[var(--text-primary)] cursor-pointer"
+              className="p-3 min-h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--primary)] hover:bg-[var(--primary-surface)] transition-colors text-[var(--text-primary)] cursor-pointer"
             >
               {isRtl ? 'نصب و راه‌اندازی' : isTg ? 'Дастури насб' : 'Installation'}
             </button>
             <button
               type="button"
               onClick={() => navigateToDoc('quickstart')}
-              className="p-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--primary)] hover:bg-[var(--primary-surface)] transition-colors text-[var(--text-primary)] cursor-pointer"
+              className="p-3 min-h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--primary)] hover:bg-[var(--primary-surface)] transition-colors text-[var(--text-primary)] cursor-pointer"
             >
               {isRtl ? 'شروع سریع' : isTg ? 'Оғози зуд' : 'Quickstart'}
             </button>
             <button
               type="button"
               onClick={() => navigateToDoc('api/validators')}
-              className="p-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--primary)] hover:bg-[var(--primary-surface)] transition-colors text-[var(--text-primary)] cursor-pointer"
+              className="p-3 min-h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--primary)] hover:bg-[var(--primary-surface)] transition-colors text-[var(--text-primary)] cursor-pointer"
             >
               {isRtl ? 'اعتبارسنج‌ها' : isTg ? 'Тафтишгарҳо' : 'Validators'}
             </button>
             <button
               type="button"
               onClick={() => navigate('playground')}
-              className="p-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--primary)] hover:bg-[var(--primary-surface)] transition-colors text-[var(--text-primary)] cursor-pointer"
+              className="p-3 min-h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--primary)] hover:bg-[var(--primary-surface)] transition-colors text-[var(--text-primary)] cursor-pointer"
             >
               {isRtl ? 'محیط آزمایشی' : isTg ? 'Озмоишгоҳ' : 'Playground'}
             </button>
@@ -155,7 +155,7 @@ export function NotFoundView() {
               type="button"
               onClick={() => setLang(l)}
               aria-pressed={lang === l}
-              className={`px-3.5 py-2 min-h-[40px] rounded-lg text-xs font-medium transition-colors cursor-pointer border ${
+              className={`px-3.5 py-2 min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-xs font-medium transition-colors cursor-pointer border ${
                 lang === l
                   ? 'bg-[var(--primary)] text-[var(--primary-contrast)] border-[var(--primary)]'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--surface)] border-[var(--border)] hover:border-[var(--primary)]'

@@ -24,6 +24,7 @@ import { renderMarkdownToHtml } from '../lib/markdown';
 import { LOCALES, SUPPORTED_LANG_PREFIXES } from '../i18n/config';
 import { getDeploymentBasePath } from '../lib/seo';
 import { copyTextToClipboard, useCopyFeedback } from '../lib/clipboard';
+import { getSearchableDocsForLang } from '../lib/search';
 
 export function DocumentationView() {
   const {
@@ -40,7 +41,7 @@ export function DocumentationView() {
   const [activeHeadingId, setActiveHeadingId] = useState<string>('');
   const { status: shareStatus, copy: copyShareLink } = useCopyFeedback(2000);
   const copyTimersRef = useRef<Set<number>>(new Set());
-  const hashTimerRef = useRef<number | null>(null);
+  const copyButtonStateRef = useRef<WeakMap<HTMLButtonElement, { token: number; timerId?: number }>>(new WeakMap());
   const [sidebarFilter, setSidebarFilter] = useState('');
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({
     'getting-started': true,
@@ -57,10 +58,6 @@ export function DocumentationView() {
     return () => {
       timers.forEach((id) => window.clearTimeout(id));
       timers.clear();
-      if (hashTimerRef.current !== null) {
-        window.clearTimeout(hashTimerRef.current);
-        hashTimerRef.current = null;
-      }
     };
   }, []);
 
@@ -186,14 +183,8 @@ export function DocumentationView() {
     { id: 'development' as const, name: getCategoryTitle('development'), icon: Layers },
   ];
 
-  // Group docs by category for current language
-  const docsForLang = useMemo(
-    () =>
-      ALL_DOCS.filter(
-        (d) => d.lang === lang || (d.category === 'development' && d.lang === 'en')
-      ),
-    [lang]
-  );
+  // Group docs by category for current language (shared rule with SearchModal & search index)
+  const docsForLang = useMemo(() => getSearchableDocsForLang(lang), [lang]);
 
   const filteredDocsForSidebar = useMemo(() => {
     const q = sidebarFilter.trim().toLowerCase();
@@ -231,11 +222,9 @@ export function DocumentationView() {
       if (e.key === '[' && prevDoc) {
         e.preventDefault();
         setActiveDocSlug(prevDoc.slug);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
       } else if (e.key === ']' && nextDoc) {
         e.preventDefault();
         setActiveDocSlug(nextDoc.slug);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -281,8 +270,17 @@ export function DocumentationView() {
         copyBtn.dataset.originalLabel = copyBtn.textContent || 'Copy';
       }
 
+      const prevState = copyButtonStateRef.current.get(copyBtn);
+      if (prevState?.timerId !== undefined) {
+        window.clearTimeout(prevState.timerId);
+        copyTimersRef.current.delete(prevState.timerId);
+      }
+      const nextToken = (prevState?.token ?? 0) + 1;
+      copyButtonStateRef.current.set(copyBtn, { token: nextToken });
+
       void copyTextToClipboard(codeText).then((ok) => {
-        if (!copyBtn.isConnected) return;
+        const currentState = copyButtonStateRef.current.get(copyBtn);
+        if (!copyBtn.isConnected || currentState?.token !== nextToken) return;
         copyBtn.removeAttribute('data-copied');
         copyBtn.removeAttribute('data-copy-error');
         if (ok) {
@@ -294,11 +292,14 @@ export function DocumentationView() {
         }
         const timerId = window.setTimeout(() => {
           copyTimersRef.current.delete(timerId);
-          if (!copyBtn.isConnected) return;
+          const latestState = copyButtonStateRef.current.get(copyBtn);
+          if (!copyBtn.isConnected || latestState?.token !== nextToken) return;
           copyBtn.removeAttribute('data-copied');
           copyBtn.removeAttribute('data-copy-error');
           copyBtn.textContent = copyBtn.dataset.originalLabel || 'Copy';
+          copyButtonStateRef.current.set(copyBtn, { token: nextToken });
         }, 1800);
+        copyButtonStateRef.current.set(copyBtn, { token: nextToken, timerId });
         copyTimersRef.current.add(timerId);
       });
       return;
@@ -343,15 +344,6 @@ export function DocumentationView() {
       .replace(/\.md$/, '');
 
     navigateToDoc(cleanSlug, lang, { query: queryPart, hash: hashPart });
-    if (hashPart) {
-      if (hashTimerRef.current !== null) {
-        window.clearTimeout(hashTimerRef.current);
-      }
-      hashTimerRef.current = window.setTimeout(() => {
-        hashTimerRef.current = null;
-        scrollToHeading(hashPart);
-      }, 60);
-    }
   };
 
   const filterPlaceholder =
@@ -431,7 +423,7 @@ export function DocumentationView() {
                       onClick={() =>
                         setExpandedGroups((prev) => ({ ...prev, [cat.id]: !prev[cat.id] }))
                       }
-                      className="w-full flex items-center justify-between gap-2 text-[11px] font-semibold font-mono uppercase tracking-wider text-[var(--text-muted)] hover:text-[var(--text-primary)] px-2 py-1.5 rounded-lg hover:bg-[var(--background-secondary)]/60 transition-colors cursor-pointer"
+                      className="w-full flex items-center justify-between gap-2 text-[11px] font-semibold font-mono uppercase tracking-wider text-[var(--text-muted)] hover:text-[var(--text-primary)] px-2 py-2 min-h-[44px] rounded-lg hover:bg-[var(--background-secondary)]/60 transition-colors cursor-pointer"
                     >
                       <span className="flex items-center gap-2 min-w-0">
                         <Icon className="w-3.5 h-3.5 text-[var(--primary)] shrink-0" />
@@ -461,15 +453,14 @@ export function DocumentationView() {
                                 onClick={() => {
                                   setActiveDocSlug(doc.slug);
                                   setMobileSidebarOpen(false);
-                                  window.scrollTo({ top: 0, behavior: 'smooth' });
                                 }}
-                                className={`w-full text-start px-2.5 py-2 rounded-lg text-xs transition-colors cursor-pointer block truncate min-h-[36px] ${
+                                className={`w-full text-start px-2.5 py-2 rounded-lg text-xs transition-colors cursor-pointer flex items-center truncate min-h-[44px] ${
                                   isActive
                                     ? 'bg-[var(--primary-surface)] text-[var(--primary)] font-semibold'
                                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--background-secondary)]/70 font-medium'
                                 }`}
                               >
-                                {doc.title}
+                                <span className="truncate">{doc.title}</span>
                               </button>
                             </li>
                           );
@@ -498,7 +489,7 @@ export function DocumentationView() {
               <button
                 type="button"
                 onClick={() => setActiveDocSlug('index')}
-                className="hover:text-[var(--primary)] transition-colors cursor-pointer"
+                className="hover:text-[var(--primary)] transition-colors cursor-pointer min-h-[44px] inline-flex items-center"
               >
                 {t.nav.docs}
               </button>
@@ -526,7 +517,7 @@ export function DocumentationView() {
                       type="button"
                       onClick={() => setLang(code)}
                       aria-pressed={active}
-                      className={`px-3 py-1.5 rounded-lg text-xs transition-colors cursor-pointer min-h-[40px] ${
+                      className={`px-3 py-2 rounded-lg text-xs transition-colors cursor-pointer min-h-[44px] min-w-[44px] inline-flex items-center justify-center ${
                         active
                           ? 'bg-[var(--primary-surface)] text-[var(--primary)] font-semibold border border-[var(--primary)]/25'
                           : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--background-secondary)]/70 border border-transparent'
@@ -542,7 +533,7 @@ export function DocumentationView() {
                 type="button"
                 onClick={handleShare}
                 aria-live="polite"
-                className={`px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer min-h-[40px] transition-colors shrink-0 ${
+                className={`px-3 py-2 rounded-lg text-xs flex items-center justify-center gap-1.5 cursor-pointer min-h-[44px] min-w-[44px] transition-colors shrink-0 ${
                   shareStatus === 'copied'
                     ? 'text-[var(--success)] bg-[var(--success-surface)]'
                     : shareStatus === 'error'
@@ -617,10 +608,7 @@ export function DocumentationView() {
               {prevDoc ? (
                 <button
                   type="button"
-                  onClick={() => {
-                    setActiveDocSlug(prevDoc.slug);
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
+                  onClick={() => setActiveDocSlug(prevDoc.slug)}
                   className="p-4 rounded-xl border border-[var(--border)] hover:border-[var(--primary)]/60 hover:bg-[var(--surface-elevated)] text-start transition-colors cursor-pointer flex flex-col justify-between min-h-[72px]"
                 >
                   <span className="text-xs text-[var(--text-muted)] mb-1 flex items-center gap-1">
@@ -642,10 +630,7 @@ export function DocumentationView() {
               {nextDoc ? (
                 <button
                   type="button"
-                  onClick={() => {
-                    setActiveDocSlug(nextDoc.slug);
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
+                  onClick={() => setActiveDocSlug(nextDoc.slug)}
                   className="p-4 rounded-xl border border-[var(--border)] hover:border-[var(--primary)]/60 hover:bg-[var(--surface-elevated)] text-end transition-colors cursor-pointer flex flex-col justify-between min-h-[72px]"
                 >
                   <span className="text-xs text-[var(--text-muted)] mb-1 flex items-center justify-end gap-1">
@@ -688,7 +673,7 @@ export function DocumentationView() {
                       <button
                         type="button"
                         onClick={() => scrollToHeading(h.id)}
-                        className={`text-start hover:text-[var(--primary)] transition-colors cursor-pointer truncate max-w-full block py-1 ${
+                        className={`text-start hover:text-[var(--primary)] transition-colors cursor-pointer truncate max-w-full flex items-center min-h-[44px] py-1.5 ${
                           isActive ? 'text-[var(--primary)] font-semibold' : ''
                         }`}
                       >

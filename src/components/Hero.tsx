@@ -170,20 +170,28 @@ print(card.masked)   # '6037-99**-****-4455'`,
             className="lg:col-span-7 flex flex-col items-start text-start order-2 lg:order-1"
           >
             {/* Unboxed Metadata Line */}
-            <div className="flex items-center flex-wrap gap-2 text-xs font-mono text-[var(--text-muted)] mb-5 tabular-nums">
-              <span className="text-[var(--primary)] font-semibold">v{REPO_METADATA.version}</span>
-              <span aria-hidden="true">·</span>
-              <span>Python {REPO_METADATA.pythonRequirement}</span>
-              <span aria-hidden="true">·</span>
-              <span>
-                {lang === 'fa' || lang === 'prs-af'
-                  ? 'صفر وابستگی'
-                  : lang === 'tg'
-                  ? 'Бе вобастагӣ'
-                  : 'Zero deps'}
+            <div className="flex items-center flex-wrap gap-x-2.5 gap-y-1 text-xs text-[var(--text-muted)] mb-5 tabular-nums">
+              <span className="text-[var(--primary)] font-semibold font-mono" dir="ltr">
+                v{REPO_METADATA.version}
               </span>
-              <span aria-hidden="true">·</span>
-              <span>{REPO_METADATA.license}</span>
+              <span className="inline-flex items-center gap-2.5 whitespace-nowrap">
+                <span aria-hidden="true">·</span>
+                <span className="font-mono" dir="ltr">Python {REPO_METADATA.pythonRequirement}</span>
+              </span>
+              <span className="inline-flex items-center gap-2.5 whitespace-nowrap">
+                <span aria-hidden="true">·</span>
+                <span className={isRtl ? '' : 'font-mono'}>
+                  {lang === 'fa' || lang === 'prs-af'
+                    ? 'صفر وابستگی'
+                    : lang === 'tg'
+                    ? 'Бе вобастагӣ'
+                    : 'Zero deps'}
+                </span>
+              </span>
+              <span className="inline-flex items-center gap-2.5 whitespace-nowrap">
+                <span aria-hidden="true">·</span>
+                <span className="font-mono" dir="ltr">{REPO_METADATA.license}</span>
+              </span>
             </div>
 
             <h1
@@ -210,7 +218,7 @@ print(card.masked)   # '6037-99**-****-4455'`,
                 href={REPO_METADATA.repository}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[42px] rounded-lg text-sm font-medium bg-[var(--surface)] hover:bg-[var(--surface-elevated)] text-[var(--text-primary)] border border-[var(--border)] hover:border-[var(--border-strong)] transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] rounded-lg text-sm font-medium bg-[var(--surface)] hover:bg-[var(--surface-elevated)] text-[var(--text-primary)] border border-[var(--border)] hover:border-[var(--border-strong)] transition-colors whitespace-nowrap"
               >
                 <Github className="w-4 h-4" />
                 <span>
@@ -224,8 +232,11 @@ print(card.masked)   # '6037-99**-****-4455'`,
             </div>
 
             {/* Illuminated Install Command Strip */}
-            <div className="pk-install-strip w-full max-w-md flex items-center justify-between gap-2 sm:gap-3 ps-4 pe-1.5 py-1.5 rounded-lg bg-[var(--code-background)] border border-[var(--code-border)] text-[var(--code-text)]">
-              <div className="flex items-center gap-2.5 font-mono text-sm overflow-x-auto min-w-0" dir="ltr">
+            <div
+              dir="ltr"
+              className="pk-install-strip w-full max-w-md flex items-center justify-between gap-2 sm:gap-3 pl-4 pr-1.5 py-1.5 rounded-lg bg-[var(--code-background)] border border-[var(--code-border)] text-[var(--code-text)]"
+            >
+              <div className="flex items-center gap-2.5 font-mono text-sm overflow-x-auto min-w-0">
                 <span className="text-[var(--code-prompt)] select-none">$</span>
                 <span className="select-all whitespace-nowrap">pip install parsikit</span>
               </div>
@@ -234,7 +245,7 @@ print(card.masked)   # '6037-99**-****-4455'`,
                 onClick={copyInstallCommand}
                 aria-label={copiedInstall ? t.hero.copied : copyErrorInstall ? copyErrorLabel : t.hero.copyCmd}
                 aria-live="polite"
-                className={`flex items-center gap-1.5 px-2.5 py-1.5 min-h-[38px] min-w-[44px] rounded-md text-xs transition-[color,background-color,transform] duration-150 active:scale-[0.97] cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--code-prompt)] ${
+                className={`flex items-center justify-center gap-1.5 px-3 py-2 min-h-[44px] min-w-[44px] rounded-md text-xs transition-[color,background-color,transform] duration-150 active:scale-[0.97] cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--code-prompt)] ${
                   copiedInstall
                     ? 'text-[var(--code-success)] bg-[var(--code-surface-subtle)]'
                     : copyErrorInstall
@@ -264,7 +275,7 @@ print(card.masked)   # '6037-99**-****-4455'`,
             <button
               type="button"
               onClick={() => setRoute('playground')}
-              className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--primary)] transition-colors cursor-pointer"
+              className="mt-3 inline-flex items-center gap-1.5 min-h-[44px] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--primary)] transition-colors cursor-pointer"
             >
               <Terminal className="w-3.5 h-3.5" />
               <span>{t.hero.livePlayground}</span>
@@ -291,7 +302,7 @@ print(card.masked)   # '6037-99**-****-4455'`,
           className="mt-14 lg:mt-16 pt-10 border-t border-[var(--border)]/80"
         >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
-            <span className="text-xs font-mono text-[var(--text-muted)]">
+            <span className={`text-xs text-[var(--text-muted)] ${isRtl ? '' : 'font-mono'}`}>
               {lang === 'fa' || lang === 'prs-af'
                 ? 'نمونه‌های تأییدشده پایتون'
                 : lang === 'tg'
@@ -312,7 +323,7 @@ print(card.masked)   # '6037-99**-****-4455'`,
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`relative px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer min-h-[38px] ${
+                    className={`relative px-3.5 py-2 rounded-md text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer min-h-[44px] min-w-[44px] inline-flex items-center justify-center ${
                       isActive
                         ? 'text-[var(--text-primary)] font-semibold'
                         : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'

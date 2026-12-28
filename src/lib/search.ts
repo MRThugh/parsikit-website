@@ -84,15 +84,25 @@ function buildSnippet(plainContent: string, query: string, fallback: string): st
   return `${prefix}${plainContent.slice(start, end).trim()}${suffix}`;
 }
 
+/**
+ * Authoritative searchable/browsable document filter for a given locale.
+ * Non-English locales include English-only engineering docs so the displayed
+ * count, sidebar listing, and search index always match identically.
+ */
+export function getSearchableDocsForLang(lang: AppLang): DocEntry[] {
+  return ALL_DOCS.filter(
+    (doc) => doc.lang === lang || (doc.category === 'development' && doc.lang === 'en')
+  );
+}
+
 export function searchDocumentation(query: string, lang?: AppLang): SearchResult[] {
   const cleanQ = normalizeQuery(query);
   if (!cleanQ || cleanQ.length < 2) return [];
 
   const terms = cleanQ.split(/\s+/).filter((t) => t.length >= 2);
   const index = getSearchIndex();
-  const candidates = lang
-    ? index.filter((entry) => entry.doc.lang === lang || (entry.doc.category === 'development' && entry.doc.lang === 'en'))
-    : index;
+  const allowedIds = lang ? new Set(getSearchableDocsForLang(lang).map((d) => d.id)) : null;
+  const candidates = allowedIds ? index.filter((entry) => allowedIds.has(entry.doc.id)) : index;
 
   const results: SearchResult[] = [];
 

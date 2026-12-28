@@ -157,6 +157,29 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (effectiveSlug) {
         setActiveDocSlugState(effectiveSlug);
       }
+
+      if (typeof window !== 'undefined') {
+        if (options?.hash) {
+          const targetId = options.hash;
+          window.requestAnimationFrame(() => {
+            const el = document.getElementById(targetId);
+            if (el) {
+              const topOffset = el.getBoundingClientRect().top + window.scrollY - 92;
+              window.scrollTo({ top: Math.max(0, topOffset), behavior: 'smooth' });
+            } else {
+              window.setTimeout(() => {
+                const retryEl = document.getElementById(targetId);
+                if (retryEl) {
+                  const topOffset = retryEl.getBoundingClientRect().top + window.scrollY - 92;
+                  window.scrollTo({ top: Math.max(0, topOffset), behavior: 'smooth' });
+                }
+              }, 80);
+            }
+          });
+        } else if (!targetLang || targetLang === lang) {
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        }
+      }
     },
     [lang, activeDocSlug]
   );
@@ -178,9 +201,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const navigateToDoc = useCallback(
     (slug: string, targetLang?: AppLang, options?: { query?: string; hash?: string }) => {
       navigate('docs', slug, targetLang || lang, options);
-      if (typeof window !== 'undefined' && !options?.hash) {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
     },
     [navigate, lang]
   );

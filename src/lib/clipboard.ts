@@ -82,11 +82,13 @@ export function useCopyFeedback(resetMs = 2000) {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const timerRef = useRef<number | null>(null);
   const mountedRef = useRef(true);
+  const requestIdRef = useRef(0);
 
   useEffect(() => {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
+      requestIdRef.current += 1;
       if (timerRef.current !== null) {
         window.clearTimeout(timerRef.current);
         timerRef.current = null;
@@ -103,16 +105,17 @@ export function useCopyFeedback(resetMs = 2000) {
 
   const copy = useCallback(
     async (text: string, key?: string): Promise<boolean> => {
+      const requestId = ++requestIdRef.current;
       clearTimer();
       const ok = await copyTextToClipboard(text);
 
-      if (!mountedRef.current) return ok;
+      if (!mountedRef.current || requestId !== requestIdRef.current) return ok;
 
       setStatus(ok ? 'copied' : 'error');
       setCopiedKey(key ?? '__default__');
 
       timerRef.current = window.setTimeout(() => {
-        if (!mountedRef.current) return;
+        if (!mountedRef.current || requestId !== requestIdRef.current) return;
         setStatus('idle');
         setCopiedKey(null);
         timerRef.current = null;

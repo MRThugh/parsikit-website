@@ -52,7 +52,6 @@ export function Header() {
   const handleNavClick = (targetRoute: PageRoute) => {
     setRoute(targetRoute);
     setMobileMenuOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const languagesList: { code: AppLang; label: string; short: string; scriptHint: string }[] = [

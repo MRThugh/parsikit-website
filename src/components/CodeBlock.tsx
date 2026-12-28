@@ -67,7 +67,7 @@ export function CodeBlock({
           onClick={() => void copy(trimmed)}
           aria-label={activeLabel}
           aria-live="polite"
-          className={`flex items-center gap-1.5 px-2.5 py-1.5 min-h-[36px] min-w-[44px] rounded-md text-xs font-sans transition-[color,background-color,transform] duration-150 active:scale-[0.97] cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--code-prompt)] ${
+          className={`flex items-center justify-center gap-1.5 px-2.5 py-2 min-h-[44px] min-w-[44px] rounded-md text-xs font-sans transition-[color,background-color,transform] duration-150 active:scale-[0.97] cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--code-prompt)] ${
             isCopied
               ? 'text-[var(--code-success)] bg-[var(--code-surface-subtle)]'
               : isError
