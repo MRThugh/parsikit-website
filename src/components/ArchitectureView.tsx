@@ -6,6 +6,7 @@ import { Button } from './ui/Button';
 import { getTranslations } from '../i18n/translations';
 import { REPO_METADATA } from '../data/repoMetadata';
 import { ArchitectureMap } from './ArchitectureMap';
+import { ArchitectureBlueprintViewer } from './ArchitectureBlueprintViewer';
 
 export function ArchitectureView() {
   const { lang, navigateToDoc, isRtl } = useApp();
@@ -39,9 +40,9 @@ class ThreadSafeLRUCache:
                 self._cache.popitem(last=False)`;
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20">
       {/* Header */}
-      <div className="mb-12">
+      <div className="mb-10 max-w-4xl">
         <div className="text-xs font-mono font-semibold text-[var(--primary)] uppercase tracking-wider mb-2 tabular-nums">
           {t.architecture.principlesTitle} · v{version}
         </div>
@@ -53,8 +54,13 @@ class ThreadSafeLRUCache:
         </p>
       </div>
 
-      {/* Interactive Module Architecture Map */}
+      {/* Primary Interactive Architecture SVG Blueprint (4 Languages) */}
       <div className="mb-16">
+        <ArchitectureBlueprintViewer />
+      </div>
+
+      {/* Interactive Module Architecture Map */}
+      <div className="mb-16 max-w-6xl">
         <h2 className="text-lg font-semibold text-[var(--text-primary)] mb-4">
           {t.architecture.layersTitle}
         </h2>
@@ -62,7 +68,7 @@ class ThreadSafeLRUCache:
       </div>
 
       {/* Deep-Dive Technical Sections */}
-      <div className="space-y-6">
+      <div className="space-y-6 max-w-6xl">
         {/* Pillar 1: Zero External Dependencies */}
         <section className="p-6 sm:p-8 rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
           <div className="flex items-start gap-3.5 mb-4">

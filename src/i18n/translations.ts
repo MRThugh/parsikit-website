@@ -49,6 +49,25 @@ export interface TranslationSchema {
     principlesTitle: string;
     layersTitle: string;
     viewInDocs: string;
+    blueprint: {
+      heading: string;
+      subheading: string;
+      switcherLabel: string;
+      syncHint: string;
+      resetToSiteLang: string;
+      zoomIn: string;
+      zoomOut: string;
+      fitToWidth: string;
+      openFull: string;
+      enterFullscreen: string;
+      exitFullscreen: string;
+      loading: string;
+      errorTitle: string;
+      errorBody: string;
+      retry: string;
+      interactionHint: string;
+      frameTitle: string;
+    };
   };
   changelog: {
     title: string;
@@ -182,6 +201,25 @@ export const TRANSLATIONS: Record<LangPrefix, TranslationSchema> = {
       principlesTitle: 'اصول بنیادی معماری',
       layersTitle: 'پشته معماری لایه‌ای',
       viewInDocs: 'مشاهده مستندات معماری',
+      blueprint: {
+        heading: 'نقشه تعاملی معماری داخلی پارسی‌کیت',
+        subheading: 'نسخه کامل برداری (SVG) با قابلیت کاوش تعاملی ماژول‌ها، جریان‌های اجرایی و انیمیشن‌های زنده.',
+        switcherLabel: 'انتخاب زبان نمودار معماری',
+        syncHint: 'زبان نمودار مستقل از زبان سایت قابل تغییر است',
+        resetToSiteLang: 'بازگشت به زبان صفحه',
+        zoomIn: 'بزرگ‌نمایی',
+        zoomOut: 'کوچک‌نمایی',
+        fitToWidth: 'اندازه کامل کادر',
+        openFull: 'باز کردن SVG',
+        enterFullscreen: 'تمام‌صفحه',
+        exitFullscreen: 'خروج از تمام‌صفحه',
+        loading: 'در حال بارگذاری نمودار تعاملی معماری...',
+        errorTitle: 'خطا در بارگذاری نمودار معماری',
+        errorBody: 'فایل SVG مورد نظر در مرورگر بارگذاری نشد. دوباره تلاش کنید یا فایل را مستقیم باز نمایید.',
+        retry: 'تلاش مجدد',
+        interactionHint: 'برای نمایش یال‌ها روی ماژول‌ها نشانگر ببرید، برای جزئیات کلیک کنید، و از نوار بالای نمودار برای تغییر نما بهره ببرید.',
+        frameTitle: 'نقشه تعاملی معماری داخلی پارسی‌کیت به زبان فارسی',
+      },
     },
     changelog: {
       title: 'تاریخچه تغییرات و نسخه‌ها',
@@ -314,6 +352,25 @@ export const TRANSLATIONS: Record<LangPrefix, TranslationSchema> = {
       principlesTitle: 'Core Architectural Pillars',
       layersTitle: 'Layered Architecture Stack',
       viewInDocs: 'Read Architecture Docs',
+      blueprint: {
+        heading: 'Interactive Internal Architecture Blueprint',
+        subheading: 'Full native SVG diagram with interactive module inspection, dependency highlighting, and live runtime pipeline animations.',
+        switcherLabel: 'Architecture diagram language',
+        syncHint: 'Diagram language switches independently of the website locale',
+        resetToSiteLang: 'Match page language',
+        zoomIn: 'Zoom in',
+        zoomOut: 'Zoom out',
+        fitToWidth: 'Fit to width',
+        openFull: 'Open SVG',
+        enterFullscreen: 'Fullscreen',
+        exitFullscreen: 'Exit fullscreen',
+        loading: 'Loading interactive architecture blueprint...',
+        errorTitle: 'Unable to load architecture diagram',
+        errorBody: 'The selected SVG file could not be rendered inline. Retry loading or open the diagram directly.',
+        retry: 'Retry',
+        interactionHint: 'Hover nodes to trace imports, click modules to pin the inspector panel, and use the diagram nav pills to switch views.',
+        frameTitle: 'ParsiKit interactive internal architecture blueprint in English',
+      },
     },
     changelog: {
       title: 'Version History & Release Notes',
@@ -446,6 +503,25 @@ export const TRANSLATIONS: Record<LangPrefix, TranslationSchema> = {
       principlesTitle: 'ستون‌های اساسی معماری',
       layersTitle: 'لایه‌های معماری نرم‌افزار',
       viewInDocs: 'مشاهده اسناد معماری',
+      blueprint: {
+        heading: 'نقشه تعاملی معماری داخلی پارسی‌کیت',
+        subheading: 'نمودار کامل برداری (SVG) با قابلیت بررسی ماژول‌ها، ارتباط‌های وابستگی و انیمیشن‌های زنده جریان‌های اجرایی.',
+        switcherLabel: 'انتخاب زبان نمودار معماری',
+        syncHint: 'زبان نمودار به‌طور مستقل از زبان وب‌سایت تغییر می‌کند',
+        resetToSiteLang: 'برگشت به زبان صفحه',
+        zoomIn: 'کلان‌نمایی',
+        zoomOut: 'کوچک‌نمایی',
+        fitToWidth: 'تنظیم با عرض کادر',
+        openFull: 'باز کردن SVG',
+        enterFullscreen: 'صفحه مکمل',
+        exitFullscreen: 'خروج از صفحه مکمل',
+        loading: 'در حال بارگیری نمودار تعاملی معماری...',
+        errorTitle: 'خطا در بارگیری نمودار معماری',
+        errorBody: 'فایل SVG انتخاب‌شده نمایش داده نشد. لطفاً دوباره تلاش کنید یا فایل را مستقیماً باز نمایید.',
+        retry: 'تلاش دوباره',
+        interactionHint: 'برای مشاهده ارتباط‌ها ماوس را روی ماژول‌ها ببرید، برای جزئیات کلیک کنید و از دکمه‌های بالای نمودار برای تغییر نما استفاده نمایید.',
+        frameTitle: 'نقشه تعاملی معماری داخلی پارسی‌کیت به زبان دری',
+      },
     },
     changelog: {
       title: 'یادداشت‌های نسخه و تاریخچه تغییرات',
@@ -578,6 +654,25 @@ export const TRANSLATIONS: Record<LangPrefix, TranslationSchema> = {
       principlesTitle: 'Сутунҳои асосии меъморӣ',
       layersTitle: 'Силсилаи қабатҳои меъморӣ',
       viewInDocs: 'Хондани ҳуҷҷатҳои меъморӣ',
+      blueprint: {
+        heading: 'Нақшаи интерактивии меъмории дохилии ParsiKit',
+        subheading: 'Диаграммаи пурраи векторӣ (SVG) бо имконияти омӯзиши модулҳо, пайвастҳои вобастагӣ ва аниматсияҳои зинда.',
+        switcherLabel: 'Интихоби забони диаграммаи меъморӣ',
+        syncHint: 'Забони диаграмма новобаста аз забони сомона иваз мешавад',
+        resetToSiteLang: 'Баргашт ба забони саҳифа',
+        zoomIn: 'Калон кардан',
+        zoomOut: 'Хурд кардан',
+        fitToWidth: 'Ба андозаи чорчӯба',
+        openFull: 'Кушодани SVG',
+        enterFullscreen: 'Экрани пурра',
+        exitFullscreen: 'Баромадан аз экрани пурра',
+        loading: 'Дар ҳоли боргирии диаграммаи интерактивии меъморӣ...',
+        errorTitle: 'Хатогӣ ҳангоми боргирии диаграмма',
+        errorBody: 'Файли SVG-и интихобшуда намоиш дода нашуд. Аз нав кӯшиш кунед ё онро мустақиман кушоед.',
+        retry: 'Кӯшиши дубора',
+        interactionHint: 'Барои дидани пайвастҳо курсорро ба рӯйи модулҳо баред, барои тафсилот пахш кунед ва аз тугмаҳои болои нақша намоишро иваз намоед.',
+        frameTitle: 'Нақшаи интерактивии меъмории дохилии ParsiKit ба забони тоҷикӣ',
+      },
     },
     changelog: {
       title: 'Таърихи нусхаҳо ва тағйирот',
